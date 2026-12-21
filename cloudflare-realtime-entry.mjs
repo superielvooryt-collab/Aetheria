@@ -163,9 +163,13 @@ export class RoomCore {
     if(p.seen&&now-p.seen<550)return reply('Even wachten',429);
     p.id=data.id;
     const prev=p.position||{message:'',message_at:0,ceremony_at:0};
+    const shrines={aurora:[-48,-27],skyreach:[38,-42],petal:[-48,25],tide:[44,30],cascade:[-75,-38],sunspire:[72,-36],amber:[66,49],violet:[-70,45]};
+    const site=typeof data.shrine==='string'&&Object.hasOwn(shrines,data.shrine)?shrines[data.shrine]:null;
+    const shrine=site&&Math.hypot(data.x-site[0],data.z-site[1])<5&&now-(prev.shrine_at||0)>11000;
+
     const msg=p.account.mutedUntil<=now&&validMessage(data.message)&&now-prev.message_at>3500?data.message:'';
     const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
-    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony};
+    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
     p.seen=now;
     const players=[...this.peers.values()].filter(q=>present(q,now)).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
     return response({account:p.account,players,now,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});

@@ -37,6 +37,10 @@ assert.equal(sharedSnapshot.body.worldEvent.started,snapshot.body.worldEvent.sta
 player.peer.seen-=800;const remote=await room.core.lobby(player.peer,{...player.s,x:-20,y:2,z:5,angle:0});const visibleOwner=remote.body.players.find(p=>p.id===owner.s.id);
 assert.equal(visibleOwner.x,20);assert.equal(visibleOwner.run,1);assert.equal(visibleOwner.air,.65);
 assert.equal(remote.body.worldEvent.expires,sharedSnapshot.body.worldEvent.expires);
+owner.peer.seen-=800;await room.core.lobby(owner.peer,{...owner.s,x:-48,y:3,z:-27,angle:0,crouch:true,emote:'wave',emoteAge:1.2,shrine:'aurora'});
+player.peer.seen-=800;const action=await room.core.lobby(player.peer,{...player.s,x:0,y:2,z:5,angle:0,shrine:'sunspire',emote:'invalid'});const avatar=action.body.players.find(p=>p.id===owner.s.id),other=action.body.players.find(p=>p.id===player.s.id);
+assert.equal(avatar.crouch,true);assert.equal(avatar.emote,'wave');assert.equal(avatar.emoteAge,1.2);assert.equal(avatar.shrine,'aurora');assert(avatar.shrine_at>0);assert.equal(other.shrine,'');assert.equal(other.emote,'');
+
 
 await call(pages,'/api/economy',player,{session:player.s,wallet:player.wallet,action:'admin',kind:'chaos'},403,pages,{'aetheria-authenticated-owner':'1'});
 await call(pages,'/api/staff',owner,{action:'eventstop'},403,'https://evil.example');
