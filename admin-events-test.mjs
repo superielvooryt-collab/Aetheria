@@ -35,5 +35,5 @@ for(const kind of ['bloodmoon','eclipse','galaxy','fireworks','snow','void','cry
  let before=painted;fx.start(kind,0,45,0);fx.draw(800,600,1,5,project,height,1,{x:0,z:0});assert.ok(painted>before,kind);fx.draw(800,600,1,46,project,height,1,{x:0,z:0});
 }
 assert.equal(removed,9);
-assert.equal(Object.keys(window.AetheriaAdminEvents).length,21);
-console.log('PASS: 21 event kinds, server role gate, invalid command, 8-second cooldown, event shown to another user, expiry, stop, staff audit, 9 effect render paths');
+assert.equal(Object.keys(window.AetheriaAdminEvents).length,26);
+console.log('PASS: 26 event kinds, server role gate, invalid command, 8-second cooldown, event shown to another user, expiry, stop, staff audit, 9 effect render paths');

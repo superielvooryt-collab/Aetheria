@@ -1,23 +1,173 @@
 {
- "stars":{"label":"Starfall","seconds":24,"hour":23.8,"effect":"stars","color":"#bde4ff"},
- "lanterns":{"label":"Lantern Festival","seconds":25,"hour":23.8,"effect":"lanterns","color":"#ffcb74"},
- "rain":{"label":"Regenstorm","seconds":45,"rain":1},
- "sun":{"label":"Golden Hour","seconds":45,"hour":17.65,"rain":0},
- "bonus":{"label":"Bonus Festival (+5 per activiteit)","seconds":120},
- "aurora":{"label":"Aurora Overdrive","seconds":24,"hour":23.8,"effect":"aurora","color":"#83ffdc"},
- "bloodmoon":{"label":"Crimson Moon","seconds":45,"hour":23.8,"effect":"moon","color":"#ff747e"},
- "eclipse":{"label":"Total Eclipse","seconds":45,"hour":22,"effect":"eclipse","color":"#f4c985"},
- "galaxy":{"label":"Galaxy Invasion","seconds":45,"hour":23.8,"effect":"galaxy","color":"#b19aff"},
- "fireworks":{"label":"Firework Festival","seconds":45,"hour":23.8,"effect":"fireworks","color":"#ffde81"},
- "snow":{"label":"Winter Wonderland","seconds":60,"effect":"snow","color":"#e4faff"},
- "petals":{"label":"Sakura Storm","seconds":24,"hour":17.65,"effect":"petal","color":"#ffc0ed"},
- "tide":{"label":"Ocean Pulse","seconds":24,"effect":"tide","color":"#71dfff"},
- "solar":{"label":"Solar Ascension","seconds":24,"hour":17.65,"effect":"sunspire","color":"#ffcb6e"},
- "void":{"label":"Void Awakening","seconds":45,"hour":23.8,"effect":"vortex","color":"#aa8cff"},
- "crystals":{"label":"Crystal Uprising","seconds":45,"effect":"crystals","color":"#78ffdf"},
- "rainbow":{"label":"Prismatic Skies","seconds":45,"hour":16,"rain":0,"effect":"rainbow","color":"#ffffff"},
- "night":{"label":"Midnight Mode","seconds":90,"hour":23.8,"rain":0},
- "day":{"label":"Infinite Sunshine","seconds":90,"hour":12.5,"rain":0},
- "dawn":{"label":"Enchanted Sunrise","seconds":60,"hour":6,"rain":0},
- "chaos":{"label":"Celestial Chaos","seconds":60,"hour":23.8,"effect":"chaos","color":"#ffbeed"}
+ "stars": {
+  "label": "Starfall",
+  "seconds": 24,
+  "hour": 23.8,
+  "effect": "stars",
+  "color": "#bde4ff"
+ },
+ "lanterns": {
+  "label": "Lantern Festival",
+  "seconds": 25,
+  "hour": 23.8,
+  "effect": "lanterns",
+  "color": "#ffcb74"
+ },
+ "rain": {
+  "label": "Regenstorm",
+  "seconds": 45,
+  "rain": 1
+ },
+ "sun": {
+  "label": "Golden Hour",
+  "seconds": 45,
+  "hour": 17.65,
+  "rain": 0
+ },
+ "bonus": {
+  "label": "Bonus Festival (+5 per activiteit)",
+  "seconds": 120
+ },
+ "aurora": {
+  "label": "Aurora Overdrive",
+  "seconds": 24,
+  "hour": 23.8,
+  "effect": "aurora",
+  "color": "#83ffdc"
+ },
+ "bloodmoon": {
+  "label": "Crimson Moon",
+  "seconds": 45,
+  "hour": 23.8,
+  "effect": "moon",
+  "color": "#ff747e"
+ },
+ "eclipse": {
+  "label": "Total Eclipse",
+  "seconds": 45,
+  "hour": 22,
+  "effect": "eclipse",
+  "color": "#f4c985"
+ },
+ "galaxy": {
+  "label": "Galaxy Invasion",
+  "seconds": 45,
+  "hour": 23.8,
+  "effect": "galaxy",
+  "color": "#b19aff"
+ },
+ "fireworks": {
+  "label": "Firework Festival",
+  "seconds": 45,
+  "hour": 23.8,
+  "effect": "fireworks",
+  "color": "#ffde81"
+ },
+ "snow": {
+  "label": "Winter Wonderland",
+  "seconds": 60,
+  "effect": "snow",
+  "color": "#e4faff"
+ },
+ "petals": {
+  "label": "Sakura Storm",
+  "seconds": 24,
+  "hour": 17.65,
+  "effect": "petal",
+  "color": "#ffc0ed"
+ },
+ "tide": {
+  "label": "Ocean Pulse",
+  "seconds": 24,
+  "effect": "tide",
+  "color": "#71dfff"
+ },
+ "solar": {
+  "label": "Solar Ascension",
+  "seconds": 24,
+  "hour": 17.65,
+  "effect": "sunspire",
+  "color": "#ffcb6e"
+ },
+ "void": {
+  "label": "Void Awakening",
+  "seconds": 45,
+  "hour": 23.8,
+  "effect": "vortex",
+  "color": "#aa8cff"
+ },
+ "crystals": {
+  "label": "Crystal Uprising",
+  "seconds": 45,
+  "effect": "crystals",
+  "color": "#78ffdf"
+ },
+ "rainbow": {
+  "label": "Prismatic Skies",
+  "seconds": 45,
+  "hour": 16,
+  "rain": 0,
+  "effect": "rainbow",
+  "color": "#ffffff"
+ },
+ "night": {
+  "label": "Midnight Mode",
+  "seconds": 90,
+  "hour": 23.8,
+  "rain": 0
+ },
+ "day": {
+  "label": "Infinite Sunshine",
+  "seconds": 90,
+  "hour": 12.5,
+  "rain": 0
+ },
+ "dawn": {
+  "label": "Enchanted Sunrise",
+  "seconds": 60,
+  "hour": 6,
+  "rain": 0
+ },
+ "chaos": {
+  "label": "Celestial Chaos",
+  "seconds": 60,
+  "hour": 23.8,
+  "effect": "chaos",
+  "color": "#ffbeed"
+ },
+ "portal": {
+  "label": "Interdimensional Gate",
+  "seconds": 50,
+  "hour": 23.8,
+  "effect": "portal",
+  "color": "#a0ffe9"
+ },
+ "dragon": {
+  "label": "Celestial Dragon",
+  "seconds": 60,
+  "hour": 23.8,
+  "effect": "dragon",
+  "color": "#9bd8ff"
+ },
+ "supernova": {
+  "label": "Supernova",
+  "seconds": 50,
+  "hour": 17.65,
+  "effect": "supernova",
+  "color": "#ffe5a0"
+ },
+ "planet": {
+  "label": "Planetary Alignment",
+  "seconds": 60,
+  "hour": 23.8,
+  "effect": "planet",
+  "color": "#c6a9ff"
+ },
+ "tree": {
+  "label": "World Tree",
+  "seconds": 50,
+  "hour": 17.65,
+  "effect": "tree",
+  "color": "#b0ff9a"
+ }
 }
