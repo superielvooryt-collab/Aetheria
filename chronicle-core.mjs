@@ -1,0 +1,100 @@
+import {DATA} from './chronicle-data.mjs';
+const DAY=86400000, near=(p,q,r=5)=>q&&Math.hypot(p.x-q.x,p.z-q.z)<=r;
+const initial=()=>({xp:0,materials:2,temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,finished:false,guild:null,acks:[]});
+const bounded=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
+export const level=x=>Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,x)/100)));
+export class Chronicle{
+ constructor(){this.profiles=new Map();this.guilds={};this.world={day:-1,contributions:{},village:0};this.queue=Promise.resolve()}
+ hydrateGlobal(v){if(v&&typeof v==='object'){this.guilds=v.guilds||{};this.world=v.world||this.world}}
+ hydrate(code,p){this.profiles.set(code,p?{...initial(),...p}:initial())}
+ global(){return {guilds:this.guilds,world:this.world}}
+ get(code){if(!this.profiles.has(code))this.hydrate(code,null);return this.profiles.get(code)}
+ async ensure(code,storage){if(!this.profiles.has(code)){const p=await storage?.get('chronicle:'+code);if(!this.profiles.has(code))this.hydrate(code,p)}}
+ // One queued, durable mutation at a time; rollback on a storage failure.
+ async transact(peer,action,position,now,storage,peers=[]){
+  const job=async()=>{const code=peer.account.code;await this.ensure(code,storage);const p=this.get(code);if(!action)return this.update(peer,null,position,now,peers);const old=structuredClone(p),glob=structuredClone(this.global());
+   try{const state=this.update(peer,action,position,now,peers);if(state.ack&&storage?.put){await storage.put({['chronicle:'+code]:structuredClone(p),'chronicle-global':structuredClone(this.global())})}return state}
+   catch(e){this.profiles.set(code,old);this.hydrateGlobal(glob);throw e}};
+  const run=this.queue.then(job);this.queue=run.catch(()=>{});return run
+ }
+ update(peer,a,pos,now,peers=[]){const code=peer.account.code,p=this.get(code),s=DATA.sites;let note='',ack=null;
+  const day=Math.floor(now/DAY);if(this.world.day!==day){this.world.day=day;this.world.contributions={}}
+  const award=(xp,mat=0)=>{p.xp=bounded(p.xp+xp,10000000);p.materials=bounded(p.materials+mat,10000)};
+  const fail=t=>{note=t};
+  if(a&&typeof a.id==='string'&&/^[a-zA-Z0-9_-]{8,50}$/.test(a.id)){
+   ack=a.id;
+   const prev=p.acks.find(x=>x.id===ack);
+   if(prev)note=prev.note;
+   else{
+    const t=a.type,k=a.key,temple=DATA.temples.find(v=>v.id===k),treasure=DATA.treasures.find(v=>v.id===k),npc=DATA.npcs.find(v=>v.id===k);
+    if(t==='temple'){
+     if(!temple||!near(pos,temple,6))fail('Ga naar de tempel om het zegel te openen.');
+     else if(p.temples.includes(k))fail('Dit zegel is al verzameld.');
+     else if(!p.npcs.includes('mira'))fail('Praat eerst met Mira bij het startgebied.');
+     else if(a.answer!==temple.answer)fail('De rune blijft gesloten. Probeer opnieuw.');
+     else{p.temples.push(k);award(180,3);note='Zegel ontwaakt! +180 XP · +3 materialen'}
+    }else if(t==='npc'){
+     if(!npc||!near(pos,npc))fail('Loop eerst naar dit personage.');
+     else if(k==='lyra'&&p.temples.length===7&&!p.finished){p.finished=true;award(500,8);note='De Zeven Zegels voltooid! +500 XP'}
+     else if(!p.npcs.includes(k)){p.npcs.push(k);award(60,2);note=npc.lore+' (+60 XP)'}else note=npc.lore;
+    }else if(t==='treasure'){
+     if(!treasure||!near(pos,treasure,3))fail('Zoek het reliek in de wereld.');
+     else if(p.treasures.includes(k))fail('Dit reliek is al verzameld.');
+     else{p.treasures.push(k);award(90,2);note=treasure.name+' gevonden! +90 XP'}
+    }else if(t==='cast'){
+     if(!near(pos,s.fish,4))fail('Ga naar de vissteiger.');
+     else if(p.cast&&now-p.cast<15000)fail('Je lijn ligt al in het water.');
+     else{p.cast=now;note='Lijn uitgeworpen. Haal in tussen 3 en 15 seconden.'}
+    }else if(t==='reel'){
+     if(!near(pos,s.fish,4))fail('Blijf bij de vissteiger.');
+     else if(!p.cast)fail('Werp eerst je lijn uit.');
+     else if(now-p.cast<3000)fail('Nog even wachten…');
+     else if(now-p.cast>15000){p.cast=0;fail('De vis is weg. Werp opnieuw uit.')}
+     else{p.cast=0;p.fish++;award(35,1);note='Vis gevangen! +35 XP · +1 materiaal'}
+    }else if(t==='plant'){
+     if(!near(pos,s.garden,4))fail('Ga naar de tuin.');
+     else if(p.garden)fail('Je zaadje groeit al.');
+     else if(p.materials<1)fail('Je hebt 1 materiaal nodig.');
+     else{p.materials--;p.garden=now+45000;note='Geplant! Na 45 seconden kun je oogsten.'}
+    }else if(t==='harvest'){
+     if(!near(pos,s.garden,4)||!p.garden)fail('Plant eerst iets in de tuin.');
+     else if(now<p.garden)fail('Je plant is nog niet klaar.');
+     else{p.garden=0;award(80,4);note='Oogst binnen! +80 XP · +4 materialen'}
+    }else if(t==='house'){
+     let cost=[3,6,10][p.home];
+     if(!near(pos,s.home))fail('Ga naar je woonkavel.');
+     else if(p.home>=3)fail('Je huis is volledig verbeterd.');
+     else if(p.materials<cost)fail('Je hebt '+cost+' materialen nodig.');
+     else{p.materials-=cost;p.home++;award(60);note='Woonkavel ontwikkeld · niveau '+p.home}
+    }else if(t==='style'){
+     if(p.home&&near(pos,s.home)&&Number.isInteger(a.style)&&a.style>=0&&a.style<DATA.styles.length){p.style=a.style;note='Woonstijl aangepast.'}else fail('Bouw eerst een huis op je kavel.');
+    }else if(t==='village'){
+     if(!near(pos,s.village))fail('Ga naar het dorpsplein.');
+     else if(p.materials<2)fail('Je hebt 2 materialen nodig.');
+     else if(this.world.village>=60)fail('Het dorp is volledig uitgebouwd.');
+     else{p.materials-=2;this.world.village=Math.min(60,this.world.village+2);award(40);note='Bijdrage aan het gezamenlijke dorp!'}
+    }else if(t==='event'){
+     const c=this.world.contributions,own=c[code]||0,total=Object.values(c).reduce((a,b)=>a+b,0);
+     if(!near(pos,s.event,6))fail('Ga naar het lichtaltaar.');
+     else if(total>=6&&Object.keys(c).length>=2)fail('Het wereldritueel is vandaag voltooid.');
+     else if(own>=3)fail('Je hebt vandaag drie keer bijgedragen.');
+     else if(p.materials<1)fail('Je hebt 1 materiaal nodig.');
+     else{p.materials--;c[code]=own+1;award(50);note=Object.values(c).reduce((a,b)=>a+b,0)>=6&&Object.keys(c).length>=2?'Samen het wereldritueel voltooid!':'Lichtbijdrage ontvangen!'}
+    }else if(t==='guildCreate'){
+     if(p.guild)fail('Verlaat eerst je huidige gilde.');
+     else if(!Number.isInteger(a.name)||!DATA.guildNames[a.name]||Object.keys(this.guilds).length>=500)fail('Kies een geldige gildenaam.');
+     else{let invite;do{invite=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase()}while(this.guilds[invite]);this.guilds[invite]={name:a.name,members:[code],owner:code};p.guild=invite;note='Gilde opgericht. Deel de uitnodigingscode met bekenden.'}
+    }else if(t==='guildJoin'){
+     const g=typeof k==='string'&&/^[A-F0-9]{8}$/.test(k)?this.guilds[k]:null;
+     if(p.guild||!g||g.members.length>=12||g.members.some(m=>peer.blocks?.has(m)||peers.some(q=>q.account.code===m&&q.blocks?.has(code))))fail('Gilde niet beschikbaar.');
+     else{g.members.push(code);p.guild=k;note='Gilde verbonden.'}
+    }else if(t==='guildLeave'){
+     const g=this.guilds[p.guild];if(g){g.members=g.members.filter(x=>x!==code);if(!g.members.length)delete this.guilds[p.guild];else if(g.owner===code)g.owner=g.members[0]}p.guild=null;note='Gilde verlaten.';
+    }else fail('Onbekende actie.');
+    p.acks.push({id:ack,note});p.acks=p.acks.slice(-24)
+   }
+  }
+  const g=this.guilds[p.guild];const contributions=this.world.contributions,total=Object.values(contributions).reduce((a,b)=>a+b,0),participants=Object.keys(contributions).length;
+  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code}:null}
+ }
+}

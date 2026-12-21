@@ -1,3 +1,4 @@
+import {Chronicle} from './chronicle-core.mjs';
 import {FrontierSocial} from './frontier-social.mjs';
 import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
 
@@ -9,7 +10,7 @@ const reply=(error,status)=>response({error},status);
 const safeSend=(ws,x)=>{try{ws.send(JSON.stringify(x));}catch{}};
 const sanitized=p=>({id:p.id,...p.position,code:p.account.code,role:p.account.role,cosmetic:p.cosmetic||'default'});
 export class RoomCore {
-  constructor(clock=()=>Date.now(),capacity=50){this.now=clock;this.capacity=capacity;this.peers=new Map();this.frames=[];this.serial=clock()*1000;this.event=null;this.social=new FrontierSocial();}
+  constructor(clock=()=>Date.now(),capacity=50){this.now=clock;this.capacity=capacity;this.peers=new Map();this.frames=[];this.serial=clock()*1000;this.event=null;this.social=new FrontierSocial();this.chronicle=new Chronicle();}
   add(peer){
     for(const [key,p] of this.peers)if(p.identity===peer.identity||this.now()-(p.seen||p.connectedAt)>45000){this.drop(key);try{p.socket.close(1000,'Nieuwe sessie');}catch{}}
     if(this.peers.size>=this.capacity)return false;
@@ -18,7 +19,7 @@ export class RoomCore {
   }
   drop(socket){const p=this.peers.get(socket);if(p){this.peers.delete(socket);this.frames=this.frames.filter(f=>f.sender!==p.id);}}
   clean(now){this.frames=this.frames.filter(f=>now-f.at<2500);}
-  async lobby(p,data){
+  async lobby(p,data,storage){
     const now=this.now();
     if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.x)>108||Math.abs(data.z)>96||Math.abs(data.y)>30)return reply('Ongeldige speler',400);
     if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
@@ -37,7 +38,8 @@ export class RoomCore {
     p.seen=now;
     const players=[...this.peers.values()].filter(q=>present(q,now)).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
     const social=this.social.update(p,data.social,[...this.peers.values()].filter(q=>present(q,now)),now);
-    return response({account:p.account,players,now,social,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
+    const chronicle=await this.chronicle.transact(p,data.chronicle,p.position,now,storage,[...this.peers.values()]);
+    return response({account:p.account,players,now,social,chronicle,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
   }
   async voice(p,data,moderate){
     const now=this.now();
@@ -71,7 +73,7 @@ export class RoomCore {
   }
 }
 export class AetheriaRoom {
-  constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;this.socialReady=ctx.storage?.get?ctx.storage.get('frontier-friends').then(v=>this.core.social.hydrate(v)).catch(()=>{}):Promise.resolve();}
+  constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;this.socialReady=ctx.storage?.get?Promise.all([ctx.storage.get('frontier-friends').then(v=>this.core.social.hydrate(v)).catch(()=>{}),ctx.storage.get('chronicle-global').then(v=>this.core.chronicle.hydrateGlobal(v))]):Promise.resolve();}
   async gameCall(path,request,body){
     const h=new Headers(request.headers);h.set('Content-Type','application/json');
     // Preserve the validated public origin; the inner game checks CSRF against this URL.
@@ -147,7 +149,7 @@ export class AetheriaRoom {
         try{
           await this.refresh();await this.socialReady;
           if(!this.core.peers.has(pairServer))return;
-          const result=m.path==='/api/lobby'?await this.core.lobby(p,m.data):m.path==='/api/public-voice'?await this.core.voice(p,m.data,(a,b,c,n)=>this.moderate(a,b,c,n)):reply('Onbekend verzoek',404);
+          const result=m.path==='/api/lobby'?await this.core.lobby(p,m.data,this.ctx.storage):m.path==='/api/public-voice'?await this.core.voice(p,m.data,(a,b,c,n)=>this.moderate(a,b,c,n)):reply('Onbekend verzoek',404);
           if(m.path==='/api/lobby'&&['accept','remove'].includes(m.data.social?.type)&&this.ctx.storage?.put)await this.ctx.storage.put('frontier-friends',this.core.social.dump());
           safeSend(pairServer,{rid:m.rid,...result});
         }catch{safeSend(pairServer,{rid:m.rid,...reply('Verbinding tijdelijk onderbroken',503)});}
