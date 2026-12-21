@@ -15,6 +15,28 @@
  $('nativeAuthOpen').onclick=()=>{dialog.hidden=false;switchMode('login');name.focus()};$('nativeClose').onclick=()=>{if(busy)return;if(created){status.textContent='Bewaar eerst je sleutel en bevestig dat je hem hebt opgeslagen.';return}dialog.hidden=true;key.value='';$('nativeAuthOpen').focus()};$('nativeTabLogin').onclick=()=>switchMode('login');$('nativeTabRegister').onclick=()=>switchMode('register');passkey.onclick=()=>doAuth(true);form.onsubmit=e=>{e.preventDefault();doAuth(false)};
  $('nativeCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('nativeBackupKey').textContent);status.textContent='Sleutel gekopieerd. Bewaar hem op een veilige plek.'}catch{status.textContent='Kopiëren is niet gelukt; selecteer de sleutel en kopieer hem handmatig.'}};$('nativeAck').onchange=()=>{$('nativeContinue').disabled=!$('nativeAck').checked};$('nativeContinue').onclick=()=>{if($('nativeAck').checked){$('nativeBackupKey').textContent='';location.replace('/')}};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.hidden){e.stopImmediatePropagation();$('nativeClose').click()}},true);
- const progress=window.AetheriaProgress={last:null,lastAt:0,lastQuest:null,pending:null,inflight:false,async load(){let r=await fetch('/api/private-progress',{cache:'no-store'});if(!r.ok)throw Error('Voortgang niet bereikbaar');return (await r.json()).progress},save(p){if(window.AetheriaSolo||!window.AetheriaAccount?.signedIn)return;this.pending=p;this.flush(false)},flush(force){if(this.inflight||!this.pending||!window.AetheriaAccount?.signedIn||window.AetheriaSolo)return;const p=this.pending,json=JSON.stringify(p),quest=JSON.stringify([p.got,p.completed,p.avatar]);if(this.last===json)return;if(!force&&this.lastQuest===quest&&Date.now()-this.lastAt<30000)return;this.inflight=true;this.last=json;this.lastQuest=quest;this.lastAt=Date.now();fetch('/api/private-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:json,keepalive:true}).then(r=>{if(!r.ok){this.last=null;this.lastQuest=null}}).catch(()=>{this.last=null;this.lastQuest=null}).finally(()=>{this.inflight=false})}};
- addEventListener('pagehide',()=>progress.flush(true));
+ const progress=window.AetheriaProgress={last:null,lastAt:0,lastQuest:null,pending:null,inflight:false,timer:null,urgent:false,
+  async load(){const r=await fetch('/api/private-progress',{cache:'no-store'});if(!r.ok)throw Error('Voortgang niet bereikbaar');return (await r.json()).progress},
+  save(p){if(window.AetheriaSolo||!window.AetheriaAccount?.signedIn)return;this.pending=p;this.flush(false)},
+  flush(force){
+   if(!this.pending||!window.AetheriaAccount?.signedIn||window.AetheriaSolo)return;
+   if(this.inflight){this.urgent||=force;return;}
+   const json=JSON.stringify(this.pending),quest=JSON.stringify([this.pending.got,this.pending.completed,this.pending.avatar]);
+   if(this.last===json)return;
+   clearTimeout(this.timer);this.timer=null;
+   const wait=30000-(Date.now()-this.lastAt);
+   if(!force&&this.lastQuest===quest&&wait>0){this.timer=setTimeout(()=>this.flush(false),wait);return;}
+   this.inflight=true;this.urgent=false;
+   fetch('/api/private-progress',{method:'POST',headers:{'Content-Type':'application/json'},body:json,keepalive:true}).then(r=>{
+    if(!r.ok)throw Error('Voortgang niet opgeslagen');this.last=json;this.lastQuest=quest;this.lastAt=Date.now();
+   }).catch(()=>{this.last=null;this.lastQuest=null;}).finally(()=>{
+    this.inflight=false;const urgent=this.urgent;this.urgent=false;
+    if(JSON.stringify(this.pending)!==this.last){clearTimeout(this.timer);if(urgent||this.last!==null)this.flush(urgent);else this.timer=setTimeout(()=>this.flush(false),5000);}
+   });
+  }
+ };
+ // Capture the current position before the normal periodic save, including mobile tab switching.
+ function saveBeforeExit(){window.AetheriaSaveNow?.();progress.flush(true);}
+ addEventListener('pagehide',saveBeforeExit);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveBeforeExit()});
 })();
