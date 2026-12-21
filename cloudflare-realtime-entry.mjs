@@ -203,9 +203,10 @@ export class RoomCore {
 }
 export class AetheriaRoom {
   constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;}
-  async gameCall(path,headers,body){
-    const h=new Headers(headers);h.set('Content-Type','application/json');
-    const req=new Request('https://aetheria.noir-bookkeeping.workers.dev'+path,{method:body===undefined?'GET':'POST',headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+  async gameCall(path,request,body){
+    const h=new Headers(request.headers);h.set('Content-Type','application/json');
+    // Preserve the validated public origin; the inner game checks CSRF against this URL.
+    const req=new Request(new URL(path,request.url),{method:body===undefined?'GET':'POST',headers:h,body:body===undefined?undefined:JSON.stringify(body)});
     return game.fetch(req,this.env);
   }
   async refresh(force=false){
@@ -257,7 +258,7 @@ export class AetheriaRoom {
     if(!identity||!sessionHash)return new Response('Unauthorized',{status:401});
     if(path==='/api/realtime'){
       if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket required',{status:426});
-      const profile=await (await this.gameCall('/api/profile',request.headers)).json();
+      const profile=await (await this.gameCall('/api/profile',request)).json();
       if(!profile.signedIn||profile.account.restricted)return new Response('Account restricted',{status:403});
       const [pairClient,pairServer]=Object.values(new WebSocketPair());
       const [b,t,w]=await Promise.all([this.env.DB.prepare('SELECT target FROM vc_blocks WHERE owner=?').bind(profile.account.code).all(),this.env.DB.prepare('SELECT until FROM vc_timeouts WHERE id=? AND until>?').bind(profile.account.code,Date.now()).first(),this.env.DB.prepare('SELECT w.equipped FROM wallets w JOIN game_accounts a ON a.id=w.id WHERE a.code=?').bind(profile.account.code).first()]);
@@ -291,7 +292,7 @@ export class AetheriaRoom {
       if(p.id!==data.session?.id||!await verified(data.session))return Response.json({error:'Ongeldige sessie'},{status:401});
       await this.syncPlayers([p]);
     }else if(['list','warn','kick','mute','ban','unmute','unban','promote','demote'].includes(data.action)&&['staff','owner'].includes(p.account.role))await this.syncPlayers([...this.core.peers.values()]);
-    const result=await this.gameCall(path,request.headers,data);
+    const result=await this.gameCall(path,request,data);
     if(result.ok){if(path==='/api/staff'||data.action!=='balance'){if(this.refreshing)await this.refreshing;await this.refresh(true);}else await this.refresh();}
     return result;
   }
