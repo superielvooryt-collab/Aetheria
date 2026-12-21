@@ -20,7 +20,8 @@ function redirect(location,cookies=[]){
   for(const c of cookies)h.append('Set-Cookie',c);
   return new Response(null,{status:303,headers:h});
 }
-const originFor = env => env.PUBLIC_ORIGIN || 'https://aetheria.noir-bookkeeping.workers.dev';
+const pagesOrigin = 'https://aetheria-emerald-reach.pages.dev';
+const originFor = (env,url) => url.origin===pagesOrigin ? pagesOrigin : env.PUBLIC_ORIGIN || 'https://aetheria.noir-bookkeeping.workers.dev';
 async function session(request,env){
   const t=readCookie(request,cookieNames.session);
   if(!env.DB||!valid(t))return null;
@@ -51,14 +52,15 @@ async function claims(token,nonce,clientId){
   return c;
 }
 async function auth(request,env,url){
-  const origin=originFor(env), path=url.pathname;
-  if(path==='/auth/status')return json({configured:configured(env)&&url.origin===origin});
+  const origin=originFor(env,url), path=url.pathname;
+  const googleConfigured=configured(env)&&origin!==pagesOrigin;
+  if(path==='/auth/status')return json({configured:googleConfigured&&url.origin===origin});
   if(url.origin!==origin)return json({error:'Ongeldige herkomst'},403);
   const callback=origin+'/auth/google/callback';
   const clear=cookie(cookieNames.state,'',0);
   if(path==='/auth/google'){
     if(request.method!=='GET')return json({error:'Method not allowed'},405);
-    if(!configured(env))return redirect('/?auth=setup');
+    if(!googleConfigured)return redirect('/?auth=setup');
     const state=random(),verifier=random(),nonce=random(),db=env.DB;
     await db.batch([db.prepare('DELETE FROM oauth_attempts WHERE expires<=?').bind(Date.now()),db.prepare('DELETE FROM auth_sessions WHERE expires<=?').bind(Date.now()),db.prepare('INSERT INTO oauth_attempts VALUES(?,?,?,?)').bind(await hash(state),verifier,nonce,Date.now()+600000)]);
     const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
@@ -68,7 +70,7 @@ async function auth(request,env,url){
   if(path==='/auth/google/callback'){
     if(request.method!=='GET')return json({error:'Method not allowed'},405);
     const state=url.searchParams.get('state'),code=url.searchParams.get('code');
-    if(!configured(env)||!valid(state)||readCookie(request,cookieNames.state)!==state||!code||code.length>4096)return redirect('/?auth=failed',[clear]);
+    if(!googleConfigured||!valid(state)||readCookie(request,cookieNames.state)!==state||!code||code.length>4096)return redirect('/?auth=failed',[clear]);
     const db=env.DB;
     try{
       const row=await db.prepare('DELETE FROM oauth_attempts WHERE state_hash=? AND expires>? RETURNING verifier,nonce').bind(await hash(state),Date.now()).first();
@@ -101,11 +103,11 @@ async function boundedBody(request,limit=80000){
 export default {async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
   try{
-    if(path.startsWith('/auth/local/'))return await localAuth(request,env,url,originFor(env),session);
+    if(path.startsWith('/auth/local/'))return await localAuth(request,env,url,originFor(env,url),session);
     if(path.startsWith('/auth/'))return await auth(request,env,url);
     const api=path.startsWith('/api/');
     if(!api&&!['GET','HEAD'].includes(request.method))return json({error:'Method not allowed'},405);
-    if(api&&!['GET','HEAD'].includes(request.method)&&request.headers.get('Origin')!==originFor(env))return json({error:'Ongeldige herkomst'},403);
+    if(api&&!['GET','HEAD'].includes(request.method)&&request.headers.get('Origin')!==originFor(env,url))return json({error:'Ongeldige herkomst'},403);
     const safeHeaders=new Headers(request.headers);
     for(const key of [...safeHeaders.keys()])if(key.startsWith('aetheria-authenticated-')||key.startsWith('oai-authenticated-')||key.startsWith('aetheria-realtime-'))safeHeaders.delete(key);
     const user=api?await session(request,env):null;
@@ -113,7 +115,7 @@ export default {async fetch(request,env){
     // Auth remains fail-closed until credentials are configured. Never trust client-supplied identity headers.
     if(api&&path!=='/api/profile'&&!user)return json({error:'Log in om online te spelen.',code:'signin'},401);
     if(path==='/api/private-progress')return await accountProgress(request,env,user);
-    if(path==='/api/realtime'&&request.headers.get('Origin')!==originFor(env))return json({error:'Ongeldige herkomst'},403);
+    if(path==='/api/realtime'&&request.headers.get('Origin')!==originFor(env,url))return json({error:'Ongeldige herkomst'},403);
     const body=['GET','HEAD'].includes(request.method)?undefined:await boundedBody(request);
     if(['/api/realtime','/api/economy','/api/staff'].includes(path)){
       if(!env.ROOM||!user)return json({error:'Realtime lobby niet beschikbaar'},503);
