@@ -1,18 +1,34 @@
 {
   "name": "aetheria",
-  "main": "cloudflare-entry.mjs",
+  "main": "cloudflare-realtime-entry.mjs",
   "compatibility_date": "2025-12-01",
   "workers_dev": true,
   "preview_urls": false,
   "keep_vars": true,
   "build": {
-    "command": "python3 -m zipfile -e Aetheria-Independent-v1.5.zip .aetheria-build && cd .aetheria-build && python3 build.py"
+    "command": "python3 build-realtime.py"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "aetheria-game",
       "database_id": "4e3e888e-33f9-4ab2-8109-98b91bd8b1c2"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOM",
+        "class_name": "AetheriaRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "realtime-v1",
+      "new_sqlite_classes": [
+        "AetheriaRoom"
+      ]
     }
   ]
 }
