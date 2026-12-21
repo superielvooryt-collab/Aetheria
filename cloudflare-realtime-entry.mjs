@@ -1,3 +1,4 @@
+import {localAuth,accountProgress} from './local-auth.mjs';
 import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
 
 const encoder = new TextEncoder();
@@ -22,7 +23,7 @@ function redirect(location,cookies=[]){
 const originFor = env => env.PUBLIC_ORIGIN || 'https://aetheria.noir-bookkeeping.workers.dev';
 async function session(request,env){
   const t=readCookie(request,cookieNames.session);
-  if(!configured(env)||!valid(t))return null;
+  if(!env.DB||!valid(t))return null;
   const row=await env.DB.prepare('SELECT identity,email_hash FROM auth_sessions WHERE token_hash=? AND expires>?').bind(await hash(t),Date.now()).first();
   return row?{id:row.identity,sessionHash:await hash(t),owner:!!env.AETHERIA_OWNER_EMAIL && row.email_hash===await hash(env.AETHERIA_OWNER_EMAIL.trim().toLowerCase())}:null;
 }
@@ -100,6 +101,7 @@ async function boundedBody(request,limit=80000){
 export default {async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
   try{
+    if(path.startsWith('/auth/local/'))return await localAuth(request,env,url,originFor(env),session);
     if(path.startsWith('/auth/'))return await auth(request,env,url);
     const api=path.startsWith('/api/');
     if(!api&&!['GET','HEAD'].includes(request.method))return json({error:'Method not allowed'},405);
@@ -110,6 +112,7 @@ export default {async fetch(request,env){
     if(user){safeHeaders.set('aetheria-authenticated-id',user.id);if(user.owner)safeHeaders.set('aetheria-authenticated-owner','1');}
     // Auth remains fail-closed until credentials are configured. Never trust client-supplied identity headers.
     if(api&&path!=='/api/profile'&&!user)return json({error:'Log in om online te spelen.',code:'signin'},401);
+    if(path==='/api/private-progress')return await accountProgress(request,env,user);
     if(path==='/api/realtime'&&request.headers.get('Origin')!==originFor(env))return json({error:'Ongeldige herkomst'},403);
     const body=['GET','HEAD'].includes(request.method)?undefined:await boundedBody(request);
     if(['/api/realtime','/api/economy','/api/staff'].includes(path)){
