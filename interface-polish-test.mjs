@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';import vm from 'node:vm';
+const window={};vm.runInNewContext(fs.readFileSync('camera-polish.js','utf8'),{window,Math,Number});
+const camera=new window.AetheriaCamera(6.5),state={dt:1/60,player:{x:4,y:2,z:5},yaw:0,height:()=>2,blocked:()=>false};
+let v=camera.update({...state,reset:true});assert.equal(v.distance,6.5);assert(!v.first);assert(v.z>5);
+for(let i=0;i<6;i++)camera.wheel(-160);
+v=camera.update(state);assert(v.distance>0&&v.distance<6.5,'no instant snap');
+for(let i=0;i<70;i++)v=camera.update(state);assert(v.first);assert(Math.abs(v.z-5)<.1);assert(v.y>3.5&&v.y<4);
+camera.wheel(120,1);assert(camera.target>0);for(let i=0;i<70;i++)v=camera.update(state);assert(!v.first);
+camera.set(99);assert.equal(camera.target,12);camera.set(-99);assert.equal(camera.target,0);
+camera.set(9);v=camera.update({...state,reset:true,blocked:(x,z)=>z>7});assert(v.z<7);
+v=camera.update({...state,reset:true,portrait:true});assert.equal(v.distance,3.65);
+const src='.aetheria-build/src/',html=fs.readFileSync(src+'index.html','utf8'),game=fs.readFileSync(src+'game.js','utf8'),engine=fs.readFileSync(src+'engine.js','utf8'),voice=fs.readFileSync(src+'voice.js','utf8'),sound=fs.readFileSync(src+'soundscape.js','utf8');
+for(const id of ['sound','mapBtn','adventureBtn','socialBtn','settingsBtn','voiceBtn','helpBtn','zoomIn','zoomOut'])assert.match(html,new RegExp('id="'+id+'"[^>]*><svg'));
+assert.match(game,/addEventListener\('wheel'/);assert.match(game,/if\(firstPerson\)return;player.cosmetic/);assert.match(engine,/self.group.visible=!s.firstPerson/);assert.match(voice,/mic-speaking/);assert(!voice.includes("voiceBtn').textContent"));assert.match(sound,/clamp\(v\)\*3\.0/);assert.match(sound,/musicLimiter/);
+console.log('PASS: smooth camera, first person, bounded zoom, obstruction, portrait, persistent icon wiring, music limiter');
