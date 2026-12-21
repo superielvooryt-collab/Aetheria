@@ -29,7 +29,7 @@ window.AetheriaSpectacle=(()=>{
  function draw(w,h,d,clock,project,height,quality){
   if(!event)return;if(clock>=event.end){stop();return}
   if(!canvas){canvas=document.createElement('canvas');canvas.id='spectacleFX';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';document.body.insertBefore(canvas,document.getElementById('labels'));ctx=canvas.getContext('2d');key=''}
-  const k=w+':'+h+':'+d;if(k!==key){key=k;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0)}
+  const k=w+':'+h+':'+d;if(k!==key){key=k;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
   ctx.clearRect(0,0,w,h);ctx.save();ctx.globalCompositeOperation='screen';
   const {x,z,color:c,style}=event,y=height(x,z),age=Math.max(0,clock-event.start),fade=clamp(Math.min(age/1.6,(event.end-clock)/3)),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,t=reduced?age*.28:age,n=reduced?24:quality<.85?36:64;
   const P=(a,b,e)=>project([x+a,y+b,z+e]);

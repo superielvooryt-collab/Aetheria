@@ -52,7 +52,7 @@ window.AetheriaWorldQuests=(()=>{
  function draw(w,h,d,clock,now,project,height,player,quality){
   if(!run&&!flash){if(canvas){canvas.remove();canvas=null}return}
   if(!canvas){canvas=document.createElement('canvas');canvas.id='worldQuestFX';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3';document.body.insertBefore(canvas,document.getElementById('labels'));ctx=canvas.getContext('2d');key=''}
-  const k=w+':'+h+':'+d;if(k!==key){key=k;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0)}ctx.clearRect(0,0,w,h);ctx.save();
+  const k=w+':'+h+':'+d;if(k!==key){key=k;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}ctx.clearRect(0,0,w,h);ctx.save();
   function line(points,color,alpha,width){ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();let started=false;for(const p of points){if(!p||p[2]<.5){started=false;continue}started?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);started=true}ctx.stroke()}
   function glow(p,r,c,a){if(!p||p[2]<.5)return;const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],r);g.addColorStop(0,c+'bb');g.addColorStop(1,c+'00');ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(p[0]-r,p[1]-r,r*2,r*2)}
   const t=targets(now,player)[0];if(t){const p=project([t.x,t.y+.25,t.z]),c=t.color;

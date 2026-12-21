@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const memory=new Map(),storage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};
 const elements=new Map();const make=()=>({hidden:true,textContent:'',style:{},children:[],append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},remove(){}});
-const ctx=new Proxy({}, {get(o,k){if(k==='createRadialGradient')return ()=>({addColorStop(){}});return ()=>{}},set(){return true}});
+const ctx=new Proxy({}, {get(o,k){if(k==='setTransform')return (...args)=>assert.equal(args.length,6,'Canvas transform requires six arguments');if(k==='createRadialGradient')return ()=>({addColorStop(){}});return ()=>{}},set(){return true}});
 const document={getElementById(id){if(!elements.has(id))elements.set(id,make());return elements.get(id)},createElement(){return {...make(),getContext:()=>ctx}},createTextNode:t=>t,body:{insertBefore(){}}};
 const window={AetheriaSolo:true,matchMedia:()=>({matches:false})};const moduleCtx={window,document,localStorage:storage,Math};
 vm.runInNewContext(fs.readFileSync('world-quests.js','utf8'),moduleCtx);
