@@ -16,7 +16,7 @@ window.AetheriaAdminFX=(()=>{
   const age=Math.max(0,clock-current.start),style=current.effect;
   if(!['moon','eclipse','galaxy','fireworks','snow','vortex','crystals','rainbow','chaos'].includes(style))return;
   if(!canvas){canvas=document.createElement('canvas');canvas.id='adminEventFX';canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4';document.body.insertBefore(canvas,document.getElementById('labels'));ctx=canvas.getContext('2d');key=''}
-  const k=w+':'+h+':'+d;if(k!==key){key=k;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0)}
+  const k=w+':'+h+':'+d;if(k!==key){key=k;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
   ctx.clearRect(0,0,w,h);ctx.save();
   const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, fade=clamp(Math.min(age/1.5,(current.end-clock)/2)),count=reduced?16:quality<.85?42:80, a=reduced?0:age, c=current.color;
   if(style==='moon'||style==='eclipse'||style==='chaos'){

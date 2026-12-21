@@ -26,7 +26,7 @@ for(const [kind,d] of Object.entries(defs)){
 db.prepare('UPDATE world_event SET started=started-10000').run();await event(staff,'stars',200);
 assert.ok(db.prepare("SELECT COUNT(*) AS n FROM staff_audit WHERE action LIKE 'event:%'").get().n>=Object.keys(defs).length);
 let painted=0,removed=0;
-const ctx=new Proxy({}, {get(o,k){if(k==='createRadialGradient')return ()=>({addColorStop(){}});return (...args)=>{if(['fill','stroke','fillRect'].includes(k))painted++}},set(){return true}});
+const ctx=new Proxy({}, {get(o,k){if(k==='setTransform')return (...args)=>assert.equal(args.length,6,'Canvas transform requires six arguments');if(k==='createRadialGradient')return ()=>({addColorStop(){}});return (...args)=>{if(['fill','stroke','fillRect'].includes(k))painted++}},set(){return true}});
 const window={matchMedia:()=>({matches:false})};
 const document={createElement:()=>({style:{},getContext:()=>ctx,remove(){removed++}}),body:{insertBefore(){}},getElementById:()=>null};
 vm.runInNewContext(fs.readFileSync('.aetheria-build/src/admin-effects.js','utf8'),{window,document,Math});
