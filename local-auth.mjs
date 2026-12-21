@@ -16,22 +16,32 @@ async function readBody(request,max=24000){if(Number(request.headers.get('Conten
 async function rate(db,request,kind){const now=Date.now(),span=600000,expiry=(Math.floor(now/span)+1)*span,ip=request.headers.get('CF-Connecting-IP')||'unknown';const key=await hash('native-rate:'+kind+':'+expiry+':'+ip);const r=await db.prepare('INSERT INTO native_auth_rate(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count').bind(key,expiry).first();if(r.count===1)await db.prepare('DELETE FROM native_auth_rate WHERE expires<=?').bind(now).run();return r.count<=(kind==='register'?12:60)}
 async function attempt(db,request,kind,challenge,name=null,identity=null){const now=Date.now(),t=rand(),prev=getCookie(request,ATTEMPT);const ops=[db.prepare('DELETE FROM native_auth_attempts WHERE expires<=?').bind(now)];if(tokenOK(prev))ops.push(db.prepare('DELETE FROM native_auth_attempts WHERE token_hash=?').bind(await hash(prev)));ops.push(db.prepare('INSERT INTO native_auth_attempts VALUES(?,?,?,?,?,?)').bind(await hash(t),kind,name,identity,challenge,now+300000));await db.batch(ops);return cookie(ATTEMPT,t,300)}
 async function takeAttempt(db,request,kind){const t=getCookie(request,ATTEMPT);if(!tokenOK(t))return null;return db.prepare('DELETE FROM native_auth_attempts WHERE token_hash=? AND kind=? AND expires>? RETURNING username,identity,challenge').bind(await hash(t),kind,Date.now()).first()}
-async function issue(db,request,identity,setup=null){const t=rand(),old=getCookie(request,SESSION),now=Date.now(),ops=[];if(setup)ops.push(setup);if(tokenOK(old))ops.push(db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)));ops.push(db.prepare('DELETE FROM auth_sessions WHERE expires<=?').bind(now));ops.push(db.prepare('INSERT INTO auth_sessions VALUES(?,?,?,?)').bind(await hash(t),identity,'native',now+604800000));await db.batch(ops);return [cookie(SESSION,t,604800),cookie(ATTEMPT,'',0)]}
-async function register(db,request,identity,name,credential=null,deviceType=null,backedUp=false){const key=rand();const insert=db.prepare('INSERT INTO native_accounts(identity,username,access_hash,credential_id,public_key,counter,device_type,backed_up,created) VALUES(?,?,?,?,?,?,?,?,?)').bind(identity,name,await accessHash(name,key),credential?.id??null,credential?b64(credential.publicKey):null,credential?.counter??0,deviceType,backedUp?1:0,Date.now());try{const cookies=await issue(db,request,identity,insert);return response({ok:true,username:name,accessKey:key},201,cookies)}catch{return denial('Account aanmaken is niet gelukt. Kies een andere gebruikersnaam en probeer opnieuw.',409)}}
+async function issue(db,request,identity,setup=null){const t=rand(),old=getCookie(request,SESSION),now=Date.now(),ops=[];if(setup)ops.push(...(Array.isArray(setup)?setup:[setup]));if(tokenOK(old))ops.push(db.prepare('DELETE FROM auth_sessions WHERE token_hash=?').bind(await hash(old)));ops.push(db.prepare('DELETE FROM auth_sessions WHERE expires<=?').bind(now));ops.push(db.prepare('INSERT INTO auth_sessions VALUES(?,?,?,?)').bind(await hash(t),identity,'native',now+604800000));await db.batch(ops);return [cookie(SESSION,t,604800),cookie(ATTEMPT,'',0)]}
+async function register(db,request,identity,name,credential=null,deviceType=null,backedUp=false,password=null){const key=rand();const insert=db.prepare('INSERT INTO native_accounts(identity,username,access_hash,credential_id,public_key,counter,device_type,backed_up,created) VALUES(?,?,?,?,?,?,?,?,?)').bind(identity,name,await accessHash(name,key),credential?.id??null,credential?b64(credential.publicKey):null,credential?.counter??0,deviceType,backedUp?1:0,Date.now());try{const setup=[insert];if(password)setup.push(db.prepare('INSERT INTO native_passwords(identity,salt,verifier) VALUES(?,?,?)').bind(identity,password.salt,password.verifier));const cookies=await issue(db,request,identity,setup);return response({ok:true,username:name,accessKey:key},201,cookies)}catch{return denial('Account aanmaken is niet gelukt. Kies een andere gebruikersnaam en probeer opnieuw.',409)}}
+// The browser uses PBKDF2-SHA256 with 600,000 iterations and a username-specific salt.
+ // The server adds a unique random salt and a further PBKDF2 step. Never store or log the submitted proof.
+ const passwordTable='CREATE TABLE IF NOT EXISTS native_passwords (identity TEXT PRIMARY KEY NOT NULL, salt TEXT NOT NULL, verifier TEXT NOT NULL)';
+ async function passwordRecord(proof,salt=rand()){
+  const km=await crypto.subtle.importKey('raw',bytes(proof),'PBKDF2',false,['deriveBits']);
+  const digest=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:bytes(salt),iterations:10000},km,256);
+  return {salt,verifier:b64(digest)};
+ }
+ function equalProof(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0}
 export async function localAuth(request,env,url,origin,session){
  const db=env.DB,path=url.pathname.slice('/auth/local/'.length);if(!db||url.origin!==origin)return denial('Niet beschikbaar',503);
  if(path==='status'&&request.method==='GET'){await db.prepare('SELECT 1 FROM native_accounts LIMIT 1').first();return response({configured:true,passkey:true,accessKey:true})}
  if(path==='me'&&request.method==='GET'){const u=await session(request,env);if(!u)return response({signedIn:false});const a=await db.prepare('SELECT username FROM native_accounts WHERE identity=?').bind(u.id).first();return response({signedIn:true,username:a?.username??null})}
  if(request.method!=='POST'||request.headers.get('Origin')!==origin)return denial('Ongeldige herkomst',403);
- if(!['register/options','register/verify','register/key','login/options','login/verify','login/key'].includes(path))return denial('Niet gevonden',404);
+ if(!['register/options','register/verify','register/key','login/options','login/verify','login/key','register/password','login/password','password/set'].includes(path))return denial('Niet gevonden',404);
  const kind=path.startsWith('register/')?'register':'login';if(!await rate(db,request,kind))return denial('Te veel pogingen. Probeer het over enkele minuten opnieuw.',429);
  const rpID=new URL(origin).hostname,clear=cookie(ATTEMPT,'',0);let p;try{p=await readBody(request)}catch{return denial('Ongeldig verzoek')}
  try{
- if(path==='register/options'||path==='register/key'){
+ if(path==='register/options'||path==='register/key'||path==='register/password'){
    const name=userName(p.username);if(!name)return denial('Kies 3–20 letters, cijfers, een streepje of underscore. Gebruik geen echte naam.');
    if(await db.prepare('SELECT identity FROM native_accounts WHERE username=?').bind(name).first())return denial('Kies een andere gebruikersnaam.',409);
    const identity='native:'+rand(),userID=bytes(identity.slice(7));
    if(path==='register/key')return await register(db,request,identity,name);
+   if(path==='register/password'){if(!tokenOK(p.proof))return denial('Ongeldig wachtwoord');await db.prepare(passwordTable).bind().run();return await register(db,request,identity,name,null,null,false,await passwordRecord(p.proof));}
    const options=await generateRegistrationOptions({rpName:'Aetheria',rpID,userName:name,userDisplayName:name,userID,attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'},supportedAlgorithmIDs:[-7,-257],timeout:90000});
    return response(options,200,[await attempt(db,request,'register',options.challenge,name,identity)]);
  }
@@ -53,6 +63,22 @@ export async function localAuth(request,env,url,origin,session){
    const update=db.prepare('UPDATE native_accounts SET counter=?,device_type=?,backed_up=? WHERE identity=? AND counter=?').bind(info.newCounter,info.credentialDeviceType,info.credentialBackedUp?1:0,row.identity,row.counter);
    // Consume challenge before verifying; cloned/stale nonzero counters cannot be reused.
    const changed=await update.run();if(!changed.meta?.changes)return denial(FAIL,401);
+   return response({ok:true},200,await issue(db,request,row.identity));
+ }
+ if(path==='login/password'||path==='password/set'){
+   const name=userName(p.username);if(!name||!tokenOK(p.proof))return denial(FAIL,401);
+   await db.prepare(passwordTable).bind().run();
+   if(path==='password/set'){
+     if(!tokenOK(p.accessKey))return denial(FAIL,401);
+     const account=await db.prepare('SELECT identity FROM native_accounts WHERE username=? AND access_hash=?').bind(name,await accessHash(name,p.accessKey)).first();
+     if(!account)return denial(FAIL,401);
+     const password=await passwordRecord(p.proof);
+     await db.prepare('INSERT INTO native_passwords(identity,salt,verifier) VALUES(?,?,?) ON CONFLICT(identity) DO UPDATE SET salt=excluded.salt,verifier=excluded.verifier').bind(account.identity,password.salt,password.verifier).run();
+     return response({ok:true},200,await issue(db,request,account.identity));
+   }
+   const row=await db.prepare('SELECT a.identity,p.salt,p.verifier FROM native_accounts a JOIN native_passwords p ON a.identity=p.identity WHERE a.username=?').bind(name).first();
+   const record=await passwordRecord(p.proof,row?.salt??rand());
+   if(!row||!equalProof(record.verifier,row.verifier))return denial(FAIL,401);
    return response({ok:true},200,await issue(db,request,row.identity));
  }
  if(path==='login/key'){

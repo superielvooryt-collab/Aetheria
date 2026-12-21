@@ -33,3 +33,25 @@ assert.equal((await gateway.fetch(new Request('https://preview.aetheria-emerald-
 assert.equal((await pageRoute('/api/realtime',undefined,cook(pageLogin),origin)).status,403);
 assert.deepEqual(await (await pageRoute('/auth/status')).json(),{configured:false});
 console.log('PASS: Pages host forwards requests, preserves accounts/progress, rejects cross-origin and preview traffic');
+const proofFor=async(name,password)=>{
+ const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+ return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('Aetheria-password-v1:'+name),iterations:600000},key,256));
+};
+const passwordProof=await proofFor('passwordtester','Original long testing phrase 2');
+const pwReg=await pageRoute('/auth/local/register/password',{username:'PasswordTester',proof:passwordProof});
+assert.equal(pwReg.status,201,await pwReg.clone().text());
+const pwKey=(await pwReg.json()).accessKey;
+const stored=store.prepare('SELECT verifier,salt FROM native_passwords p JOIN native_accounts a ON p.identity=a.identity WHERE username=?').get('passwordtester');
+assert.notEqual(stored.verifier,passwordProof);assert.equal(stored.salt.length,43);
+assert.equal((await pageRoute('/auth/local/login/password',{username:'PasswordTester',proof:passwordProof})).status,200);
+assert.equal((await pageRoute('/auth/local/login/password',{username:'PasswordTester',proof:'a'.repeat(43)})).status,401);
+assert.equal((await pageRoute('/auth/local/login/password',{username:'PasswordTester',proof:passwordProof},'',origin)).status,403);
+const resetProof=await proofFor('passwordtester','Different long testing phrase 3');
+assert.equal((await pageRoute('/auth/local/password/set',{username:'PasswordTester',proof:resetProof,accessKey:'a'.repeat(43)})).status,401);
+assert.equal((await pageRoute('/auth/local/password/set',{username:'PasswordTester',proof:resetProof,accessKey:pwKey})).status,200);
+assert.equal((await pageRoute('/auth/local/login/password',{username:'PasswordTester',proof:passwordProof})).status,401);
+assert.equal((await pageRoute('/auth/local/login/password',{username:'PasswordTester',proof:resetProof})).status,200);
+assert.equal((await pageRoute('/auth/local/login/key',{username:'PasswordTester',accessKey:pwKey})).status,200);
+const impersonator=await pageRoute('/auth/local/register/key',{username:'superiel'});
+assert.equal(impersonator.status,201);assert.equal((await (await pageRoute('/api/profile',undefined,cook(impersonator))).json()).account.role,'player');
+console.log('PASS: password creation, per-user salt, bad credentials, recovery-key password reset, existing key login, username alone cannot grant owner');

@@ -26,7 +26,14 @@ async function session(request,env){
   const t=readCookie(request,cookieNames.session);
   if(!env.DB||!valid(t))return null;
   const row=await env.DB.prepare('SELECT identity,email_hash FROM auth_sessions WHERE token_hash=? AND expires>?').bind(await hash(t),Date.now()).first();
-  return row?{id:row.identity,sessionHash:await hash(t),owner:!!env.AETHERIA_OWNER_EMAIL && row.email_hash===await hash(env.AETHERIA_OWNER_EMAIL.trim().toLowerCase())}:null;
+  if(!row)return null;
+  let owner=!!env.AETHERIA_OWNER_EMAIL && row.email_hash===await hash(env.AETHERIA_OWNER_EMAIL.trim().toLowerCase());
+  // Native ownership is tied to the exact confirmed account, not to a reusable username.
+  if(row.identity.startsWith('native:')&&(await hash('aetheria-account:'+row.identity)).slice(0,10).toUpperCase()==='A7EAD8845D'){
+    const a=await env.DB.prepare('SELECT username FROM native_accounts WHERE identity=?').bind(row.identity).first();
+    owner=a?.username==='superiel';
+  }
+  return {id:row.identity,sessionHash:await hash(t),owner};
 }
 let jwks, keysAt=0;
 async function getJSON(url,options={}){

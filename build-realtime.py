@@ -8,5 +8,6 @@ economy.write_text(economy.read_text().replace('refreshAt=Date.now()+15000','ref
 import runpy
 runpy.run_path('home-activities.py')['apply'](root)
 runpy.run_path('native-ui.py')['apply'](root)
+runpy.run_path('celestial-upgrade.py')['apply'](root)
 subprocess.run(['python3','build.py'],cwd=root,check=True)
 with (root/'dist/server/index.js').open('a') as f:f.write('\nexport {validMessage, verified, profileData};\n')

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 let now=1000000,timerId=0;const timers=new Map(),events={},listeners={},requests=[],nodes=new Map();
 const window={PublicKeyCredential:null,isSecureContext:true,AetheriaAccount:{signedIn:true}};
-const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{});return nodes.get(id)},addEventListener(n,f){listeners[n]=f},visibilityState:'visible'};
+const document={getElementById(id){if(!nodes.has(id))nodes.set(id,{addEventListener(){}});return nodes.get(id)},addEventListener(n,f){listeners[n]=f},visibilityState:'visible'};
 const context={window,document,navigator:{},Date:{now:()=>now},setTimeout(f,ms){timers.set(++timerId,{f,at:now+ms});return timerId},clearTimeout(i){timers.delete(i)},addEventListener(n,f){events[n]=f},fetch(url,opts){return new Promise(resolve=>requests.push({url,body:JSON.parse(opts.body),resolve}))}};
 vm.runInNewContext(fs.readFileSync('native-client.js','utf8'),context);
 const drain=()=>new Promise(r=>setImmediate(r));
