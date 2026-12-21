@@ -1,3 +1,4 @@
+import {FrontierSocial} from './frontier-social.mjs';
 import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
 
 const response=(body,status=200)=>({body,status});
@@ -8,7 +9,7 @@ const reply=(error,status)=>response({error},status);
 const safeSend=(ws,x)=>{try{ws.send(JSON.stringify(x));}catch{}};
 const sanitized=p=>({id:p.id,...p.position,code:p.account.code,role:p.account.role,cosmetic:p.cosmetic||'default'});
 export class RoomCore {
-  constructor(clock=()=>Date.now(),capacity=50){this.now=clock;this.capacity=capacity;this.peers=new Map();this.frames=[];this.serial=clock()*1000;this.event=null;}
+  constructor(clock=()=>Date.now(),capacity=50){this.now=clock;this.capacity=capacity;this.peers=new Map();this.frames=[];this.serial=clock()*1000;this.event=null;this.social=new FrontierSocial();}
   add(peer){
     for(const [key,p] of this.peers)if(p.identity===peer.identity||this.now()-(p.seen||p.connectedAt)>45000){this.drop(key);try{p.socket.close(1000,'Nieuwe sessie');}catch{}}
     if(this.peers.size>=this.capacity)return false;
@@ -32,10 +33,11 @@ export class RoomCore {
 
     const msg=p.account.mutedUntil<=now&&validMessage(data.message)&&now-prev.message_at>3500?data.message:'';
     const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
-    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
+    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,swimming:data.swimming===true,diving:data.diving===true,rolling:data.rolling===true,climbing:data.climbing===true,appearance:typeof data.appearance==='string'&&/^[0-3]{3}$/.test(data.appearance)?data.appearance:'000',emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
     p.seen=now;
     const players=[...this.peers.values()].filter(q=>present(q,now)).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
-    return response({account:p.account,players,now,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
+    const social=this.social.update(p,data.social,[...this.peers.values()].filter(q=>present(q,now)),now);
+    return response({account:p.account,players,now,social,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
   }
   async voice(p,data,moderate){
     const now=this.now();
@@ -52,7 +54,7 @@ export class RoomCore {
     if(p.timeout>now){p.voiceAt=0;return response({timeout:p.timeout,now},403);}
     if(p.lastVoice&&now-p.lastVoice<450)return reply('Even wachten',429);
     p.lastVoice=now;p.voiceAt=now;this.clean(now);
-    const nearby=[...this.peers.values()].filter(q=>q!==p&&voicePresent(q,now)&&dist(p.position,q.position)<=324).map(q=>({q,d:dist(p.position,q.position)})).sort((a,b)=>a.d-b.d).slice(0,12);
+    const nearby=[...this.peers.values()].filter(q=>q!==p&&voicePresent(q,now)&&dist(p.position,q.position)<=1764).map(q=>({q,d:dist(p.position,q.position)})).sort((a,b)=>a.d-b.d).slice(0,12);
     const allowed=nearby.filter(({q})=>!p.blocks.has(q.account.code)&&!q.blocks.has(p.account.code)).slice(0,4);
     // Keep ASMR proximity and bound server bandwidth: no more than four simultaneous audible neighbours.
     if(allowed.length&&p.account.mutedUntil<=now&&Array.isArray(data.chunks)){
@@ -69,7 +71,7 @@ export class RoomCore {
   }
 }
 export class AetheriaRoom {
-  constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;}
+  constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;this.socialReady=ctx.storage?.get?ctx.storage.get('frontier-friends').then(v=>this.core.social.hydrate(v)).catch(()=>{}):Promise.resolve();}
   async gameCall(path,request,body){
     const h=new Headers(request.headers);h.set('Content-Type','application/json');
     // Preserve the validated public origin; the inner game checks CSRF against this URL.
@@ -143,9 +145,10 @@ export class AetheriaRoom {
         if(busy){safeSend(pairServer,{rid:m.rid,...reply('Even wachten',429)});return;}
         busy=true;
         try{
-          await this.refresh();
+          await this.refresh();await this.socialReady;
           if(!this.core.peers.has(pairServer))return;
           const result=m.path==='/api/lobby'?await this.core.lobby(p,m.data):m.path==='/api/public-voice'?await this.core.voice(p,m.data,(a,b,c,n)=>this.moderate(a,b,c,n)):reply('Onbekend verzoek',404);
+          if(m.path==='/api/lobby'&&['accept','remove'].includes(m.data.social?.type)&&this.ctx.storage?.put)await this.ctx.storage.put('frontier-friends',this.core.social.dump());
           safeSend(pairServer,{rid:m.rid,...result});
         }catch{safeSend(pairServer,{rid:m.rid,...reply('Verbinding tijdelijk onderbroken',503)});}
         finally{busy=false;}
