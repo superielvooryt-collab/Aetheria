@@ -6,6 +6,8 @@ const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-25
 const tokenOK=t=>typeof t==='string'&&/^[A-Za-z0-9_-]{43}$/.test(t);
 const userName=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{2,19}$/.test(x.trim())?x.trim().toLowerCase():null;
 const accessHash=(name,key)=>hash('aetheria-key-v1:'+name+':'+key);
+const recoveryHash=(name,key)=>hash('aetheria-recovery-v1:'+name+':'+key);
+const recoveryTable='CREATE TABLE IF NOT EXISTS native_recovery (identity TEXT PRIMARY KEY NOT NULL, token_hash TEXT NOT NULL, expires INTEGER NOT NULL)';
 const ATTEMPT='__Host-aetheria_native',SESSION='__Host-aetheria_session';
 const cookie=(n,v,age)=>`${n}=${v}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
 const getCookie=(r,n)=>(r.headers.get('Cookie')||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(n+'='))?.slice(n.length+1);
@@ -32,7 +34,7 @@ export async function localAuth(request,env,url,origin,session){
  if(path==='status'&&request.method==='GET'){await db.prepare('SELECT 1 FROM native_accounts LIMIT 1').first();return response({configured:true,passkey:true,accessKey:true})}
  if(path==='me'&&request.method==='GET'){const u=await session(request,env);if(!u)return response({signedIn:false});const a=await db.prepare('SELECT username FROM native_accounts WHERE identity=?').bind(u.id).first();return response({signedIn:true,username:a?.username??null})}
  if(request.method!=='POST'||request.headers.get('Origin')!==origin)return denial('Ongeldige herkomst',403);
- if(!['register/options','register/verify','register/key','login/options','login/verify','login/key','register/password','login/password','password/set'].includes(path))return denial('Niet gevonden',404);
+ if(!['register/options','register/verify','register/key','login/options','login/verify','login/key','register/password','login/password','password/set','recovery/prepare','recovery/complete'].includes(path))return denial('Niet gevonden',404);
  const kind=path.startsWith('register/')?'register':'login';if(!await rate(db,request,kind))return denial('Te veel pogingen. Probeer het over enkele minuten opnieuw.',429);
  const rpID=new URL(origin).hostname,clear=cookie(ATTEMPT,'',0);let p;try{p=await readBody(request)}catch{return denial('Ongeldig verzoek')}
  try{
@@ -64,6 +66,28 @@ export async function localAuth(request,env,url,origin,session){
    // Consume challenge before verifying; cloned/stale nonzero counters cannot be reused.
    const changed=await update.run();if(!changed.meta?.changes)return denial(FAIL,401);
    return response({ok:true},200,await issue(db,request,row.identity));
+ }
+ if(path==='recovery/prepare'){
+   // No account lookup or recovery grant is made by this public endpoint.
+   await db.prepare(recoveryTable).bind().run();
+   await db.prepare('DELETE FROM native_recovery WHERE expires<=?').bind(Date.now()).run();
+   return response({ok:true});
+ }
+ if(path==='recovery/complete'){
+   const name=userName(p.username);if(!name||!tokenOK(p.recoveryKey)||!tokenOK(p.proof))return denial(FAIL,401);
+   await db.prepare(recoveryTable).bind().run();await db.prepare(passwordTable).bind().run();
+   const now=Date.now(),digest=await recoveryHash(name,p.recoveryKey);
+   // Only an administrator with direct D1 database access can insert an approval.
+   // Atomically consume the exact approved account-bound token, preventing replay.
+   const approved=await db.prepare('DELETE FROM native_recovery WHERE identity=(SELECT identity FROM native_accounts WHERE username=?) AND token_hash=? AND expires>? AND expires<=? RETURNING identity').bind(name,digest,now,now+900000).first();
+   if(!approved)return denial('Herstel niet goedgekeurd of verlopen. Maak een nieuw herstelverzoek of controleer de Cloudflare-goedkeuring.',401);
+   const pw=await passwordRecord(p.proof),newKey=rand();
+   await db.batch([
+     db.prepare('UPDATE native_accounts SET access_hash=? WHERE identity=? AND username=?').bind(await accessHash(name,newKey),approved.identity,name),
+     db.prepare('INSERT INTO native_passwords(identity,salt,verifier) VALUES(?,?,?) ON CONFLICT(identity) DO UPDATE SET salt=excluded.salt,verifier=excluded.verifier').bind(approved.identity,pw.salt,pw.verifier),
+     db.prepare('DELETE FROM auth_sessions WHERE identity=?').bind(approved.identity)
+   ]);
+   return response({ok:true,username:name,accessKey:newKey},200,await issue(db,request,approved.identity));
  }
  if(path==='login/password'||path==='password/set'){
    const name=userName(p.username);if(!name||!tokenOK(p.proof))return denial(FAIL,401);
