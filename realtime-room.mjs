@@ -28,7 +28,7 @@ export class RoomCore {
     const prev=p.position||{message:'',message_at:0,ceremony_at:0};
     const msg=p.account.mutedUntil<=now&&validMessage(data.message)&&now-prev.message_at>3500?data.message:'';
     const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
-    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony};
+    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony};
     p.seen=now;
     const players=[...this.peers.values()].filter(q=>present(q,now)).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
     return response({account:p.account,players,now,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
