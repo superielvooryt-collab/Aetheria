@@ -1,6 +1,6 @@
 import {DATA} from './chronicle-data.mjs';
 const DAY=86400000, near=(p,q,r=5)=>q&&Math.hypot(p.x-q.x,p.z-q.z)<=r;
-const initial=()=>({xp:0,materials:2,temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,finished:false,guild:null,acks:[]});
+const initial=()=>({xp:0,materials:2,temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,furniture:{},daily:{day:-1,types:[],claimed:false},finished:false,guild:null,acks:[]});
 const bounded=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
 export const level=x=>Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,x)/100)));
 export class Chronicle{
@@ -19,7 +19,8 @@ export class Chronicle{
  }
  update(peer,a,pos,now,peers=[]){const code=peer.account.code,p=this.get(code),s=DATA.sites;let note='',ack=null;
   const day=Math.floor(now/DAY);if(this.world.day!==day){this.world.day=day;this.world.contributions={}}
-  const award=(xp,mat=0)=>{p.xp=bounded(p.xp+xp,10000000);p.materials=bounded(p.materials+mat,10000)};
+  if(p.daily.day!==day)p.daily={day,types:[],claimed:false};
+  const award=(xp,mat=0)=>{if(["temple","npc","treasure","reel","harvest","house","village","event","furnish"].includes(a?.type)&&!p.daily.types.includes(a.type))p.daily.types.push(a.type);p.xp=bounded(p.xp+xp,10000000);p.materials=bounded(p.materials+mat,10000)};
   const fail=t=>{note=t};
   if(a&&typeof a.id==='string'&&/^[a-zA-Z0-9_-]{8,50}$/.test(a.id)){
    ack=a.id;
@@ -68,6 +69,18 @@ export class Chronicle{
      else{p.materials-=cost;p.home++;award(60);note='Woonkavel ontwikkeld · niveau '+p.home}
     }else if(t==='style'){
      if(p.home&&near(pos,s.home)&&Number.isInteger(a.style)&&a.style>=0&&a.style<DATA.styles.length){p.style=a.style;note='Woonstijl aangepast.'}else fail('Bouw eerst een huis op je kavel.');
+    }else if(t==='furnish'){
+     const slot=a.slot,item=a.item,def=Number.isInteger(item)?DATA.furnishings[item]:null;
+     if(!p.home||!near(pos,s.home))fail('Ga naar je eigen woonkavel.');
+     else if(!Number.isInteger(slot)||slot<0||slot>=4||!def)fail('Ongeldige bouwplaats of decoratie.');
+     else if(Object.hasOwn(p.furniture,slot))fail('Deze bouwplaats is bezet. Verwijder eerst de decoratie.');
+     else if(p.materials<def.cost)fail('Niet genoeg materialen.');
+     else{p.materials-=def.cost;p.furniture[slot]=item;award(0);note=def.name+' geplaatst.'}
+    }else if(t==='unfurnish'){
+     if(p.home&&near(pos,s.home)&&Number.isInteger(a.slot)&&Object.hasOwn(p.furniture,a.slot)){delete p.furniture[a.slot];note='Bouwplaats vrijgemaakt.'}else fail('Geen decoratie om te verwijderen.');
+    }else if(t==='daily'){
+     if(p.daily.claimed||p.daily.types.length<3)fail('Voltooi vandaag drie verschillende activiteiten.');
+     else{p.daily.claimed=true;award(120,3);note='Daguitdaging voltooid! +120 XP · +3 materialen'}
     }else if(t==='village'){
      if(!near(pos,s.village))fail('Ga naar het dorpsplein.');
      else if(p.materials<2)fail('Je hebt 2 materialen nodig.');
@@ -95,6 +108,6 @@ export class Chronicle{
    }
   }
   const g=this.guilds[p.guild];const contributions=this.world.contributions,total=Object.values(contributions).reduce((a,b)=>a+b,0),participants=Object.keys(contributions).length;
-  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code}:null}
+  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code}:null}
  }
 }
