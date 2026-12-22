@@ -1,7 +1,7 @@
 'use strict';
 window.AetheriaRealms=(()=>{
  const D=window.AetheriaRealmsData, CD=window.AetheriaChronicleData, solids=new Map(), TAU=Math.PI*2;
- let api,pos,preview=null,selected=0,last=0;
+ let api,pos,preview=null,selected=0,last=0,renderKey="";
  const state=()=>window.AetheriaChronicle?.state(), $=id=>document.getElementById(id);
  function addSolid(r,x,z,w,d){if(!solids.has(r.id))solids.set(r.id,[]);solids.get(r.id).push({x,z,w,d})}
  function build({decor,height,box,prism,crystal,face,limb,ellipsoid}){
@@ -62,11 +62,11 @@ window.AetheriaRealms=(()=>{
  function regionMove(old,x,z){let r=D.realmAt(old.x,old.z);if(!r)return null;if(!D.bounds(r,x,z))return false;
   const P=window.AetheriaPlacement;return !(solids.get(r.id)||[]).some(h=>P.blocks(h,old.x,old.z,x,z))&&!(r.id==='home'&&(state()?.builds||[]).some(q=>P.blocks(D.pieceRect(q),old.x,old.z,x,z)));
  }
- function open(){if(!$('realmPanel')||!document.body.classList.contains('playing'))return;let p=$('realmPanel'),show=!p.classList.contains('show');document.querySelectorAll('.panel.show').forEach(q=>q.classList.remove('show'));p.classList.toggle('show',show);if(show)render();else preview=null}
+ function open(){if(!$('realmPanel')||!document.body.classList.contains('playing'))return;let p=$('realmPanel'),show=!p.classList.contains('show');document.querySelectorAll('.panel.show').forEach(q=>q.classList.remove('show'));p.classList.toggle('show',show);renderKey='';if(show)render();else preview=null}
  function go(r){if(!pos)return;const p=state();if(!D.safeRealmAccess(r,p)){api.notify('Bouw eerst een huis of word lid van een gilde.');return}if(!D.near(pos,r.gate,4.8)){api.travel(r.gate.x,r.gate.z);api.notify('Je bent bij de toegang. Druk K om binnen te gaan.');$('realmPanel').classList.remove('show');return}api.travel(r.x+r.exit.x,r.exit.z,0);preview=null;$('realmPanel').classList.remove('show');api.notify('Welkom in '+r.name)}
  function exit(r){const g=r.gate;api.travel(g.x,g.z);preview=null;$('realmPanel').classList.remove('show')}
  function send(t,d={}){window.AetheriaChronicle.action(t,d);$('realmStatus').textContent='Actie wordt opgeslagen…'}
- function render(){const body=$('realmBody');if(!body||!pos||!$('realmPanel').classList.contains('show'))return;body.replaceChildren();let r=D.realmAt(pos.x,pos.z),p=state();$('realmStatus').textContent=window.AetheriaChronicle.status?.()||'';
+ function render(){const body=$('realmBody');if(!body||!pos||!$('realmPanel').classList.contains('show'))return;let r=D.realmAt(pos.x,pos.z),p=state();$('realmStatus').textContent=window.AetheriaChronicle.status?.()||'';const signature=JSON.stringify([r?.id,D.REALMS.map(q=>D.near(pos,q.gate,4.8)),CD.temples.map(t=>[0,1].map(i=>D.near(pos,D.plate(t,i),1.15))),p?.materials,p?.home,p?.builds,p?.visited,p?.coop,p?.plateStatus,p?.guild,preview,preview?D.near(pos,preview,8):false,D.seasonAt(Date.now())]);if(renderKey===signature)return;renderKey=signature;body.replaceChildren();
   const section=(title,desc)=>{let a=document.createElement('section');a.className='chronicleSection';let h=document.createElement('h3');h.textContent=title;a.append(h);let t=document.createElement('p');t.textContent=desc;a.append(t);body.append(a);return a},btn=(a,label,fn,disabled=false)=>{let b=document.createElement('button');b.textContent=label;b.type='button';b.disabled=disabled;b.onclick=fn;a.append(b)};
   $('realmTitle').textContent=r?.name||'Wereldatlas';$('realmSeason').textContent='Seizoen: '+D.SEASONS[D.seasonAt(Date.now())];
   if(r){let a=section(r.name,'Verken dit gebied te voet. Keer via de toegang terug.');btn(a,'Keer terug',()=>exit(r));if(p&&!p.visited?.includes(r.id))btn(a,'Ontdek gebied · 100 XP',()=>send('realmVisit',{key:r.id}));
