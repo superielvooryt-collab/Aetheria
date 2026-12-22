@@ -1,3 +1,4 @@
+import {realmAt,bounds,safeRealmAccess,instanceKey} from './realms-data.mjs';
 import {Chronicle} from './chronicle-core.mjs';
 import {FrontierSocial} from './frontier-social.mjs';
 import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
@@ -21,12 +22,15 @@ export class RoomCore {
   clean(now){this.frames=this.frames.filter(f=>now-f.at<2500);}
   async lobby(p,data,storage){
     const now=this.now();
-    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.x)>108||Math.abs(data.z)>96||Math.abs(data.y)>30)return reply('Ongeldige speler',400);
+    const realm=realmAt(data.x,data.z);
+    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>30||(!realm&&(Math.abs(data.x)>108||Math.abs(data.z)>96))||(realm&&(!bounds(realm,data.x,data.z,.1)||Math.abs(data.y-realm.y)>4)))return reply('Ongeldige speler',400);
+    if(realm){await this.chronicle.ensure(p.account.code,storage);if(!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
     if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
     if(!p.id&&[...this.peers.values()].some(q=>q!==p&&q.id===data.id))return reply('Sessie al in gebruik',409);
     if(p.account.restricted)return response(p.account.restricted,403);
     if(p.seen&&now-p.seen<550)return reply('Even wachten',429);
     p.id=data.id;
+    p.instance=instanceKey(realm,this.chronicle.get(p.account.code),p.account.code);
     const prev=p.position||{message:'',message_at:0,ceremony_at:0};
     const shrines={aurora:[-48,-27],skyreach:[38,-42],petal:[-48,25],tide:[44,30],cascade:[-75,-38],sunspire:[72,-36],amber:[66,49],violet:[-70,45]};
     const site=typeof data.shrine==='string'&&Object.hasOwn(shrines,data.shrine)?shrines[data.shrine]:null;
@@ -36,7 +40,7 @@ export class RoomCore {
     const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
     p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,swimming:data.swimming===true,diving:data.diving===true,rolling:data.rolling===true,climbing:data.climbing===true,appearance:typeof data.appearance==='string'&&/^[0-3]{3}$/.test(data.appearance)?data.appearance:'000',emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
     p.seen=now;
-    const players=[...this.peers.values()].filter(q=>present(q,now)).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
+    const players=[...this.peers.values()].filter(q=>present(q,now)&&(q.instance||"main")===p.instance).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
     const social=this.social.update(p,data.social,[...this.peers.values()].filter(q=>present(q,now)),now);
     const chronicle=await this.chronicle.transact(p,data.chronicle,p.position,now,storage,[...this.peers.values()]);
     return response({account:p.account,players,now,social,chronicle,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
@@ -56,7 +60,7 @@ export class RoomCore {
     if(p.timeout>now){p.voiceAt=0;return response({timeout:p.timeout,now},403);}
     if(p.lastVoice&&now-p.lastVoice<450)return reply('Even wachten',429);
     p.lastVoice=now;p.voiceAt=now;this.clean(now);
-    const nearby=[...this.peers.values()].filter(q=>q!==p&&voicePresent(q,now)&&dist(p.position,q.position)<=1764).map(q=>({q,d:dist(p.position,q.position)})).sort((a,b)=>a.d-b.d).slice(0,12);
+    const nearby=[...this.peers.values()].filter(q=>q!==p&&voicePresent(q,now)&&(q.instance||"main")===(p.instance||"main")&&dist(p.position,q.position)<=1764).map(q=>({q,d:dist(p.position,q.position)})).sort((a,b)=>a.d-b.d).slice(0,12);
     const allowed=nearby.filter(({q})=>!p.blocks.has(q.account.code)&&!q.blocks.has(p.account.code)).slice(0,4);
     // Keep ASMR proximity and bound server bandwidth: no more than four simultaneous audible neighbours.
     if(allowed.length&&p.account.mutedUntil<=now&&Array.isArray(data.chunks)){

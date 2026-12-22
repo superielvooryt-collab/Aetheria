@@ -146,69 +146,9 @@ const voicePresent=(p,now)=>present(p,now)&&now-p.voiceAt<10000&&p.voiceAt>0&&p.
 const reply=(error,status)=>response({error},status);
 const safeSend=(ws,x)=>{try{ws.send(JSON.stringify(x));}catch{}};
 const sanitized=p=>({id:p.id,...p.position,code:p.account.code,role:p.account.role,cosmetic:p.cosmetic||'default'});
-export class RoomCore {
-  constructor(clock=()=>Date.now(),capacity=50){this.now=clock;this.capacity=capacity;this.peers=new Map();this.frames=[];this.serial=clock()*1000;this.event=null;this.social=new FrontierSocial();this.chronicle=new Chronicle();}
-  add(peer){
-    for(const [key,p] of this.peers)if(p.identity===peer.identity||this.now()-(p.seen||p.connectedAt)>45000){this.drop(key);try{p.socket.close(1000,'Nieuwe sessie');}catch{}}
-    if(this.peers.size>=this.capacity)return false;
-    Object.assign(peer,{connectedAt:this.now(),id:null,position:null,seen:0,voiceAt:0,timeout:peer.timeout||0,blocks:peer.blocks||new Set(),frameTimes:[],lastVoice:0,cosmetic:peer.cosmetic||'default'});
-    this.peers.set(peer.socket,peer);return true;
-  }
-  drop(socket){const p=this.peers.get(socket);if(p){this.peers.delete(socket);this.frames=this.frames.filter(f=>f.sender!==p.id);}}
-  clean(now){this.frames=this.frames.filter(f=>now-f.at<2500);}
-  async lobby(p,data,storage){
-    const now=this.now();
-    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.x)>108||Math.abs(data.z)>96||Math.abs(data.y)>30)return reply('Ongeldige speler',400);
-    if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
-    if(!p.id&&[...this.peers.values()].some(q=>q!==p&&q.id===data.id))return reply('Sessie al in gebruik',409);
-    if(p.account.restricted)return response(p.account.restricted,403);
-    if(p.seen&&now-p.seen<550)return reply('Even wachten',429);
-    p.id=data.id;
-    const prev=p.position||{message:'',message_at:0,ceremony_at:0};
-    const shrines={aurora:[-48,-27],skyreach:[38,-42],petal:[-48,25],tide:[44,30],cascade:[-75,-38],sunspire:[72,-36],amber:[66,49],violet:[-70,45]};
-    const site=typeof data.shrine==='string'&&Object.hasOwn(shrines,data.shrine)?shrines[data.shrine]:null;
-    const shrine=site&&Math.hypot(data.x-site[0],data.z-site[1])<5&&now-(prev.shrine_at||0)>11000;
+export {RoomCore} from './realtime-room.mjs';
+import {RoomCore} from './realtime-room.mjs';
 
-    const msg=p.account.mutedUntil<=now&&validMessage(data.message)&&now-prev.message_at>3500?data.message:'';
-    const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
-    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,swimming:data.swimming===true,diving:data.diving===true,rolling:data.rolling===true,climbing:data.climbing===true,appearance:typeof data.appearance==='string'&&/^[0-3]{3}$/.test(data.appearance)?data.appearance:'000',emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
-    p.seen=now;
-    const players=[...this.peers.values()].filter(q=>present(q,now)).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
-    const social=this.social.update(p,data.social,[...this.peers.values()].filter(q=>present(q,now)),now);
-    const chronicle=await this.chronicle.transact(p,data.chronicle,p.position,now,storage,[...this.peers.values()]);
-    return response({account:p.account,players,now,social,chronicle,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
-  }
-  async voice(p,data,moderate){
-    const now=this.now();
-    if(!p.id||p.id!==data.id||!await verified(data)||!present(p,now))return reply('Verbind eerst met de lobby.',409);
-    if(p.account.restricted)return response(p.account.restricted,403);
-    if(data.action==='leave'){p.voiceAt=0;this.frames=this.frames.filter(f=>f.sender!==p.id);return response({ok:true});}
-    if(['block','unblock','report'].includes(data.action)){
-      const target=[...this.peers.values()].find(q=>q.id===data.target&&q!==p&&present(q,now));
-      if(!target)return reply('Speler is niet meer online.',404);
-      if(data.action==='unblock')p.blocks.delete(target.account.code);else p.blocks.add(target.account.code);
-      return response(await moderate(p,target,data.action,now));
-    }
-    if(data.action!=='tick')return reply('Ongeldige actie',400);
-    if(p.timeout>now){p.voiceAt=0;return response({timeout:p.timeout,now},403);}
-    if(p.lastVoice&&now-p.lastVoice<450)return reply('Even wachten',429);
-    p.lastVoice=now;p.voiceAt=now;this.clean(now);
-    const nearby=[...this.peers.values()].filter(q=>q!==p&&voicePresent(q,now)&&dist(p.position,q.position)<=1764).map(q=>({q,d:dist(p.position,q.position)})).sort((a,b)=>a.d-b.d).slice(0,12);
-    const allowed=nearby.filter(({q})=>!p.blocks.has(q.account.code)&&!q.blocks.has(p.account.code)).slice(0,4);
-    // Keep ASMR proximity and bound server bandwidth: no more than four simultaneous audible neighbours.
-    if(allowed.length&&p.account.mutedUntil<=now&&Array.isArray(data.chunks)){
-      p.frameTimes=p.frameTimes.filter(t=>now-t<3000);
-      for(const payload of data.chunks.slice(0,2)){
-        if(p.frameTimes.length>=5||typeof payload!=='string'||payload.length!==32000||!/^[A-Za-z0-9+/]+$/.test(payload))continue;
-        this.serial=Math.max(this.serial+1,now*1000);this.frames.push({id:this.serial,sender:p.id,payload,at:now});p.frameTimes.push(now);
-      }
-    }
-    const ids=new Set(allowed.map(({q})=>q.id));
-    const cursor=Number.isSafeInteger(data.cursor)&&data.cursor>=0?data.cursor:0;
-    const frames=this.frames.filter(f=>f.id>cursor&&ids.has(f.sender)).slice(-12).map(({id,sender,payload})=>({id,sender,payload}));
-    return response({now,staffMuted:p.account.mutedUntil>now,nearby:nearby.map(({q,d})=>({id:q.id,x:q.position.x,z:q.position.z,distance2:d,blocked:p.blocks.has(q.account.code)||q.blocks.has(p.account.code)})),frames});
-  }
-}
 export class AetheriaRoom {
   constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;this.socialReady=ctx.storage?.get?Promise.all([ctx.storage.get('frontier-friends').then(v=>this.core.social.hydrate(v)).catch(()=>{}),ctx.storage.get('chronicle-global').then(v=>this.core.chronicle.hydrateGlobal(v))]):Promise.resolve();}
   async gameCall(path,request,body){

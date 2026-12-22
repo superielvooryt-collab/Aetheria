@@ -1,6 +1,7 @@
+import {REALMS,ITEMS,realmAt,plate,validPiece,seasonAt,pieceRect} from './realms-data.mjs';
 import {DATA} from './chronicle-data.mjs';
 const DAY=86400000, near=(p,q,r=5)=>q&&Math.hypot(p.x-q.x,p.z-q.z)<=r;
-const initial=()=>({xp:0,materials:2,temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,furniture:{},daily:{day:-1,types:[],claimed:false},finished:false,guild:null,acks:[]});
+const initial=()=>({xp:0,materials:2,temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,furniture:{},builds:[],visited:[],coop:[],daily:{day:-1,types:[],claimed:false},finished:false,guild:null,acks:[]});
 const bounded=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
 export const level=x=>Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,x)/100)));
 export class Chronicle{
@@ -22,13 +23,38 @@ export class Chronicle{
   if(p.daily.day!==day)p.daily={day,types:[],claimed:false};
   const award=(xp,mat=0)=>{if(["temple","npc","treasure","reel","harvest","house","village","event","furnish"].includes(a?.type)&&!p.daily.types.includes(a.type))p.daily.types.push(a.type);p.xp=bounded(p.xp+xp,10000000);p.materials=bounded(p.materials+mat,10000)};
   const fail=t=>{note=t};
+  const activePlates={};for(const temple of DATA.temples){const occupants=[0,1].map(i=>peers.filter(q=>q.position&&(!q.instance||q.instance==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&Math.hypot(q.position.x-plate(temple,i).x,q.position.z-plate(temple,i).z)<1.15).map(q=>q.account.code));activePlates[temple.id]=occupants.map(a=>a.length); }
   if(a&&typeof a.id==='string'&&/^[a-zA-Z0-9_-]{8,50}$/.test(a.id)){
    ack=a.id;
    const prev=p.acks.find(x=>x.id===ack);
    if(prev)note=prev.note;
    else{
     const t=a.type,k=a.key,temple=DATA.temples.find(v=>v.id===k),treasure=DATA.treasures.find(v=>v.id===k),npc=DATA.npcs.find(v=>v.id===k);
-    if(t==='temple'){
+    if(t==='coop'){
+     const idx=[0,1].find(i=>temple&&near(pos,plate(temple,i),1.15)),partner=idx!==undefined&&peers.find(q=>q.account.code!==code&&q.position&&(!q.instance||q.instance==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&!peer.blocks?.has(q.account.code)&&!q.blocks?.has(code)&&near(q.position,plate(temple,1-idx),1.15));
+     if(!temple||idx===undefined||!partner)fail('Ga op een runeplaat staan terwijl een andere speler de tegenoverliggende plaat bezet.');
+     else if(p.coop.includes(k))fail('Dit samenzegel is al verzameld.');
+     else{p.coop.push(k);award(220,4);note='Samenzegel ontwaakt! +220 XP · +4 materialen'}
+    }else if(t==='realmVisit'){
+     const r=realmAt(pos.x,pos.z);if(!r||r.id!==k||r.id==='home'&&!p.home||r.id==='castle'&&!p.guild)fail('Ontdek eerst dit gebied.');
+     else if(p.visited.includes(k))fail('Gebied al ontdekt.');
+     else{p.visited.push(k);award(100,2);note='Nieuw gebied ontdekt: '+r.name}
+    }else if(t==='build'){
+     const piece={x:a.x,z:a.z,item:a.item,rot:a.rot,id:ack};const def=ITEMS[piece.item];
+     if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!near(pos,piece,8))fail('Ga naar je bouwtuin.');
+     else if(p.builds.length>=30||!validPiece(piece,p.builds)||(()=>{let r=pieceRect(piece);return r&&Math.abs(pos.x-r.x)<r.w/2+.4&&Math.abs(pos.z-r.z)<r.d/2+.4})())fail('Bezet, buiten de bouwgrens of ongeldige plaatsing.');
+     else if(p.materials<def.cost)fail('Onvoldoende materialen.');
+     else{p.materials-=def.cost;p.builds.push(piece);note=def.name+' gebouwd.'}
+    }else if(t==='undoBuild'){
+     const last=p.builds.at(-1);if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!last)fail('Geen bouwactie om ongedaan te maken.');
+     else{p.builds.pop();p.materials=bounded(p.materials+ITEMS[last.item].cost,10000);note='Laatste bouwactie ongedaan gemaakt.'}
+    }else if(t==='castleUpgrade'){
+     const guild=this.guilds[p.guild],n=guild?.castle||0,cost=[5,10,15][n];
+     if(!guild||realmAt(pos.x,pos.z)?.id!=='castle')fail('Ga naar je gildeburcht.');
+     else if(n>=3)fail('De burcht is voltooid.');
+     else if(p.materials<cost)fail('Je hebt '+cost+' materialen nodig.');
+     else{p.materials-=cost;guild.castle=n+1;award(80);note='Gildeburcht niveau '+guild.castle+'/3'}
+    }else if(t==='temple'){
      if(!temple||!near(pos,temple,6))fail('Ga naar de tempel om het zegel te openen.');
      else if(p.temples.includes(k))fail('Dit zegel is al verzameld.');
      else if(!p.npcs.includes('mira'))fail('Praat eerst met Mira bij het startgebied.');
@@ -108,6 +134,6 @@ export class Chronicle{
    }
   }
   const g=this.guilds[p.guild];const contributions=this.world.contributions,total=Object.values(contributions).reduce((a,b)=>a+b,0),participants=Object.keys(contributions).length;
-  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code}:null}
+  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0}:null}
  }
 }
