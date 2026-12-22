@@ -2,7 +2,7 @@
 window.AetheriaFrontier=(()=>{
 const C=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),TAU=Math.PI*2;
 const islands=[{x:97,z:29,r:8,name:'Smaragdeiland'},{x:-94,z:35,r:7,name:'Maanrif'}];
-const cave={x:-40,z:8},climb={x:24,z:-3},portals=[{x:3,z:-22,tx:97,tz:29,name:'Smaragdeiland'},{x:97,z:29,tx:3,tz:-22,name:'Centraal eiland'},{x:-40,z:8,tx:-94,tz:35,name:'Maanrif'},{x:-94,z:35,tx:-40,tz:8,name:'Kristalgrot'}];
+const cave={x:-40,z:8},climb={x:24,z:-3},portals=[{x:3,z:-22,tx:97,tz:29,name:'Smaragdeiland'},{x:97,z:29,tx:3,tz:-22,name:'Centraal eiland'},{x:-44,z:13,tx:-94,tz:35,name:'Maanrif'},{x:-94,z:35,tx:-44,tz:13,name:'Kristalgrot'}];
 const routes={race:{name:'Emerald Sprint',points:[[4,14],[1,6],[-4,-3],[3,-12],[4,-23]],limit:100},parkour:{name:'Sky Steps',points:[[24,-6],[24,-3],[24,0],[24,3],[24,6]],limit:95}};
 function terrain(x,z,h){for(const i of islands){let d=Math.hypot(x-i.x,z-i.z)/i.r; if(d<1.6){let v=.25+3.1*Math.exp(-d*d*3)-.7*Math.max(0,d-.78);h=Math.max(h,v)}}return h}
 function water(x,z,h,l){if(l.onDock(x,z))return null;if(l.distance(x,z)<1.23&&h<l.lake.y-.15)return l.lake.y;if(h<.24&&Math.abs(x)<106&&Math.abs(z)<94)return .38;return null}

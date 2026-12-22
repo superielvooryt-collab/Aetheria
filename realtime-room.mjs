@@ -24,7 +24,7 @@ export class RoomCore {
     const now=this.now();
     const realm=realmAt(data.x,data.z);
     if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>30||(!realm&&(Math.abs(data.x)>108||Math.abs(data.z)>96))||(realm&&(!bounds(realm,data.x,data.z,.1)||Math.abs(data.y-realm.y)>4)))return reply('Ongeldige speler',400);
-    if(realm){await this.chronicle.ensure(p.account.code,storage);if(!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
+    if(realm){await this.chronicle.ensure(p.account.code,storage);if(p.account.role!=='owner'&&!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
     if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
     if(!p.id&&[...this.peers.values()].some(q=>q!==p&&q.id===data.id))return reply('Sessie al in gebruik',409);
     if(p.account.restricted)return response(p.account.restricted,403);
@@ -167,7 +167,7 @@ export class AetheriaRoom {
     if(path==='/api/economy'){
       if(p.id!==data.session?.id||!await verified(data.session))return Response.json({error:'Ongeldige sessie'},{status:401});
       await this.syncPlayers([p]);
-    }else if(['list','warn','kick','mute','ban','unmute','unban','promote','demote'].includes(data.action)&&['staff','owner'].includes(p.account.role))await this.syncPlayers([...this.core.peers.values()]);
+    }else if(['list','locate','warn','kick','mute','ban','unmute','unban','promote','demote'].includes(data.action)&&['staff','owner'].includes(p.account.role))await this.syncPlayers([...this.core.peers.values()]);
     const result=await this.gameCall(path,request,data);
     if(result.ok){if(path==='/api/staff'||data.action!=='balance'){if(this.refreshing)await this.refreshing;await this.refresh(true);}else await this.refresh();}
     return result;
