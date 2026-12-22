@@ -126,6 +126,7 @@ else{if(!player.crouch"""
  edit('staff.js',staff)
 
  def wildlife(t):
+  if "animalTextures" in t:return t
   t=rep(t,"const speciesType=species[i%3]","const speciesType=species[i%3]")
   t=rep(t,"a=t*(speciesType==='bird'?.16:.085)+i*2.399","a=t*(speciesType==='bird'?.16:.085)+i*2.399+Math.sin(t*.12+i)*.45")
   t=rep(t,"phase:t*(speciesType==='rabbit'?6:4)+i,scale:","phase:t*(speciesType==='rabbit'?6:4)+i,rest:speciesType!=='bird'&&Math.sin(t*.11+i)>.5,scale:")
