@@ -16,7 +16,7 @@ data=run(a,'build',{x:589,z:0,item:0,rot:0},{x:589,z:0});assert.equal(data.build
 const storage=new Map(),window={AetheriaSolo:true,AetheriaChronicle:{state:()=>null}};const context={window,Math,Date,Number,Object,WeakMap,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};
 vm.runInNewContext(fs.readFileSync('.aetheria-build/src/realms-data.js','utf8'),context);vm.runInNewContext(fs.readFileSync('housing.js','utf8'),context);
 storage.set('aetheria-solo-house-v1',JSON.stringify({builds:[{...bed,id:'bed1'},{...bed,id:'duplicate'},{...bed,x:999,id:'invalid'}]}));assert.equal(window.AetheriaHousing.state().builds.length,1);window.AetheriaSolo=false;assert.equal(window.AetheriaHousing.state(),null);
-window.AetheriaCelestial={foundation(){}};vm.runInNewContext(fs.readFileSync('.aetheria-build/src/architecture.js','utf8'),context);
+window.AetheriaCelestial={foundation(){}};vm.runInNewContext(fs.readFileSync('.aetheria-build/src/artisan-world.js','utf8'),context);vm.runInNewContext(fs.readFileSync('.aetheria-build/src/architecture.js','utf8'),context);
 let boxes=0;const houses=window.AetheriaArchitecture({decor:[],height:()=>2,box:()=>boxes++,face:()=>{},tri:()=>{},prism:()=>{},crystal:()=>{},limb:()=>{},shade:c=>c});assert.equal(houses.length,3);assert(boxes>120);
 for(const h of houses){assert(h.solids.length>=6);const doorway={x:h.x,z:h.z+h.d/2};assert(!h.solids.some(q=>Math.abs(q.x-doorway.x)<q.w/2+.18&&Math.abs(q.z-doorway.z)<q.d/2+.18));assert(h.solids.some(q=>Math.abs(q.x-h.x)<q.w/2+.18&&Math.abs(q.z-(h.z-h.d/2))<q.d/2+.18))}
 console.log('PASS: 18 furniture types, interior/door clearance, snap validation, move/refund, private ownership, solo local recovery, three accessible village cottages.');
