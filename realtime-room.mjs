@@ -26,7 +26,7 @@ export class RoomCore {
   async lobby(p,data,storage){
     const now=this.now();
     const realm=realmAt(data.x,data.z);
-    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>30||(!realm&&(Math.abs(data.x)>108||Math.abs(data.z)>96))||(realm&&(!bounds(realm,data.x,data.z,.1)||Math.abs(data.y-realm.y)>4)))return reply('Ongeldige speler',400);
+    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>42||(!realm&&(Math.abs(data.x)>152||Math.abs(data.z)>135))||(realm&&(!bounds(realm,data.x,data.z,.1)||Math.abs(data.y-realm.y)>4)))return reply('Ongeldige speler',400);
     if(realm){await this.chronicle.ensure(p.account.code,storage);if(p.account.role!=='owner'&&!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
     if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
     if(!p.id&&[...this.peers.values()].some(q=>q!==p&&q.id===data.id))return reply('Sessie al in gebruik',409);

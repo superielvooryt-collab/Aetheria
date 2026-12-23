@@ -118,6 +118,6 @@ export async function accountProgress(request,env,user){
  if(request.method==='GET'){const a=await db.prepare('SELECT progress FROM account_progress WHERE identity=?').bind(user.id).first();return response({progress:a?JSON.parse(a.progress):null})}
  if(request.method!=='POST')return denial('Ongeldig verzoek',405);
  let p;try{p=await readBody(request,2048)}catch{return denial('Ongeldige voortgang')}
- if(!Array.isArray(p?.got)||p.got.length!==8||p.got.some(v=>typeof v!=='boolean')||typeof p.completed!=='boolean'||!['boy','girl'].includes(p.avatar)||![p.x,p.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=110))return denial('Ongeldige voortgang');
+ if(!Array.isArray(p?.got)||p.got.length!==8||p.got.some(v=>typeof v!=='boolean')||typeof p.completed!=='boolean'||!['boy','girl'].includes(p.avatar)||![p.x,p.z].every(Number.isFinite)||Math.abs(p.x)>152||Math.abs(p.z)>135)return denial('Ongeldige voortgang');
  const progress={got:p.got,completed:p.completed,x:p.x,z:p.z,avatar:p.avatar};await db.prepare('INSERT INTO account_progress(identity,progress,updated) VALUES(?,?,?) ON CONFLICT(identity) DO UPDATE SET progress=excluded.progress,updated=excluded.updated').bind(user.id,JSON.stringify(progress),Date.now()).run();return response({ok:true});
 }
