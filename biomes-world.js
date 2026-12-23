@@ -16,9 +16,14 @@ const allHouses=[{x:-14,z:13},{x:25,z:8},{x:-8,z:-17},...houses];
 const trails=[[[38,-32],[50,-45],[60,-61],[76,-77]],[[66,41],[70,55],[75,68],[77,82]],[[-7,18],[-14,18],[-21,21],[-25,15]],[[76,-77],[63,-88],[36,-92],[8,-95],[-22,-94],[-49,-93]],[[77,82],[57,91],[18,96],[-23,97],[-55,80],[-70,45]]];
 function dist(b,x,z){return Math.hypot((x-b.x)*.97,z-b.z)}
 function biome(x,z){return biomes.reduce((a,b)=>dist(b,x,z)<dist(a,x,z)?b:a)}
-function color(x,z,h){if(h<.9)return [.64,.61,.43];let c=[0,0,0],total=0;for(let b of biomes){let d=dist(b,x,z),w=1/(1+(d/27)**4);total+=w;for(let i=0;i<3;i++)c[i]+=w*b.color[i]}c=c.map(v=>v/total);
- const alpine=biome(x,z).id==='alpine',snow=alpine?smooth(15,23,h):0,rock=smooth(9,20,h)*(1-snow)*.7;
- const tint=.025*Math.sin(x*.31)*Math.cos(z*.27);return c.map((v,i)=>(v*(1-rock)+[.47,.47,.44][i]*rock)*(1-snow)+[.88,.91,.93][i]*snow+tint)}
+function color(x,z,h){
+ if(h<.38)return [.49,.52,.45];
+ const fine=.5+.5*Math.sin(x*1.23+Math.sin(z*.73))*Math.cos(z*1.52-x*.23),macro=.5+.5*Math.sin(x*.075+z*.10)*Math.cos(z*.092),damp=smooth(2.2,.65,h);
+ if(h<.9){const t=smooth(.38,.9,h);return [.49+.14*t+.025*fine,.50+.105*t+.02*fine,.43+.025*t]}
+ let c=[0,0,0],total=0;for(let b of biomes){let d=dist(b,x,z),w=1/(1+(d/27)**4);total+=w;for(let i=0;i<3;i++)c[i]+=w*b.color[i]}c=c.map(v=>v/total);
+ const alpine=biome(x,z).id==='alpine',snow=alpine?smooth(15.8+1.4*macro,22.2+1.2*macro,h):0,rock=smooth(9+2*macro,20,h)*(1-snow)*.77;
+ const tint=.025*Math.sin(x*.31)*Math.cos(z*.27)+.018*(fine-.5)+.035*(macro-.5);return c.map((v,i)=>clamp((v*(1-rock)+[.47,.47,.44][i]*rock)*(1-snow)+[.88,.91,.93][i]*snow+tint-damp*.02))
+}
 function shape(x,z){return Math.hypot(x/144.25,z/127.28)+.035*Math.sin(x*.028)*Math.cos(z*.031)}
 function ground(x,z,base){let f=smooth(.46,.79,Math.hypot(x/102,z/90)),mountain=22*bell(x,z,-48,-91,30,22)+12*bell(x,z,-84,-73,20,20)+15*bell(x,z,63,-76,34,25)+6*bell(x,z,-107,-19,20,40),h=base+(mountain+2.25)*f;
  // Small lowland marsh pools, outside the existing lake and temple sites.

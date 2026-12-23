@@ -5,8 +5,8 @@ window.AetheriaPBR=(()=>{
  function hash(x,y){let v=Math.imul(x+449,374761393)+Math.imul(y+719,668265263)|0;v=Math.imul(v^(v>>>13),1274126177);return ((v^(v>>>16))>>>0)/4294967295}
  function noise(x,y,f){let ix=Math.floor(x*f),iy=Math.floor(y*f),u=x*f-ix,v=y*f-iy;u=u*u*(3-2*u);v=v*v*(3-2*v);let h=(a,b)=>hash((a%f+f)%f,(b%f+f)%f);return (h(ix,iy)*(1-u)+h(ix+1,iy)*u)*(1-v)+(h(ix,iy+1)*(1-u)+h(ix+1,iy+1)*u)*v}
  function surface(k,x,y){let n=noise(x,y,8),m=noise(x,y,32),f=noise(x,y,128),z=.5,c=.76,r=.75;
-  if(k==='stone'){z=.25*n+.38*m+.17*f+.2*Math.abs(Math.sin(tau*(y*7+n*.2)));c=.55+.23*n+.16*m;r=.82+.13*f}
-  if(k==='wood'){let grain=Math.sin(tau*(x*25+n*.55+noise(x,y,4)*2)),fine=Math.sin(tau*(x*91+m*.15));z=.55+.19*grain+.08*fine+.09*m;c=.65+.13*grain+.07*n;r=.66+.24*f}
+  if(k==='stone'){let vein=Math.exp(-22*Math.abs(Math.sin(tau*(x*.8+y*2.9+n*.34))));z=.24*n+.39*m+.19*f+.18*Math.abs(Math.sin(tau*(y*7+n*.2)));c=.60+.21*n+.12*m+.07*vein;r=.80+.16*f}
+  if(k==='wood'){let grain=Math.sin(tau*(x*25+n*.55+noise(x,y,4)*2)),fine=Math.sin(tau*(x*91+m*.15));let pores=noise(x,y,64);z=.55+.16*grain+.07*fine+.09*m+.035*pores;c=.69+.13*grain+.075*n+.025*pores;r=.64+.25*f}
   if(k==='cloth'){let a=Math.sin(tau*x*48),b=Math.sin(tau*y*48);z=.52+.16*a*b+.10*m+.09*n;c=.77+.11*a*b+.07*n;r=.85+.12*m}
   if(k==='leather'){z=.46+.22*m+.16*f+.1*n;c=.65+.21*m+.08*n;r=.65+.25*f}
   if(k==='skin'){z=.52+.06*f+.04*m+.015*n;c=.88+.035*m+.035*n;r=.60+.17*m}
