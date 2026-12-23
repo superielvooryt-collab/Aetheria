@@ -8,9 +8,10 @@ window.AetheriaRealmScenery=(()=>{
  tree:[[-5,-5,'De wortelkamer'],[5,-5,'Het amberaltaar'],[0,7,'Het lied van Yggra']],
  deep:[[-5,-5,'De maansteenader'],[5,-4,'Het kristalkoor'],[0,5,'De ondergrondse bron']],
  home:[[-9,-4,'De leeshoek'],[-8,5,'De huiskamer'],[0,10,'De bloementuin']],
+ waterfall:[[-6,-6,'Het saffiermeer'],[7,-6,'De kristalgalerij'],[0,6,'De vergeten watersteen']],
  castle:[[-7,-6,'De wachtersgalerij'],[7,-6,'De vaandelzaal'],[0,3,'De kroningshof']]
  };
- let found=new Set();try{let stored=JSON.parse(localStorage.getItem('aetheria-discoveries-v1')||'[]');if(Array.isArray(stored))found=new Set(stored.filter(x=>typeof x==='string').slice(0,18))}catch{}
+ let found=new Set();try{let stored=JSON.parse(localStorage.getItem('aetheria-discoveries-v1')||'[]');if(Array.isArray(stored))found=new Set(stored.filter(x=>typeof x==='string').slice(0,21))}catch{}
  const discoveries=id=>(sites[id]||[]).map(([x,z,name],i)=>({x,z,name,key:id+':'+i,found:found.has(id+':'+i)}));
  function tick(p,r,notify){if(!r)return;for(let q of discoveries(r.id)){if(!q.found&&Math.hypot(p.x-r.x-q.x,p.z-r.z-q.z)<1.9){found.add(q.key);try{localStorage.setItem('aetheria-discoveries-v1',JSON.stringify([...found]))}catch{}notify?.('Ontdekt · '+q.name);return q}}}
  function build(r,{B,P,C,L,E,S,floor}){
@@ -32,6 +33,8 @@ window.AetheriaRealmScenery=(()=>{
   }else if(r.id==='deep'){
    for(let side of [-1,1])for(let j=0;j<12;j++){let zz=-12+j*2.0,dx=side*(15.9+(j%2)*.3);p(dx,.02,zz,.85,3.4+j%4*.45,8,'#354f5a',.19);cr(side*14.8,.12,zz,.30+(j%3)*.10,1.5+(j%4)*.43,j%2?'#79c3e1':'#9da6ef');p(dx,9.3-2.0-j%3*.32,zz,.08,2.0+j%3*.32,7,'#4e6971',.70)}
    for(let j=0;j<8;j++){let a=j*tau/8;cr(Math.cos(a)*4.5,1.9,Math.sin(a)*3.1-7,.14,.56,'#b3edff')}
+  }else if(r.id==='waterfall'){
+   for(let j=0;j<20;j++){let a=j*tau/20;cr(Math.cos(a)*15,.12,Math.sin(a)*11,.35+(j%3)*.10,1.3+(j%4)*.5,j%2?'#76c9e6':'#b0a7f2');p(Math.cos(a)*18,.03,Math.sin(a)*13,.6,3+j%3,7,'#42636e')}
   }else if(r.id==='home'){
    // Garden decoration stays outside the editable courtyard (x+4 through x+18).
    for(let j=0;j<12;j++){let dx=-18+j*1.59;for(let k=0;k<3;k++){let xx=dx+Math.sin(k*2)*.17,zz=14+Math.cos(k*2)*.23;p(xx,.02,zz,.034,.32,6,'#617c4d');e(xx,.35,zz,.12,.08,.12,['#e7cc88','#d8a6ac','#b7c8e8'][k])}}

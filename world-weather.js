@@ -1,0 +1,16 @@
+'use strict';
+window.AetheriaWorldWeather=(()=>{
+ const clamp=n=>Math.max(0,Math.min(1,n)),tau=Math.PI*2;
+ function weather(now,mode,override){const t=now/1000,cycle=((t%840)+840)%840,fade=(a,b,x)=>clamp((x-a)/(b-a)),auto=fade(360,410,cycle)*(1-fade(540,600,cycle)),rain=override!=null?override:mode==='rain'?1:mode==='auto'?auto:0;
+ const storm=rain>.65?clamp((rain-.65)/.35):0,mist=mode==='auto'?Math.max(fade(20,40,cycle)*(1-fade(110,155,cycle)),rain*.5):rain*.3,rainbow=mode==='auto'&&override==null?fade(550,580,cycle)*(1-fade(635,685,cycle)):0;
+ return {rain,storm,mist,rainbow,wind:.64+rain*1.15+.28*Math.sin(t*.3),flash:storm>0&&Math.floor(t)%47===0?storm*.16*(1-(t%1)):0,aurora:.45+.35*Math.sin(t/180)}}
+ function sky(ctx,W,H,yaw,pitch,s,quality){if(['deep','waterfall'].includes(s.realmId))return;const w=s.weather||{},clock=Date.now()/1000,night=s.night||0,q=quality||1;ctx.save();
+ if(night>.45&&w.aurora>.14){const n=q<.85?2:4;for(let j=0;j<n;j++){const y=H*(.12+j*.027),grad=ctx.createLinearGradient(0,y-H*.08,0,y+H*.13);grad.addColorStop(0,'rgba(118,135,255,0)');grad.addColorStop(.55,'rgba(74,222,184,'+(night*w.aurora*.25)+')');grad.addColorStop(.8,'rgba(155,132,238,.10)');grad.addColorStop(1,'rgba(118,135,255,0)');ctx.fillStyle=grad;ctx.beginPath();for(let i=0;i<=36;i++){let x=i/36*W,yy=y+Math.sin(i*.22+yaw*.65+clock*.045+j*.5)*H*.043;i?ctx.lineTo(x,yy):ctx.moveTo(x,yy)}for(let i=36;i>=0;i--){let x=i/36*W;ctx.lineTo(x,y+H*.14+Math.sin(i*.22+yaw*.65+clock*.045+j*.5)*H*.022)}ctx.closePath();ctx.fill()}}
+ if(w.storm>.01){let g=ctx.createLinearGradient(0,0,0,H*.53);g.addColorStop(0,'rgba(29,40,57,'+(.58*w.storm)+')');g.addColorStop(.7,'rgba(58,70,83,'+(.37*w.storm)+')');g.addColorStop(1,'rgba(68,77,88,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H*.53);if(w.flash>.012){ctx.globalAlpha=w.flash;ctx.strokeStyle='#e7eaff';ctx.lineWidth=2;ctx.beginPath();let x=W*(.63+.18*Math.sin(Math.floor(clock/47))),y=H*.07;ctx.moveTo(x,y);for(let i=0;i<6;i++)ctx.lineTo(x+Math.sin(i*2.7)*W*.03,y+i*H*.045);ctx.stroke();ctx.globalAlpha=1}}
+ if(w.rainbow>.02&&night<.5){let x=W*.48+Math.sin(yaw)*W*.14,y=H*.56,r=Math.min(W,H)*.39;for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(x,y,r-i*3.1,Math.PI,2*Math.PI);ctx.lineWidth=3.6;ctx.strokeStyle=['#ed897f','#f3be83','#f6e8a4','#b1e6a3','#96dbe4','#a6aff0','#c8a9e3'][i];ctx.globalAlpha=w.rainbow*(1-night)*.38;ctx.stroke()}ctx.globalAlpha=1}
+ // Distant ringed world, locked to a celestial bearing rather than the viewport.
+ if(s.eventKind==='planet'||night>.78){let dir=[-.72,.37,-.59],pt=window.AetheriaNatural.screen(dir,yaw,pitch,W,H);if(pt){let r=Math.min(W,H)*(s.eventKind==='planet'?.11:.044),alpha=s.eventKind==='planet'?.95:night*.48;ctx.save();ctx.translate(pt.x,pt.y);ctx.rotate(-.30);let g=ctx.createRadialGradient(-r*.34,-r*.3,r*.05,0,0,r);g.addColorStop(0,'#e1d7bc');g.addColorStop(.5,'#ba9f9e');g.addColorStop(1,'#595579');ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fill();for(let i=0;i<3;i++){ctx.strokeStyle=['#b9abb1','#dfd1bd','#8c879f'][i];ctx.lineWidth=r*.11;ctx.beginPath();ctx.ellipse(0,0,r*(1.55+i*.19),r*(.36+i*.05),0,0,Math.PI);ctx.stroke();ctx.globalAlpha=alpha*.5;ctx.beginPath();ctx.ellipse(0,0,r*(1.55+i*.19),r*(.36+i*.05),0,Math.PI,2*Math.PI);ctx.stroke()}ctx.restore()}}
+ ctx.restore()
+ }
+ return {weather,sky};
+})();

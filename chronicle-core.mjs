@@ -1,8 +1,9 @@
-import {HOUSE,worldRect,validWorld,withinHouse,hit} from './world-lots.mjs';
+import {SITES,nearSite} from './expedition-data.mjs';
+import {HOUSE,definition,isHouse,togglable,supports,kindOf,worldRect,validWorld,withinHouse,hit} from './world-lots.mjs';
 import {REALMS,ITEMS,realmAt,plate,validPiece,seasonAt,pieceRect} from './realms-data.mjs';
 import {DATA} from './chronicle-data.mjs';
 const DAY=86400000, near=(p,q,r=5)=>q&&Math.hypot(p.x-q.x,p.z-q.z)<=r;
-const initial=()=>({xp:0,materials:2,temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,furniture:{},builds:[],visited:[],coop:[],daily:{day:-1,types:[],claimed:false},finished:false,guild:null,acks:[]});
+const initial=()=>({xp:0,materials:2,expedition:[],temples:[],treasures:[],npcs:[],garden:0,cast:0,fish:0,home:0,style:0,furniture:{},builds:[],visited:[],coop:[],daily:{day:-1,types:[],claimed:false},finished:false,guild:null,acks:[]});
 const bounded=(n,max=1000000)=>Number.isSafeInteger(n)&&n>=0?Math.min(n,max):0;
 export const level=x=>Math.min(100,1+Math.floor(Math.sqrt(Math.max(0,x)/100)));
 export class Chronicle{
@@ -40,19 +41,34 @@ export class Chronicle{
      const r=realmAt(pos.x,pos.z);if(!r||r.id!==k||r.id==='home'&&!p.home||r.id==='castle'&&!p.guild)fail('Ontdek eerst dit gebied.');
      else if(p.visited.includes(k))fail('Gebied al ontdekt.');
      else{p.visited.push(k);award(100,2);note='Nieuw gebied ontdekt: '+r.name}
-    }else if(['worldBuild','worldMove','worldRemove','worldUndo'].includes(t)){
+    }else if(t==='explore'){
+     const site=SITES.find(s=>s.id===k);if(!site||peer.baseInstance!=='main'||!nearSite(pos,site))fail('Loop naar de ontdekking.');
+     else if((p.expedition||=[]).includes(k))fail('Deze plaats is al ontdekt.');
+     else{p.expedition.push(k);award(85,1);note=site.name+' ontdekt! +85 XP · +1 materiaal'}
+    }else if(t==='mystery'){
+     const site=SITES.find(s=>s.id==='oracle'),scope=peer.instance||'main';
+     if(peer.baseInstance!=='main'||!nearSite(pos,site,5))fail('Ga naar het stille observatorium.');
+     else{if(this.world.mysteryDay!==day){this.world.mysteryDay=day;this.world.mystery={}}const scopes=this.world.mystery||={};if(!Object.hasOwn(scopes,scope)&&Object.keys(scopes).length>=256)fail('Probeer morgen opnieuw.');
+      else{const m=scopes[scope]||={};if(Object.keys(m).length>=4)fail('Mysterie vandaag opgelost.');else if(m[code])fail('Je zegel is al geplaatst.');else{m[code]=true;award(90,2);note=Object.keys(m).length>=4?'Het gezamenlijke mysterie is opgelost!':'Sterrenzegel geactiveerd · '+Object.keys(m).length+'/4 spelers'}}}
+    }else if(t==='worldBusiness'){
+     const scope=peer.instance||'main',q=(this.world.constructions||[]).find(q=>q.id===k&&q.scope===scope&&['shop','cafe'].includes(kindOf(q,ITEMS)));
+     if(!q||peer.baseInstance!=='main'||!near(pos,q,3))fail('Loop naar de toonbank.');
+     else if(p.businessDay===day)fail('Je hebt vandaag al een zaak bezocht.');
+     else{p.businessDay=day;award(25);note=kindOf(q,ITEMS)==='cafe'?'Thee geserveerd · +25 XP':'Winkel bezocht · +25 XP'}
+    }else if(['worldBuild','worldMove','worldRemove','worldUndo','worldToggle'].includes(t)){
      const all=this.world.constructions??=([]),scope=peer.instance||'main',list=all.filter(q=>q.scope===scope),mine=list.filter(q=>q.owner===code);
-     const old=t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||ack,owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot};
-     const def=piece.item===ITEMS.length?HOUSE:ITEMS[piece.item],occupied=old?.item===ITEMS.length&&list.some(q=>q!==old&&withinHouse(q,old,ITEMS));
+     const old=t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||ack,owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot,on:old?.on===true};
+     const def=definition(piece.item,ITEMS),occupied=!!old&&(isHouse(old,ITEMS)&&list.some(q=>q!==old&&withinHouse(q,old,ITEMS))||list.some(q=>kindOf(q,ITEMS)==='roof'&&supports(q,list,ITEMS)&&!supports(q,list.filter(v=>v!==old),ITEMS)));
      if(peer.baseInstance!=='main'||realmAt(pos.x,pos.z))fail('Bouw op het hoofdeiland.');
+     else if(t==='worldToggle'){if(!old||!near(pos,old,5)||!togglable(old,ITEMS))fail('Loop naar je eigen schakelaar.');else{old.on=!old.on;note=old.on?'Geactiveerd.':'Uitgeschakeld.'}}
      else if(t==='worldBuild'||t==='worldMove'){
       const r=worldRect(piece,ITEMS),others=list.filter(q=>q!==old);
       if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied))fail('Maak het huis eerst leeg of loop dichterbij.');
-      else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||hit(r,{x:pos.x,z:pos.z,w:.65,d:.65})||(t==='worldBuild'&&(all.length>=1200||list.length>=120||mine.length>=40)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
+      else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&hit(r,{x:pos.x,z:pos.z,w:.65,d:.65}))||(t==='worldBuild'&&(all.length>=1200||list.length>=120||mine.length>=40)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
       else if(t==='worldBuild'&&p.materials<def.cost)fail('Niet genoeg materialen.');
       else{if(old&&t==='worldMove')all[all.indexOf(old)]=piece;else{all.push(piece);p.materials-=def.cost}note=def.name+' geplaatst.'}
      }else if(!old||!near(pos,old,9)||occupied)fail('Niet beschikbaar: loop dichterbij of maak het huis leeg.');
-     else{all.splice(all.indexOf(old),1);p.materials=bounded(p.materials+(old.item===ITEMS.length?HOUSE:ITEMS[old.item]).cost,10000);note='Object verwijderd.'}
+     else{all.splice(all.indexOf(old),1);p.materials=bounded(p.materials+definition(old.item,ITEMS).cost,10000);note='Object verwijderd.'}
     }else if(t==='build'){
      const piece={x:a.x,z:a.z,item:a.item,rot:a.rot,id:ack};const def=ITEMS[piece.item];
      if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!near(pos,piece,8))fail('Ga naar je bouwtuin.');
@@ -156,6 +172,6 @@ export class Chronicle{
    }
   }
   const g=this.guilds[p.guild];const contributions=this.world.contributions,total=Object.values(contributions).reduce((a,b)=>a+b,0),participants=Object.keys(contributions).length;
-  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,worldBuilds:(this.world.constructions||[]).filter(q=>q.scope===(peer.instance||'main')).map(({scope,...q})=>q),visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0}:null}
+  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,expedition:p.expedition||[],mystery:this.world.mysteryDay===day?Object.keys(this.world.mystery?.[peer.instance||'main']||{}).length:0,worldBuilds:(this.world.constructions||[]).filter(q=>q.scope===(peer.instance||'main')).map(({scope,...q})=>q),visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0}:null}
  }
 }

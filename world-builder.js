@@ -1,15 +1,15 @@
 'use strict';
 window.AetheriaWorldBuilder=(()=>{
- const D=window.AetheriaRealmsData,L=window.AetheriaWorldLots,$=id=>document.getElementById(id),items=[...D.ITEMS,L.HOUSE],owner=()=>window.AetheriaSolo?'local':window.AetheriaAccount?.account?.code,KEY='aetheria-mainland-builds-v1';
- let api,position,q,editing,local,stamp='';
+ const D=window.AetheriaRealmsData,L=window.AetheriaWorldLots,$=id=>document.getElementById(id),items=[...D.ITEMS,L.HOUSE,...L.EXTRAS],owner=()=>window.AetheriaSolo?'local':window.AetheriaAccount?.account?.code,KEY='aetheria-mainland-builds-v1';
+ let api,position,q,editing,local,stamp='',lastUI=0,drawCache=[],drawKey='',lastDraw=0;
  function load(){if(local)return local;local=[];try{for(const p of JSON.parse(localStorage.getItem(KEY)||'[]').slice(0,40)){if(typeof p.id==='string'&&L.validWorld(p,local,D.ITEMS,'local'))local.push({...p,owner:'local'})}}catch{}return local}
  function state(){return window.AetheriaSolo?load():window.AetheriaChronicle?.state()?.worldBuilds||[]}
  function open(){return $('worldBuildPanel')?.classList.contains('show')}
  function close(){ $('worldBuildPanel')?.classList.remove('show');q=null;editing=null;stamp=''}
  function show(){if(!position||D.realmAt(position.x,position.z)||!document.body.classList.contains('playing'))return;if(open())return close();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));$('worldBuildPanel').classList.add('show');q={item:+$('worldBuildItem').value,rot:0,x:Math.round(position.x),z:Math.round(position.z-5)};editing=null;stamp='';render()}
  function near(p){return D.near(position,p,9)}
- function occupied(p){return p?.item===D.ITEMS.length&&state().some(v=>v!==p&&L.withinHouse(v,p,D.ITEMS))}
- function valid(){if(!q||!near(q)||D.realmAt(position.x,position.z))return false;let r=L.worldRect(q,D.ITEMS);return r&&L.validWorld(q,state().filter(p=>p.id!==editing),D.ITEMS,owner())&&!L.hit(r,{x:position.x,z:position.z,w:.65,d:.65})&&!occupied(state().find(p=>p.id===editing))}
+ function occupied(p){const all=state();return !!p&&(L.isHouse(p,D.ITEMS)&&all.some(v=>v!==p&&L.withinHouse(v,p,D.ITEMS))||all.some(v=>L.kindOf(v,D.ITEMS)==='roof'&&L.supports(v,all,D.ITEMS)&&!L.supports(v,all.filter(x=>x!==p),D.ITEMS)))}
+ function valid(){if(!q||!near(q)||D.realmAt(position.x,position.z))return false;let r=L.worldRect(q,D.ITEMS);return r&&L.validWorld(q,state().filter(p=>p.id!==editing),D.ITEMS,owner())&&(L.kindOf(q,D.ITEMS)==='roof'||!L.hit(r,{x:position.x,z:position.z,w:.65,d:.65}))&&!occupied(state().find(p=>p.id===editing))}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(local))}catch{api.notify('Lokaal opslaan niet mogelijk.')}}
  function action(type){const old=state().find(p=>p.id===editing),last=state().filter(p=>p.owner===owner()).at(-1),target=type==='worldUndo'?last:old;if(['worldRemove','worldUndo'].includes(type)&&(!target||!near(target)||occupied(target)))return;
  if(['worldBuild','worldMove'].includes(type)&&!valid())return;
@@ -32,20 +32,50 @@ window.AetheriaWorldBuilder=(()=>{
  $('worldBuildRotate').onclick=()=>{if(q){q.rot=(q.rot+1)%4;render()}};$('worldBuildPlace').onclick=()=>action(editing?'worldMove':'worldBuild');$('worldBuildRemove').onclick=()=>action('worldRemove');$('worldBuildUndo').onclick=()=>action('worldUndo');
  addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  }
- function tick(p){position=p;if(open()&&D.realmAt(p.x,p.z))close();else render()}
+ function tick(p){position=p;if(open()&&D.realmAt(p.x,p.z))close();else if(performance.now()-lastUI>120){lastUI=performance.now();render()}}
  function boxes(p,B,renderFurniture,preview=false){let l=L.lotAt(p.x,p.z);if(!l)return;const y=l.y+.025,tint=preview?(valid()?'#81c99a':'#d87670'):null;const r=L.worldRect(p,D.ITEMS);
- if(p.item!==D.ITEMS.length){let inside=state().some(h=>h.item===D.ITEMS.length&&L.withinHouse(p,h,D.ITEMS));renderFurniture(p,(x,y,z,w,h,d,c)=>B(x,y,z,w,h,d,tint||c),y+(inside?.09:0));return}
+ const kind=L.kindOf(p,D.ITEMS),def=items[p.item];
+ if(!L.isHouse(p,D.ITEMS)){
+  const inside=state().some(h=>L.isHouse(h,D.ITEMS)&&L.withinHouse(p,h,D.ITEMS)),base=y+(inside?.09:0),c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],b=(x,h,z,w,hh,d,k)=>B(p.x+x*c-z*s,base+h,p.z+x*s+z*c,p.rot%2?d:w,hh,p.rot%2?w:d,tint||k);
+  if(p.item<D.ITEMS.length){renderFurniture(p,(x,y,z,w,h,d,c)=>B(x,y,z,w,h,d,tint||c),base);return}
+  if(kind==='wall')b(0,0,0,4,2.6,.24,def.color);
+  if(kind==='door'||kind==='window'){for(let x of [-1.46,1.46])b(x,0,0,1.08,2.6,.24,'#c7ab83');b(0,2.18,0,1.84,.42,.24,'#b98e62');if(kind==='window'){b(0,0,0,1.84,1.0,.24,'#c7ab83');if(!p.on){b(0,1,0,1.84,1.18,.08,'#7faab3');b(0,1,0,.1,1.18,.12,'#8f7657')}}else if(!p.on)b(0,0,0,1.72,2.16,.14,'#745539');else b(-.88,0,.86,.14,2.16,1.72,'#745539')}
+  if(kind==='roof'){for(let j=0;j<7;j++)b(0,2.6+j*.11,0,4.5-j*.6,.14,4.5,def.color)}
+  if(kind==='fire'){for(let i=0;i<8;i++){let a=i*Math.PI/4;b(Math.cos(a)*.67,0,Math.sin(a)*.67,.31,.2,.31,'#8c8f82')}for(let i=0;i<3;i++)b(0,.1,0,1-i*.25,.15,.26,'#73503a');if(p.on){b(0,.25,0,.36,.52,.36,'#ffb04e');b(0,.3,0,.22,.35,.22,'#fff0a0')}}
+  if(kind==='lamp'){b(0,0,0,.12,1.55,.12,'#71634f');b(0,1.42,0,.40,.32,.40,p.on?'#ffdc83':'#70817f');b(0,1.75,0,.48,.12,.48,'#806c52')}
+  if(kind==='rug'){b(0,.01,0,1.95,.025,1.95,def.color);for(let i of [-1,1]){b(i*.85,.04,0,.08,.008,1.95,'#d7c3ad');b(0,.04,i*.85,1.95,.008,.08,'#d7c3ad')}}
+  if(kind==='sofa'){b(0,0,0,2.9,.45,.9,'#80624c');b(0,.45,0,2.7,.18,.88,def.color);b(0,.56,-.39,2.9,.45,.18,def.color);for(let i of [-1,1])b(i*1.35,.46,0,.2,.32,.9,def.color)}
+  if(kind==='cupboard'){b(0,0,0,1.85,1.96,.83,def.color);for(let i of [-1,1]){b(i*.45,.09,.43,.83,1.8,.075,'#9b795a');b(i*.09,1,.49,.055,.14,.05,'#e4be85')}}
+  if(kind==='pergola'){for(let i of [-1,1])for(let j of [-1,1])b(i*1.35,0,j*1.35,.18,2.4,.18,def.color);for(let i=0;i<6;i++)b(-1.35+i*.54,2.35,0,.13,.16,3,def.color)}
+  if(kind==='dining'){b(0,.77,0,1.4,.12,1.4,def.color);for(let i of [-1,1])for(let j of [-1,1])b(i*.55,0,j*.55,.14,.77,.14,'#795a43');for(let i of [-1,1]){b(i*1.1,.4,0,.7,.12,.65,def.color);b(i*1.4,.49,0,.13,.5,.65,'#84664e')}}
+  return
+ }
  const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],b=(x,h,z,w,hh,d,k)=>B(p.x+x*c-z*s,y+h,p.z+x*s+z*c,p.rot%2?d:w,hh,p.rot%2?w:d,tint||k);
- b(0,-.055,0,6,.145,5,'#8f8271');b(0,.09,0,5.75,.025,4.76,'#b58e65');
+ b(0,-.055,0,def.w,.145,def.d,'#8f8271');b(0,.09,0,def.w-.25,.025,def.d-.24,'#b58e65');
  for(let i=0;i<11;i++)b(-2.5+i*.5,.115,0,.022,.006,4.75,'#816445');
- for(const w of L.houseWalls(p))B(w.x,y+.115,w.z,w.w,2.52,w.d,tint||'#e4d3b1');
+ for(const w of L.houseWalls(p,D.ITEMS))B(w.x,y+.115,w.z,w.w,2.52,w.d,tint||'#e4d3b1');
  for(let x of [-2.84,2.84])for(let z of [-2.32,2.32])b(x,.1,z,.24,2.65,.24,'#765139');
  b(0,2.16,2.39,1.8,.47,.22,'#ac825b');for(let x of [-.88,.88])b(x,.12,2.4,.15,2.18,.19,'#77553b');
  for(let x of [-1.9,1.9]){b(x,1.1,2.52,1.05,.86,.06,'#71969f');b(x,1.09,2.56,.055,.9,.085,'#836146');b(x,1.50,2.56,1.08,.055,.085,'#836146')}
  const inside=position&&Math.abs(position.x-p.x)<r.w/2+.12&&Math.abs(position.z-p.z)<r.d/2+.12;
- if(!inside||preview){for(let i=0;i<9;i++)b(0,2.62+i*.14,0,6.45-i*.46,.18,5.45,'#76594a');b(0,3.88,0,.48,.14,5.56,'#5e4d43');b(1.7,2.72,-1.2,.58,1.32,.56,'#8a837c');b(1.7,4.04,-1.2,.72,.15,.70,'#69615b')}
+ if(kind==='towerHouse'){
+  const upstairs=position&&position.y>y+1.8;if(!inside||upstairs||preview){b(-.7,2.72,0,def.w-1.4,.17,def.d,'#9b7a56');b(3.3,2.72,-2.65,1.4,.17,.7,'#9b7a56');b(0,2.72,def.d/2+.35,def.w,.17,.7,'#926d4d');b(0,2.89,def.d/2+.65,def.w,.68,.12,'#936d4f');
+  for(const w of L.houseWalls(p,D.ITEMS))B(w.x,y+2.89,w.z,w.w,2.5,w.d,tint||'#d1c5a9');}
+  for(let i=0;i<10;i++)b(3.0,.12+i*.27,2.2-i*.45,1.25,.25,.49,'#987450');
+  if(!inside||preview)for(let i=0;i<9;i++)b(0,5.39+i*.14,0,def.w+.45-i*.46,.18,def.d+.45,'#6e594b');
+ }else if(!inside||preview){for(let i=0;i<9;i++)b(0,2.62+i*.14,0,6.45-i*.46,.18,5.45,'#76594a');b(0,3.88,0,.48,.14,5.56,'#5e4d43');b(1.7,2.72,-1.2,.58,1.32,.56,'#8a837c');b(1.7,4.04,-1.2,.72,.15,.70,'#69615b')}
+ if(kind==='shop'||kind==='cafe'){b(0,2.34,2.68,3.0,.35,.12,kind==='shop'?'#6c9b8b':'#b77f68');for(let i=0;i<7;i++)b(-1.5+i*.5,2.07,2.92,.25,.24,.70,i%2?'#f0dfc0':def.color);b(1.6,.13,-1.1,1.8,.9,.65,'#936f52');b(1.6,1.03,-1.1,1.9,.1,.76,'#c6ab83')}
+
  }
- function renderWorld(B,f){if(!position||D.realmAt(position.x,position.z))return;for(const p of state()){if(D.near(position,p,75))boxes(p,B,f)}if(open()&&q&&L.lotAt(q.x,q.z))boxes(q,B,f,true)}
- function blocks(x,z,nx,nz){return state().some(p=>{if(p.item===D.ITEMS.length)return L.houseWalls(p).some(r=>window.AetheriaPlacement.blocks(r,x,z,nx,nz));return window.AetheriaPlacement.blocks(L.worldRect(p,D.ITEMS),x,z,nx,nz)})}
- return {show,close,init,tick,renderWorld,blocks};
+ function renderWorld(B,f){if(!position||D.realmAt(position.x,position.z))return;let now=performance.now();if(now-lastDraw>90||!drawKey){lastDraw=now;let list=state().filter(p=>D.near(position,p,75)),key=JSON.stringify([list,Math.round(position.x*2),Math.round(position.z*2),Math.round(position.y*2),open()?q:null,editing]);if(key!==drawKey){drawKey=key;drawCache=[];let push=(...v)=>drawCache.push(v);for(const p of list){if(p.id!==editing||!open())boxes(p,push,f)}if(open()&&q&&L.lotAt(q.x,q.z))boxes(q,push,f,true)}}for(const v of drawCache)B(...v)}
+ function blocks(x,z,nx,nz){return state().some(p=>{
+ if(L.kindOf(p,D.ITEMS)==='towerHouse'&&position&&position.y>L.lotAt(p.x,p.z).y+2.35){const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],loc=(a,b)=>{let dx=a-p.x,dz=b-p.z;return [dx*c+dz*s,-dx*s+dz*c]},[u,v]=loc(x,z),[nu,nv]=loc(nx,nz);if(Math.abs(u)<4&&v>-3&&v<3.66&&(Math.abs(nu)>3.78||nv< -2.78||nv>3.42))return true}
+if(L.isHouse(p,D.ITEMS))return L.houseWalls(p,D.ITEMS).some(r=>window.AetheriaPlacement.blocks(r,x,z,nx,nz));const k=L.kindOf(p,D.ITEMS);if(['roof','rug','pergola'].includes(k))return false;if(k==='door'&&p.on){let c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot];return [-1.46,1.46].some(v=>window.AetheriaPlacement.blocks({x:p.x+v*c,z:p.z+v*s,w:p.rot%2?.24:1.08,d:p.rot%2?1.08:.24},x,z,nx,nz))}return window.AetheriaPlacement.blocks(L.worldRect(p,D.ITEMS),x,z,nx,nz)})}
+ function floorHeight(x,z,base,py){for(const p of state()){if(L.kindOf(p,D.ITEMS)!=='towerHouse')continue;const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],dx=x-p.x,dz=z-p.z,u=dx*c+dz*s,v=-dx*s+dz*c;if(Math.abs(u)>3.8||v< -2.85||v>3.64)continue;const y=L.lotAt(p.x,p.z).y+.14;if(u>2.32&&v>-2.55&&v<2.5)return Math.max(base,y+Math.max(0,Math.min(2.7,(2.5-v)*.58)));if(Number.isFinite(py)&&py>y+2.35)return Math.max(base,y+2.76);return v<=2.85?Math.max(base,y):base}return base}
+ function toggleTarget(p){return state().find(o=>o.owner===owner()&&L.togglable(o,D.ITEMS)&&D.near(p,o,2.8))}
+ function businessTarget(p){return state().find(o=>['shop','cafe'].includes(L.kindOf(o,D.ITEMS))&&D.near(p,o,2.1))}
+ function interact(p){const o=toggleTarget(p);if(!o){const b=businessTarget(p);if(!b)return false;if(window.AetheriaSolo){p.emote='sit';p.emoteAge=0;api.notify(L.kindOf(b,D.ITEMS)==='cafe'?'Thee geserveerd · neem even rust':'Welkom in de winkel · bekijk de decoratie')}else window.AetheriaChronicle.action('worldBusiness',{key:b.id});return true}if(window.AetheriaSolo){o.on=!o.on;save();api.notify(o.on?'Geactiveerd':'Uitgeschakeld')}else window.AetheriaChronicle.action('worldToggle',{key:o.id});return true}
+ function prompt(p){let o=toggleTarget(p);return o?'F · '+items[o.item].name+' ('+(o.on?'uit':'aan')+')':businessTarget(p)?'F · Bezoek zaak':''}
+ function lights(p){return state().filter(q=>q.on&&['lamp','fire'].includes(L.kindOf(q,D.ITEMS))&&D.near(p,q,26)).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).map(q=>({x:q.x,z:q.z,y:L.lotAt(q.x,q.z).y+(L.kindOf(q,D.ITEMS)==='lamp'?1.65:.65),fire:L.kindOf(q,D.ITEMS)==='fire'}))}
+ return {show,close,init,tick,renderWorld,blocks,interact,prompt,floorHeight,lights};
 })();

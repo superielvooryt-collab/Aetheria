@@ -51,7 +51,7 @@ const distance=(p,x,z)=>Math.hypot(p.x-x,p.z-z);
 function choose(s){if(s.mode==='off')return 'off';if(tracks[s.mode])return s.mode;let p=s.player||{x:0,z:0},hr=Number.isFinite(s.hour)?s.hour:s.night>.55?23:s.gold>.42?18:12,n=hr<5||hr>=21,early=hr>=5&&hr<8,late=hr>=17&&hr<21;
  const realm=window.AetheriaRealmsData?.realmAt(p.x,p.z)?.id;
  if(s.eventKind){if(['dragon','chaos','solar','supernova','galaxy','void','portal'].includes(s.eventKind))return 'dragon';if(['stars','meteor','starfall','aurora','eclipse','moon'].some(k=>s.eventKind.toLowerCase().includes(k)))return 'stars'}
- if(p.swimming||p.diving)return 'underwater';if(realm==='sky')return n?'sky_night':'sky';if(realm==='ship')return 'ship';if(realm==='tree')return 'tree';if(realm==='deep')return 'deep';if(realm==='home')return n?'home_night':'home';if(realm==='castle')return 'castle';
+ if(p.swimming||p.diving)return 'underwater';if(realm==='sky')return n?'sky_night':'sky';if(realm==='ship')return 'ship';if(realm==='tree')return 'tree';if(realm==='deep'||realm==='waterfall')return 'deep';if(realm==='home')return n?'home_night':'home';if(realm==='castle')return 'castle';
  if(distance(p,-40,8)<11)return 'cave';if(s.rain>.46)return 'rain';if(window.AetheriaChronicleData?.temples.some(t=>distance(p,t.x,t.z)<12)||distance(p,0,-32)<9)return n?'temple_night':'temple';
  if(distance(p,13,11)<17)return n?'lake_night':early||late?'lake_dawn':'lake_day';
  if(Math.hypot(p.x/102,p.z/90)>.72)return n?'coast_night':'coast';

@@ -39,6 +39,12 @@ window.AetheriaRealms=(()=>{
     for(let i=0;i<7;i++){let zz=z-10+i*3.1;for(let side of [-1,1]){const xx=x+side*10;P(xx,y,zz,1.15,.45,8,'#a4a8a0');P(xx,y+.45,zz,.65,6.6,8,'#55727a');C(xx,y+2,zz+1,.4,.9,'#8bdcf9');addSolid(r,xx,zz,1.55,1.55)}}
     for(let i=0;i<9;i++){let a=i*TAU/9;C(x+Math.cos(a)*6.3,y+1.4,z-7+Math.sin(a)*2.5,.65,1.25,'#98ddff')}
     for(let i=0;i<3;i++)B(x,y+i*.25,z-8,8-i*1.7,.26,4-i*.6,'#879ca2');S(0,-8,2.4,2.6,1.1,'#64798b',.75)
+   }else if(r.id==='waterfall'){
+    for(let side of [-1,1]){B(x+side*(w/2+.2),y,z,1.2,9,d+1,'#36535c');B(x,y,z+side*(d/2+.2),w+1,9,1.2,'#36535c')}
+    B(x,y+8.8,z,w,1.3,d,'#304650');
+    for(let i=0;i<20;i++){let side=i%2?1:-1,xx=x+side*(6+i%5*2.5),zz=z-12+(i%10)*2.6;P(xx,y,zz,.6,.35,7,'#55757b');C(xx,y+.6,zz,.35+(i%3)*.16,1.2+(i%5)*.4,i%2?'#75e4ef':'#b2a1ff');addSolid(r,xx,zz,1.0,1.0)}
+    floor(0,-8,7,5,'#65a5b7',.015);
+    for(let j=0;j<6;j++){P(x-5+j*2,y,z-12,.50,2.5+j%3,6,'#658794');C(x-5+j*2,y+2.9+j%3,z-12,.40,.9,'#a7f3ff')}
    }else if(r.id==='home'){
     // Cutaway interior: two connected rooms, real-scale furniture, unobstructed door.
     floor(-6.5,-1,12,16,'#a48362',.04);

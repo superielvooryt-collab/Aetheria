@@ -5,7 +5,8 @@ export const REALMS=[
  {id:'tree',name:'Het hart van Yggra',x:400,z:0,y:7,w:30,d:26,gate:{x:-48,z:25},exit:{x:0,z:10},color:'#729b66'},
  {id:'deep',name:'Kristalkoninkrijk',x:490,z:0,y:-9,w:34,d:28,gate:{x:-40,z:12},exit:{x:0,z:11},color:'#526d78'},
  {id:'home',name:'Jouw landhuis',x:580,z:0,y:3,w:40,d:32,gate:{x:-14,z:16},exit:{x:0,z:13},color:'#b2a080'},
- {id:'castle',name:'Gildeburcht',x:670,z:0,y:4,w:36,d:30,gate:{x:0,z:-28},exit:{x:0,z:12},color:'#7f9094'}
+ {id:'castle',name:'Gildeburcht',x:670,z:0,y:4,w:36,d:30,gate:{x:0,z:-28},exit:{x:0,z:12},color:'#7f9094'},
+ {id:'waterfall',name:'Saffiergrot',x:760,z:0,y:-4,w:42,d:32,gate:{x:36,z:59},exit:{x:0,z:13},color:'#385b69'}
 ];
 export const ITEMS=[
  {name:'Bank',w:2,d:1,h:.8,cost:2,color:'#8b6549'},

@@ -24,7 +24,7 @@ window.AetheriaSkyEvents=(()=>{
    const meteor=()=>{for(let i=0;i<(reduced?3:quality<.85?5:9);i++){
     const u=((a*.18+i*.149)%1),x=(i%3-1)*12+Math.sin(i*2.39)*5,z=8+Math.cos(i*1.6)*11;
     const px=x-23*(1-u),pz=z+13*(1-u),yGround=height(e.x+x*cz+z*sx,e.z+x*sx-z*cz)-e.y;
-    if(u<.82){const t=u/.82,fn=v=>P(x-23*(1-v),yGround+42*(1-v)**1.25,z+13*(1-v));const p=fn(t);for(let j=7;j>=0;j--)orb(fn(C(t-j*.034)),(j?270:470)*(1+j*.12),i%2?'#9acbff':'#ffce87',(1-j/9)*.74);stroke([fn(C(t-.22)),p], '#e6f4ff',f*.88,3)}
+    if(u<.82){const t=u/.82,fn=v=>P(x-23*(1-v),yGround+42*(1-v)**1.25,z+13*(1-v));const p=fn(t);for(let j=7;j>=0;j--)orb(fn(C(t-j*.034)),(j?340:760)*(1+j*.12),i%2?'#9acbff':'#ffce87',(1-j/9)*.74);stroke([fn(C(t-.22)),p], '#e6f4ff',f*.88,3);if(p&&p[2]>.5){let r=C(330/p[2],4,42);ctx.save();ctx.globalAlpha=f;ctx.fillStyle='#fffae3';ctx.beginPath();for(let j=0;j<10;j++){let a=j*T/10+t*2,k=j%2?r*.42:r,xx=p[0]+Math.cos(a)*k,yy=p[1]+Math.sin(a)*k;j?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.closePath();ctx.fill();ctx.restore()}}
     else {let t=(u-.82)/.18,r=1+t*10;path(b=>P(x+Math.cos(b)*r,yGround+.3,z+Math.sin(b)*r),'#b6e5ff',(1-t)*.85,3,28);orb(P(x,yGround+2*(1-t),z),650*(1-t),'#ffdfaa',1-t)}
    }};
    const dragon=()=>{const body=i=>P(Math.sin(a*.41+i*.24)*15,4+Math.sin(a*.31+i*.28)*6,Math.cos(a*.41+i*.24)*8);const pts=Array.from({length:29},(_,i)=>body(i));stroke(pts,c,f*.75,6);stroke(pts,'#eaffff',f*.8,1.8);
@@ -38,6 +38,7 @@ window.AetheriaSkyEvents=(()=>{
    const planet=()=>{const center=P(0,2,0),r=center?C(350/center[2],10,95):10;orb(center,900,c,.65);disk(center,r,'#625aa8',f*.85);orb(P(-1.5,4,0),250,'#ffe7c0',.85);
     for(let j=0;j<4;j++){let rr=8+j*4,fn=b=>P(Math.cos(b)*rr,2+Math.sin(b)*rr*.37,Math.sin(b)*rr*.52);path(fn,j%2?'#abcfff':'#ffe8b0',.65,2.5);let q=fn(a*(.23-j*.035)+j*2);orb(q,420+j*50,['#e8c1ff','#92eaff','#ffd59d','#dcffbe'][j],.9)}};
    const portal=()=>{const center=P(0,3,0);orb(center,1050,c,.48);disk(center,center?C(170/center[2],8,110):8,'#1c1738',f*.8);
+    for(let k=0;k<6;k++){let b=k*T/6+a*.07;const edge=Array.from({length:8},(_,j)=>{let r=7+j*2.1;return P(Math.cos(b+Math.sin(j*2.7)*.12)*r,3+Math.sin(b+Math.sin(j*2.7)*.12)*r,Math.sin(j*2.4)*.7)});stroke(edge,'#b4a1f3',f*.56,2.2);stroke(edge,'#f1e7ff',f*.75,.8)}
     for(let j=0;j<5;j++){let r=5+j*2.1,b=a*.35*(j%2?-1:1);path(t=>P(Math.cos(t+b)*r,3+Math.sin(t+b)*r,Math.sin(t*3+b)*1.8),j%2?'#c5adff':c,.73,3.5)}
     for(let i=0;i<n;i++){let b=i*2.399+a*.32,r=5+i%6*1.55;orb(P(Math.cos(b)*r,3+Math.sin(b)*r,Math.sin(b*2)*3),180,i%3?c:'#ffffff',.7)}};
    if(style==='meteor'||style==='chaos')meteor();
