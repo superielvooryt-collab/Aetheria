@@ -42,9 +42,17 @@ export class Chronicle{
     }else if(t==='build'){
      const piece={x:a.x,z:a.z,item:a.item,rot:a.rot,id:ack};const def=ITEMS[piece.item];
      if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!near(pos,piece,8))fail('Ga naar je bouwtuin.');
-     else if(p.builds.length>=30||!validPiece(piece,p.builds)||(()=>{let r=pieceRect(piece);return r&&Math.abs(pos.x-r.x)<r.w/2+.4&&Math.abs(pos.z-r.z)<r.d/2+.4})())fail('Bezet, buiten de bouwgrens of ongeldige plaatsing.');
+     else if(p.builds.length>=60||!validPiece(piece,p.builds)||(()=>{let r=pieceRect(piece);return r&&Math.abs(pos.x-r.x)<r.w/2+.4&&Math.abs(pos.z-r.z)<r.d/2+.4})())fail('Bezet, buiten de bouwgrens of ongeldige plaatsing.');
      else if(p.materials<def.cost)fail('Onvoldoende materialen.');
      else{p.materials-=def.cost;p.builds.push(piece);note=def.name+' gebouwd.'}
+    }else if(t==='removeBuild'){
+     const idx=p.builds.findIndex(q=>q.id===a.key),q=p.builds[idx];
+     if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!q||!near(pos,q,8))fail('Ga dichter bij het object.');
+     else{p.builds.splice(idx,1);p.materials=bounded(p.materials+ITEMS[q.item].cost,10000);note='Object verwijderd.'}
+    }else if(t==='moveBuild'){
+     const idx=p.builds.findIndex(q=>q.id===a.key),q=p.builds[idx],piece=q&&{...q,x:a.x,z:a.z,rot:a.rot};
+     if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!q||!near(pos,q,8)||!near(pos,piece,8)||!validPiece(piece,p.builds.filter((_,i)=>i!==idx))||(()=>{let r=pieceRect(piece);return Math.abs(pos.x-r.x)<r.w/2+.4&&Math.abs(pos.z-r.z)<r.d/2+.4})())fail('Ongeldige verplaatsing.');
+     else{p.builds[idx]=piece;note='Object verplaatst.'}
     }else if(t==='undoBuild'){
      const last=p.builds.at(-1);if(!p.home||realmAt(pos.x,pos.z)?.id!=='home'||!last)fail('Geen bouwactie om ongedaan te maken.');
      else{p.builds.pop();p.materials=bounded(p.materials+ITEMS[last.item].cost,10000);note='Laatste bouwactie ongedaan gemaakt.'}

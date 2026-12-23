@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
+import {REALMS,ITEMS,validPiece,pieceRect} from './realms-data.mjs';
+import {Chronicle} from './chronicle-core.mjs';
+const a={account:{code:'A'},blocks:new Set()},b={account:{code:'B'},blocks:new Set()};
+const c=new Chronicle(),home=REALMS.find(r=>r.id==='home');let n=0,now=Date.now();
+c.get('A').home=1;c.get('A').materials=100;c.get('B').home=1;c.get('B').materials=100;
+const run=(p,type,extra={},pos={x:573,z:-1})=>c.update(p,{id:'home_'+String(++n).padStart(6,'0'),type,...extra},pos,now,[a,b]);
+const bed={x:572,z:-5,item:6,rot:0};
+assert.equal(ITEMS.length,18);assert(validPiece(bed));assert(!validPiece({...bed,x:579}));assert(!validPiece({...bed,z:-1}));assert(!validPiece({...bed,item:16}));assert(!validPiece({...bed,x:NaN}));assert(!validPiece({...bed},[bed]));
+let data=run(a,'build',bed);assert.equal(data.builds.length,1);const id=data.builds[0].id;assert.equal(data.materials,97);
+data=run(a,'moveBuild',{key:id,x:576,z:-5,rot:1});assert.equal(data.builds[0].x,576);assert.equal(data.builds[0].rot,1);assert.equal(data.materials,97);
+data=run(a,'moveBuild',{key:id,x:580,z:0,rot:0});assert.equal(data.builds[0].x,576);
+data=run(b,'removeBuild',{key:id});assert.equal(c.get('A').builds.length,1);assert.equal(data.materials,100);
+data=run(a,'removeBuild',{key:id});assert.equal(data.builds.length,0);assert.equal(data.materials,100);
+data=run(a,'build',{x:589,z:0,item:0,rot:0},{x:589,z:0});assert.equal(data.builds.length,0);
+const storage=new Map(),window={AetheriaSolo:true,AetheriaChronicle:{state:()=>null}};const context={window,Math,Date,Number,Object,WeakMap,localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}};
+vm.runInNewContext(fs.readFileSync('.aetheria-build/src/realms-data.js','utf8'),context);vm.runInNewContext(fs.readFileSync('housing.js','utf8'),context);
+storage.set('aetheria-solo-house-v1',JSON.stringify({builds:[{...bed,id:'bed1'},{...bed,id:'duplicate'},{...bed,x:999,id:'invalid'}]}));assert.equal(window.AetheriaHousing.state().builds.length,1);window.AetheriaSolo=false;assert.equal(window.AetheriaHousing.state(),null);
+window.AetheriaCelestial={foundation(){}};vm.runInNewContext(fs.readFileSync('.aetheria-build/src/architecture.js','utf8'),context);
+let boxes=0;const houses=window.AetheriaArchitecture({decor:[],height:()=>2,box:()=>boxes++,face:()=>{},tri:()=>{},prism:()=>{},crystal:()=>{},limb:()=>{},shade:c=>c});assert.equal(houses.length,3);assert(boxes>120);
+for(const h of houses){assert(h.solids.length>=6);const doorway={x:h.x,z:h.z+h.d/2};assert(!h.solids.some(q=>Math.abs(q.x-doorway.x)<q.w/2+.18&&Math.abs(q.z-doorway.z)<q.d/2+.18));assert(h.solids.some(q=>Math.abs(q.x-h.x)<q.w/2+.18&&Math.abs(q.z-(h.z-h.d/2))<q.d/2+.18))}
+console.log('PASS: 18 furniture types, interior/door clearance, snap validation, move/refund, private ownership, solo local recovery, three accessible village cottages.');

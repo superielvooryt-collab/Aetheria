@@ -13,7 +13,19 @@ export const ITEMS=[
  {name:'Boekenrek',w:2,d:1,h:2.1,cost:3,color:'#82644b'},
  {name:'Bloembak',w:2,d:1,h:.65,cost:1,color:'#719667'},
  {name:'Stenen muur',w:2,d:1,h:2.5,cost:3,color:'#839398'},
- {name:'Tafel',w:2,d:2,h:.95,cost:3,color:'#986c47'}
+ {name:'Tafel',w:2,d:2,h:.95,cost:3,color:'#986c47'},
+ {name:'Bed',w:2,d:3,h:1,cost:3,color:'#74999b'},
+ {name:'Fauteuil',w:1,d:1,h:1,cost:2,color:'#b88d69'},
+ {name:'Keukenblok',w:3,d:1,h:1,cost:4,color:'#a2ac93'},
+ {name:'Kledingkast',w:2,d:1,h:2.2,cost:3,color:'#977456'},
+ {name:'Open haard',w:2,d:1,h:2.2,cost:4,color:'#95897f'},
+ {name:'Werkbank',w:2,d:1,h:1,cost:2,color:'#8b6947'},
+ {name:'Piano',w:2,d:1,h:1.2,cost:4,color:'#473c38'},
+ {name:'Houten muur',w:2,d:1,h:2.6,cost:2,color:'#b49167'},
+ {name:'Raamwand',w:2,d:1,h:2.6,cost:3,color:'#a9c5bf'},
+ {name:'Hek',w:2,d:1,h:1,cost:1,color:'#8e7855'},
+ {name:'Fontein',w:2,d:2,h:1.5,cost:4,color:'#729baf'},
+ {name:'Plant',w:1,d:1,h:1.2,cost:1,color:'#648b50'}
 ];
 export const realmAt=(x,z)=>REALMS.find(r=>Math.abs(x-r.x)<=r.w/2&&Math.abs(z-r.z)<=r.d/2)||null;
 export const near=(a,b,r=3)=>a&&b&&Math.hypot(a.x-b.x,a.z-b.z)<=r;
@@ -26,7 +38,11 @@ export const overlap=(a,b,pad=.15)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+pad&&Math.abs(
 // The courtyard is an open, flat, editable area. Keep main doorway and paths free.
 export function validPiece(p,all=[]){
  if(!p||![p.x,p.z,p.item,p.rot].every(Number.isInteger)||p.rot<0||p.rot>3||!ITEMS[p.item])return false;
- const a=pieceRect(p);if(a.x-a.w/2<584||a.x+a.w/2>598||a.z-a.d/2< -12||a.z+a.d/2>12)return false;
+ const a=pieceRect(p);const within=(l,r,b,t)=>a.x-a.w/2>=l&&a.x+a.w/2<=r&&a.z-a.d/2>=b&&a.z+a.d/2<=t;
+ // Two rooms, garden, and permanent unbuildable corridor/doorways.
+ const inside=within(568,579,-8.5,-2.5)||within(568,579,.5,6.5);
+ if(!inside&&!within(584,598,-12,12))return false;
+ if(inside&&[15,16].includes(p.item))return false;
  return !all.some(q=>overlap(a,pieceRect(q)));
 }
 export const safeRealmAccess=(r,p)=>!r||r.id==='home'?(r?!!p?.home:true):r.id==='castle'?!!p?.guild:true;
