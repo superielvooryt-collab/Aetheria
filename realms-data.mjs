@@ -3,10 +3,10 @@ export const REALMS=[
  {id:'sky',name:'Hemelkroon',x:220,z:0,y:22,w:64,d:48,gate:{x:38,z:-37},exit:{x:0,z:9},color:'#7aab8f'},
  {id:'ship',name:'Wolkenhaven',x:310,z:0,y:18,w:66,d:54,gate:{x:220,z:-9},exit:{x:0,z:8},color:'#b8a980'},
  {id:'tree',name:'Het hart van Yggra',x:400,z:0,y:7,w:72,d:62,gate:{x:-48,z:25},exit:{x:0,z:10},color:'#729b66'},
- {id:'deep',name:'Kristalkoninkrijk',x:-190,z:12,y:3,w:80,d:58,gate:{x:-145,z:12},exit:{x:38,z:0},color:'#526d78'},
+ {id:'deep',name:'Kristalkoninkrijk',x:-190,z:12,y:-6,entryY:3,w:80,d:58,gate:{x:-145,z:12},exit:{x:38,z:0},color:'#526d78'},
  {id:'home',name:'Oud landhuis (archief)',x:580,z:0,y:3,w:40,d:32,gate:{x:-14,z:16},exit:{x:0,z:13},color:'#b2a080'},
  {id:'castle',name:'Gildeburcht',x:-94,z:91,y:5,w:50,d:44,gate:{x:-94,z:65},exit:{x:0,z:-19},color:'#7f9094'},
- {id:'waterfall',name:'Saffiergrot',x:190,z:59,y:3,w:80,d:56,gate:{x:145,z:59},exit:{x:-38,z:0},color:'#385b69'}
+ {id:'waterfall',name:'Saffiergrot',x:190,z:59,y:-5,entryY:3,w:80,d:56,gate:{x:145,z:59},exit:{x:-38,z:0},color:'#385b69'}
 ];
 export const ITEMS=[
  {name:'Bank',w:2,d:1,h:.8,cost:2,color:'#8b6549'},
@@ -32,6 +32,9 @@ export const realmAt=(x,z)=>REALMS.find(r=>Math.abs(x-r.x)<=r.w/2&&Math.abs(z-r.
 export const isLandRealm=r=>r?.id==='castle';
 export const isCave=r=>r?.id==='deep'||r?.id==='waterfall';
 export const caveMouth=r=>({x:r.x-Math.sign(r.x)*r.w/2,z:r.z});
+export const caveDepth=(r,x)=>Math.sign(r.x)*(x-caveMouth(r).x);
+export const realmFloor=(r,x,z)=>!isCave(r)?r.y:Math.abs(z-r.z)<2.7?r.y+(r.entryY-r.y)*Math.max(0,1-caveDepth(r,x)/24):r.y;
+export const cavePass=(r,x,z)=>!isCave(r)||caveDepth(r,x)>=24||Math.abs(z-r.z)<2.12;
 export const caveApproach=(x,z)=>REALMS.find(r=>isCave(r)&&Math.sign(x)===Math.sign(r.x)&&Math.abs(x)>=77&&Math.abs(x)<=150&&Math.abs(z-r.z)<5);
 export const near=(a,b,r=3)=>a&&b&&Math.hypot(a.x-b.x,a.z-b.z)<=r;
 export const seasonAt=now=>((Math.floor(now/86400000)%28+28)%28/7)|0;

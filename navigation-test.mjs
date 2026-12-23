@@ -1,7 +1,7 @@
-import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {REALMS} from './realms-data.mjs';import {SITES} from './expedition-data.mjs';import {DATA} from './chronicle-data.mjs';import {LOTS} from './world-lots.mjs';
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {REALMS} from './realms-data.mjs';import {SITES} from './expedition-data.mjs';import {DATA} from './chronicle-data.mjs';import {LOTS,ALL_LOTS} from './world-lots.mjs';
 const window={AetheriaChronicleData:DATA,AetheriaChronicle:{state:()=>({})}},context=vm.createContext({window,Math,Date,Number,Object,Map,Set,WeakMap,JSON,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem(){}},console});
 const file=f=>fs.readFileSync('.aetheria-build/src/'+f,'utf8');
-for(const f of ['performance.js','world-lots.js','expedition-data.js','biomes-world.js','landscape.js','expansion.js','celestial.js','architecture.js','frontier-world.js','realms-data.js','placement.js','realm-scenery.js','realms-world.js','expedition-world.js'])vm.runInContext(file(f),context,{filename:f});
+for(const f of ['performance.js','world-lots.js','expedition-data.js','biomes-world.js','landscape.js','expansion.js','celestial.js','architecture.js','frontier-world.js','realms-data.js','placement.js','realm-scenery.js','realms-world.js','expedition-world.js','wild-nature.js'])vm.runInContext(file(f),context,{filename:f});
 const src=file('game.js');let a=src.indexOf('const TAU='),b=src.indexOf('function tone(');
 let prefix=src.slice(a,b).replace(/function resize\(\).*?resize\(\);\n/,'').replace(/const grassIndex=.*?;\n/,'').replace(/const scenery=window\.AetheriaScenery\.build.*?;/,'');
 vm.runInContext('function limb(){};'+prefix+'\nwindow.w={height,shape,homes,landscape,canopy,expansion,decor,box,prism,crystal,face,limb,ellipsoid};',context,{filename:'game-layout'});
@@ -16,7 +16,7 @@ for(const r of REALMS.filter(r=>r.id!=='ship'))assert(reaches(q,r.gate.x,r.gate.
 for(const s of SITES)assert(reaches(q,s.x,s.z,3),s.id+' unreachable');
 for(const b of window.AetheriaBiomes.biomes)assert(reaches(q,b.x,b.z,4),b.id+' unreachable');
 for(const v of window.AetheriaBiomes.villages)assert(reaches(q,v.x,v.z,3),v.name+' unreachable');
-for(const l of LOTS)assert(reaches(q,l.x,l.z,2),l.name+' unreachable');
+for(const l of ALL_LOTS)assert(reaches(q,l.x,l.z,2),l.name+' unreachable');
 for(const t of DATA.temples)assert(reaches(q,t.x,t.z,4),t.name+' unreachable');
 for(const h of W.homes){assert(reaches(q,h.x,h.z+h.d/2+1,1.5),'house entrance unreachable '+h.x);const door=P.nearest(W,h.x,h.z+h.d/2+1,.7,.7,2);assert(door,'house outside position '+h.x);const interior=flood(door,(x,z,nx,nz)=>Math.abs(nx-h.x)<h.w/2+2&&Math.abs(nz-h.z)<h.d/2+2&&mainAllowed(x,z,nx,nz),.2);assert(reaches(interior,h.x,h.z,1.5),'house interior unreachable '+h.x)}
 console.log('Mainland:',q.length,'reachable 1m cells, all gates, expedition sites, biomes, villages, lots, temples and house interiors');

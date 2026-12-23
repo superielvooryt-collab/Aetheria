@@ -6,7 +6,7 @@ window.AetheriaRealmScenery=(()=>{
  sky:[[-5,-6,'De windroos'],[20,10,'De zwevende tuinen'],[0,-16,'Het wolkenobservatorium']],
  ship:[[-5,-5,'De oude sterrenkaart'],[19,10,'De luchtpost'],[-19,7,'Het zonnedek']],
  tree:[[-5,-5,'De wortelkamer'],[15,-8,'Het amberaltaar'],[0,-17,'Het lied van Yggra']],
- deep:[[-5,-5,'De maansteenader'],[21,-10,'Het kristalkoor'],[0,19,'De ondergrondse bron']],
+ deep:[[-5,-5,'De maansteenader'],[12,-10,'Het kristalkoor'],[0,19,'De ondergrondse bron']],
  home:[[-4,-4,'De leeshoek'],[-5,3,'De huiskamer'],[0,10,'De bloementuin']],
  waterfall:[[-6,-6,'Het saffiermeer'],[27,6,'De kristalgalerij'],[0,19,'De vergeten watersteen']],
  castle:[[-7,-6,'De wachtersgalerij'],[7,-6,'De vaandelzaal'],[0,15,'De kroningshof']]

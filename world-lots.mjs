@@ -1,6 +1,19 @@
 import {HOME_ITEMS} from './market-data.mjs';
 // Fixed, flat construction districts in the mainland, shared by renderer and server.
 export const LOTS=[{name:'Lindehaven · weide',x:-8,z:49,w:26,d:22,y:3.1},{name:'Dennenwacht · bergterras',x:97,z:-57,w:28,d:22,y:7.5},{name:'Rietdam · oever',x:50,z:78,w:26,d:22,y:3.0},{name:'Eikenwoud · bosrand',x:-105,z:-30,w:24,d:20,y:4.5},{name:'Paarse Heide · hof',x:-36,z:72,w:26,d:22,y:4},{name:'Smaragdkust · uitzicht',x:103,z:15,w:26,d:22,y:4.2}];
+// Small protected wilderness parcels outside the six town districts. Existing landmarks
+// and private-world/owner validation remain authoritative on the server.
+export const WILDS=[
+ {name:'Vrije grond · Eikenrand',x:-91,z:-5,w:14,d:12,y:3.6},
+ {name:'Vrije grond · Noordweide',x:8,z:-67,w:14,d:12,y:4.7},
+ {name:'Vrije grond · Bergweide',x:45,z:-62,w:14,d:12,y:6.5},
+ {name:'Vrije grond · Zilvervlakte',x:63,z:8,w:14,d:12,y:3.8},
+ {name:'Vrije grond · Westweide',x:-67,z:32,w:14,d:12,y:4},
+ {name:'Vrije grond · Zuiderheide',x:-17,z:102,w:14,d:12,y:3.1},
+ {name:'Vrije grond · Oeverbos',x:103,z:72,w:14,d:12,y:2.8},
+ {name:'Vrije grond · Dennenrand',x:65,z:-105,w:14,d:12,y:7}
+];
+export const ALL_LOTS=[...LOTS,...WILDS];
 export const HOUSE={name:'Houten woonhuis',w:6,d:5,h:3.8,cost:2,color:'#bd986e'};
 export const EXTRAS=[
  {name:'Woonhuis met verdieping en balkon',w:8,d:6,h:6.5,cost:8,color:'#bd986e',kind:'towerHouse'},
@@ -17,14 +30,21 @@ export const EXTRAS=[
  {name:'Servieskast',w:2,d:1,h:2,cost:3,color:'#bfa182',kind:'cupboard'},
  {name:'Tuinpergola',w:3,d:3,h:2.5,cost:3,color:'#96734a',kind:'pergola'},
  {name:'Eettafel met stoelen',w:3,d:3,h:1,cost:3,color:'#ad8b63',kind:'dining'},
- ...HOME_ITEMS
+ ...HOME_ITEMS,
+ {name:'Kasteel met geheime kamer',w:10,d:9,h:8,cost:12,color:'#8b9290',kind:'manorCastle'},
+ {name:'Boerderij · akker',w:4,d:4,h:1,cost:3,color:'#83a365',kind:'farm'},
+ {name:'Boomgaard',w:4,d:4,h:3,cost:4,color:'#82a45c',kind:'orchard'},
+ {name:'Marktkraam',w:3,d:2,h:2.7,cost:3,color:'#bd995d',kind:'stall'},
+ {name:'Decoratieve vleugelpiano',w:2,d:2,h:1.2,cost:4,color:'#343038',kind:'grandPiano'},
+ {name:'Grote wandklok',w:1,d:1,h:2.2,cost:2,color:'#83664b',kind:'clock'},
+ {name:'Kristallen vitrinekast',w:2,d:1,h:2.1,cost:3,color:'#739b9d',kind:'displayCase'}
 ];
 export const definition=(item,items)=>!Number.isInteger(item)||item<0?undefined:item===items.length?HOUSE:item>items.length?EXTRAS[item-items.length-1]:items[item];
 export const kindOf=(p,items)=>p?.item===items.length?'house':definition(p?.item,items)?.kind;
-export const isHouse=(p,items)=>['house','towerHouse','shop','cafe'].includes(kindOf(p,items));
-export const togglable=(p,items)=>['door','window','fire','lamp'].includes(kindOf(p,items));
+export const isHouse=(p,items)=>['house','towerHouse','shop','cafe','manorCastle'].includes(kindOf(p,items));
+export const togglable=(p,items)=>['door','window','fire','lamp','manorCastle','farm','orchard'].includes(kindOf(p,items));
 export const supports=(p,all,items)=>{let kind=q=>kindOf(q,items);return [[0,-2,0],[0,2,0],[-2,0,1],[2,0,1]].every(([dx,dz,rot])=>all.some(q=>['wall','door','window'].includes(kind(q))&&q.x===p.x+dx&&q.z===p.z+dz&&q.rot%2===rot))};
-export const lotAt=(x,z,p=0)=>LOTS.find(l=>Math.abs(x-l.x)<=l.w/2+p&&Math.abs(z-l.z)<=l.d/2+p);
+export const lotAt=(x,z,p=0)=>ALL_LOTS.find(l=>Math.abs(x-l.x)<=l.w/2+p&&Math.abs(z-l.z)<=l.d/2+p);
 export const worldRect=(p,items)=>{const a=definition(p.item,items);const depth=a?.kind==='towerHouse'?a.d+1.4:a?.d;return a?{x:p.x,z:p.z,w:p.rot%2?depth:a.w,d:p.rot%2?a.w:depth}:null};
 export const hit=(a,b,p=.12)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+p&&Math.abs(a.z-b.z)<(a.d+b.d)/2+p;
 export function withinHouse(p,h,items){const a=worldRect(p,items),b=worldRect(h,items);if(!a||!b||isHouse(p,items)||[4,13,14,15,16].includes(p.item)||['wall','door','window','roof','pergola'].includes(kindOf(p,items)))return false;
@@ -35,4 +55,4 @@ export function validWorld(p,all,items,owner){if(!p||![p.x,p.z,p.item,p.rot].eve
  const kind=kindOf(p,items);if(kind==='roof'&&!supports(p,all,items))return false;
  return !all.some(q=>{const b=worldRect(q,items),qk=kindOf(q,items);if(!b||!hit(a,b))return false;if(kind==='roof'&&['wall','door','window'].includes(qk)&&supports(p,all,items))return false;if(qk==='roof'&&['wall','door','window'].includes(kind)&&supports(q,[...all,p],items))return false;if(['wall','door','window'].includes(kind)&&['wall','door','window'].includes(qk)&&p.rot%2!==q.rot%2&&Math.abs(p.x-q.x)===2&&Math.abs(p.z-q.z)===2)return false;return !(isHouse(q,items)&&q.owner===owner&&withinHouse(p,q,items));});
 }
-export function houseWalls(p,items=[]){let def=definition(p.item,items)||HOUSE,w=def.w,d=def.d;const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot];return [[0,-d/2+.11,w,.22],[-w/2+.11,0,.22,d],[w/2-.11,0,.22,d],[-(w+1.8)/4,d/2-.11,(w-1.8)/2,.22],[(w+1.8)/4,d/2-.11,(w-1.8)/2,.22]].map(([x,z,w,d])=>({x:p.x+x*c-z*s,z:p.z+x*s+z*c,w:p.rot%2?d:w,d:p.rot%2?w:d}));}
+export function houseWalls(p,items=[]){let def=definition(p.item,items)||HOUSE,w=def.w,d=def.d;const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot];const walls=[[0,-d/2+.11,w,.22],[-w/2+.11,0,.22,d],[w/2-.11,0,.22,d],[-(w+1.8)/4,d/2-.11,(w-1.8)/2,.22],[(w+1.8)/4,d/2-.11,(w-1.8)/2,.22]];if(def.kind==='manorCastle'){walls.push([-2.7,-1.7,4.6,.24],[2.7,-1.7,4.6,.24]);if(!p.on)walls.push([0,-1.7,1.1,.24])}return walls.map(([x,z,w,d])=>({x:p.x+x*c-z*s,z:p.z+x*s+z*c,w:p.rot%2?d:w,d:p.rot%2?w:d}));}

@@ -51,16 +51,16 @@ export class Chronicle{
      else{if(this.world.mysteryDay!==day){this.world.mysteryDay=day;this.world.mystery={}}const scopes=this.world.mystery||={};if(!Object.hasOwn(scopes,scope)&&Object.keys(scopes).length>=256)fail('Probeer morgen opnieuw.');
       else{const m=scopes[scope]||={};if(Object.keys(m).length>=4)fail('Mysterie vandaag opgelost.');else if(m[code])fail('Je zegel is al geplaatst.');else{m[code]=true;award(90,2);note=Object.keys(m).length>=4?'Het gezamenlijke mysterie is opgelost!':'Sterrenzegel geactiveerd · '+Object.keys(m).length+'/4 spelers'}}}
     }else if(t==='worldBusiness'){
-     const scope=peer.instance||'main',q=(this.world.constructions||[]).find(q=>q.id===k&&q.scope===scope&&['shop','cafe'].includes(kindOf(q,ITEMS)));
+     const scope=peer.instance||'main',q=(this.world.constructions||[]).find(q=>q.id===k&&q.scope===scope&&['shop','cafe','stall'].includes(kindOf(q,ITEMS)));
      if(!q||peer.baseInstance!=='main'||!near(pos,q,3))fail('Loop naar de toonbank.');
      else if(p.businessDay===day)fail('Je hebt vandaag al een zaak bezocht.');
      else{p.businessDay=day;award(25);note=kindOf(q,ITEMS)==='cafe'?'Thee geserveerd · +25 XP':'Winkel bezocht · +25 XP'}
     }else if(['worldBuild','worldMove','worldRemove','worldUndo','worldToggle'].includes(t)){
      const all=this.world.constructions??=([]),scope=peer.instance||'main',list=all.filter(q=>q.scope===scope),mine=list.filter(q=>q.owner===code);
-     const old=t==='worldBuild'?null:t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||crypto.randomUUID(),owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot,on:old?.on===true};
+     const old=t==='worldBuild'?null:t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||crypto.randomUUID(),owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot,on:old?.on===true,plantedAt:old?.plantedAt||0};
      const def=definition(piece.item,ITEMS),occupied=!!old&&(isHouse(old,ITEMS)&&list.some(q=>q!==old&&withinHouse(q,old,ITEMS))||list.some(q=>kindOf(q,ITEMS)==='roof'&&supports(q,list,ITEMS)&&!supports(q,list.filter(v=>v!==old),ITEMS)));
      if(peer.baseInstance!=='main'||realmAt(pos.x,pos.z))fail('Bouw op het hoofdeiland.');
-     else if(t==='worldToggle'){if(!old||!near(pos,old,5)||!togglable(old,ITEMS))fail('Loop naar je eigen schakelaar.');else{old.on=!old.on;note=old.on?'Geactiveerd.':'Uitgeschakeld.'}}
+     else if(t==='worldToggle'){if(!old||!near(pos,old,5)||!togglable(old,ITEMS))fail('Loop naar je eigen schakelaar.');else{const kind=kindOf(old,ITEMS);if(['farm','orchard'].includes(kind)){if(!old.on){old.on=true;old.plantedAt=now;note='Geplant · oogst na 60 seconden.'}else if(now-(old.plantedAt||now)<60000)fail('De gewassen groeien nog.');else if(now-(p.lastHarvest||0)<8000)fail('Wacht even tussen oogsten.');else{old.on=false;old.plantedAt=0;p.lastHarvest=now;award(12,1);note='Oogst verzameld · +1 materiaal · +12 XP'}}else{old.on=!old.on;note=kind==='manorCastle'?(old.on?'Geheime deur open.':'Geheime deur dicht.'):(old.on?'Geactiveerd.':'Uitgeschakeld.')}}}
      else if(t==='worldBuild'||t==='worldMove'){
       const r=worldRect(piece,ITEMS),others=list.filter(q=>q!==old);
       if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied))fail('Maak het huis eerst leeg of loop dichterbij.');
@@ -166,6 +166,22 @@ export class Chronicle{
      const g=typeof k==='string'&&/^[A-F0-9]{8}$/.test(k)?this.guilds[k]:null;
      if(p.guild||!g||g.members.length>=12||g.members.some(m=>peer.blocks?.has(m)||peers.some(q=>q.account.code===m&&q.blocks?.has(code))))fail('Gilde niet beschikbaar.');
      else{g.members.push(code);p.guild=k;note='Gilde verbonden.'}
+    }else if(t==='guildAlliance'){
+     const g=this.guilds[p.guild],other=typeof k==='string'&&/^[A-F0-9]{8}$/.test(k)?this.guilds[k]:null;
+     if(!g||g.owner!==code||!other||p.guild===k||g.members.some(m=>peer.blocks?.has(m))||other.members.some(m=>peer.blocks?.has(m)||peers.some(q=>q.account.code===m&&q.blocks?.has(code))))fail('Alleen de gildeleider kan een veilige alliantie voorstellen.');
+     else if((g.allies||[]).includes(k))fail('Al verbonden.');
+     else if((g.allies||[]).length>=6||(other.allies||[]).length>=6)fail('Maximaal zes verbonden gilden.');
+     else if((other.allianceRequests||[]).includes(p.guild)){g.allies=[...(g.allies||[]),k];other.allies=[...(other.allies||[]),p.guild];other.allianceRequests=other.allianceRequests.filter(v=>v!==p.guild);g.allianceRequests=(g.allianceRequests||[]).filter(v=>v!==k);note='Alliantie gevormd!'}
+     else if((g.allianceRequests||[]).length>=6)fail('Te veel open verzoeken.');
+     else{g.allianceRequests=[...new Set([...(g.allianceRequests||[]),k])];note='Voorstel verstuurd · andere gildeleider moet jouw code bevestigen.'}
+    }else if(t==='guildUnally'){
+     const g=this.guilds[p.guild],other=typeof k==='string'&&/^[A-F0-9]{8}$/.test(k)?this.guilds[k]:null;
+     if(!g||g.owner!==code||!other)fail('Alleen de leider kan de alliantie wijzigen.');else{g.allies=(g.allies||[]).filter(v=>v!==k);g.allianceRequests=(g.allianceRequests||[]).filter(v=>v!==k);other.allies=(other.allies||[]).filter(v=>v!==p.guild);other.allianceRequests=(other.allianceRequests||[]).filter(v=>v!==p.guild);note='Alliantie beëindigd.'}
+    }else if(t==='guildExpedition'){
+     const g=this.guilds[p.guild],site=SITES.find(s=>s.id==='oracle'),partner=g&&peers.find(q=>q.account.code!==code&&q.position&&q.instance===peer.instance&&now-q.seen<4500&&!q.account.restricted&&!peer.blocks?.has(q.account.code)&&!q.blocks?.has(code)&&near(q.position,site,6)&&[p.guild,...(g.allies||[])].includes(this.get(q.account.code).guild));
+     if(!g||peer.baseInstance!=='main'||!near(pos,site,6)||!partner)fail('Kom samen met een gildegenoot naar het observatorium.');
+     else if(p.guildExpeditionDay===day)fail('De expeditie is vandaag al voltooid.');
+     else{p.guildExpeditionDay=day;award(140,3);note='Gilde-expeditie voltooid · +140 XP · +3 materialen'}
     }else if(t==='guildLeave'){
      const g=this.guilds[p.guild];if(g){g.members=g.members.filter(x=>x!==code);if(!g.members.length)delete this.guilds[p.guild];else if(g.owner===code)g.owner=g.members[0]}p.guild=null;note='Gilde verlaten.';
     }else fail('Onbekende actie.');
@@ -173,6 +189,6 @@ export class Chronicle{
    }
   }
   const g=this.guilds[p.guild];const contributions=this.world.contributions,total=Object.values(contributions).reduce((a,b)=>a+b,0),participants=Object.keys(contributions).length;
-  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,expedition:p.expedition||[],mystery:this.world.mysteryDay===day?Object.keys(this.world.mystery?.[peer.instance||'main']||{}).length:0,worldBuilds:(this.world.constructions||[]).filter(q=>q.scope===(peer.instance||'main')).map(({scope,...q})=>q),visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0}:null}
+  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,expedition:p.expedition||[],mystery:this.world.mysteryDay===day?Object.keys(this.world.mystery?.[peer.instance||'main']||{}).length:0,worldBuilds:(this.world.constructions||[]).filter(q=>q.scope===(peer.instance||'main')).map(({scope,...q})=>q),visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0,allies:(g.allies||[]).filter(k=>!!this.guilds[k]).map(k=>({code:k,name:DATA.guildNames[this.guilds[k].name]})),requests:Object.keys(this.guilds).filter(k=>(this.guilds[k].allianceRequests||[]).includes(p.guild)).slice(0,12)}:null}
  }
 }

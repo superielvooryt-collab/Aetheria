@@ -11,4 +11,4 @@ export const SITES=[
 ];
 export const siteAt=(x,z,p=0)=>SITES.find(s=>Math.hypot(x-s.x,z-s.z)<s.r+p);
 export const nearSite=(pos,s,r=5)=>!!s&&Math.hypot(pos.x-s.x,pos.z-s.z)<=r;
-export const SECRET={id:'waterfall',name:'Saffiergrot',x:190,z:59,y:3,w:80,d:56,gate:{x:145,z:59},exit:{x:-38,z:0},color:'#385b69'};
+export const SECRET={id:'waterfall',name:'Saffiergrot',x:190,z:59,y:-5,entryY:3,w:80,d:56,gate:{x:145,z:59},exit:{x:-38,z:0},color:'#385b69'};

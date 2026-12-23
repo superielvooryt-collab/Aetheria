@@ -1,5 +1,5 @@
 import {definition} from './world-lots.mjs';
-import {realmAt,bounds,safeRealmAccess,instanceKey,ITEMS} from './realms-data.mjs';
+import {realmAt,bounds,realmFloor,cavePass,safeRealmAccess,instanceKey,ITEMS} from './realms-data.mjs';
 import {Chronicle} from './chronicle-core.mjs';
 import {FrontierSocial} from './frontier-social.mjs';
 import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
@@ -27,7 +27,7 @@ export class RoomCore {
   async lobby(p,data,storage){
     const now=this.now();
     const realm=realmAt(data.x,data.z);
-    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>42||(!realm&&(Math.abs(data.x)>152||Math.abs(data.z)>135))||(realm&&(!bounds(realm,data.x,data.z,.1)||Math.abs(data.y-realm.y)>4)))return reply('Ongeldige speler',400);
+    if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>42||(!realm&&(Math.abs(data.x)>152||Math.abs(data.z)>135))||(realm&&(!bounds(realm,data.x,data.z,.1)||!cavePass(realm,data.x,data.z)||Math.abs(data.y-realmFloor(realm,data.x,data.z))>4)))return reply('Ongeldige speler',400);
     if(realm){await this.chronicle.ensure(p.account.code,storage);if(p.account.role!=='owner'&&!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
     if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
     if(!p.id&&[...this.peers.values()].some(q=>q!==p&&q.id===data.id))return reply('Sessie al in gebruik',409);
@@ -46,7 +46,7 @@ export class RoomCore {
 
     const msg=p.account.mutedUntil<=now&&validMessage(data.message)&&now-prev.message_at>3500?data.message:'';
     const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
-    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,swimming:data.swimming===true,diving:data.diving===true,rolling:data.rolling===true,climbing:data.climbing===true,appearance:typeof data.appearance==='string'&&/^[0-3]{3}$/.test(data.appearance)?data.appearance:'000',emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
+    p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,swimming:data.swimming===true,diving:data.diving===true,rolling:data.rolling===true,climbing:data.climbing===true,gear:['lantern','compass'].includes(data.gear)?data.gear:'none',appearance:typeof data.appearance==='string'&&/^[0-3]{3}$/.test(data.appearance)?data.appearance:'000',emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
     p.seen=now;
     const social=this.social.update(p,action,[...this.peers.values()].filter(q=>present(q,now)),now);
     this.refreshScopes();
