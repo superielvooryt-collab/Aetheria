@@ -1,6 +1,6 @@
 import {HOME_ITEMS} from './market-data.mjs';
 // Fixed, flat construction districts in the mainland, shared by renderer and server.
-export const LOTS=[{name:'Lindehaven · weide',x:-8,z:49,w:20,d:18,y:3.1},{name:'Dennenwacht · bergterras',x:97,z:-57,w:20,d:18,y:7.5},{name:'Rietdam · oever',x:50,z:78,w:20,d:18,y:3.0}];
+export const LOTS=[{name:'Lindehaven · weide',x:-8,z:49,w:26,d:22,y:3.1},{name:'Dennenwacht · bergterras',x:97,z:-57,w:28,d:22,y:7.5},{name:'Rietdam · oever',x:50,z:78,w:26,d:22,y:3.0},{name:'Eikenwoud · bosrand',x:-105,z:-30,w:24,d:20,y:4.5},{name:'Paarse Heide · hof',x:-36,z:72,w:26,d:22,y:4},{name:'Smaragdkust · uitzicht',x:103,z:15,w:26,d:22,y:4.2}];
 export const HOUSE={name:'Houten woonhuis',w:6,d:5,h:3.8,cost:2,color:'#bd986e'};
 export const EXTRAS=[
  {name:'Woonhuis met verdieping en balkon',w:8,d:6,h:6.5,cost:8,color:'#bd986e',kind:'towerHouse'},

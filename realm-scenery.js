@@ -3,13 +3,13 @@
 window.AetheriaRealmScenery=(()=>{
  const tau=Math.PI*2,clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=v=>'rgb('+v.map(x=>Math.round(clamp(x,0,255))).join(',')+')';
  const sites={
- sky:[[-5,-6,'De windroos'],[5,-6,'De zwevende tuinen'],[0,3,'Het wolkenobservatorium']],
- ship:[[-5,-5,'De oude sterrenkaart'],[5,-4,'De luchtpost'],[0,2,'Het zonnedek']],
- tree:[[-5,-5,'De wortelkamer'],[5,-5,'Het amberaltaar'],[0,7,'Het lied van Yggra']],
- deep:[[-5,-5,'De maansteenader'],[5,-4,'Het kristalkoor'],[0,5,'De ondergrondse bron']],
+ sky:[[-5,-6,'De windroos'],[20,10,'De zwevende tuinen'],[0,-16,'Het wolkenobservatorium']],
+ ship:[[-5,-5,'De oude sterrenkaart'],[19,10,'De luchtpost'],[-19,7,'Het zonnedek']],
+ tree:[[-5,-5,'De wortelkamer'],[15,-8,'Het amberaltaar'],[0,-17,'Het lied van Yggra']],
+ deep:[[-5,-5,'De maansteenader'],[21,-10,'Het kristalkoor'],[0,19,'De ondergrondse bron']],
  home:[[-4,-4,'De leeshoek'],[-5,3,'De huiskamer'],[0,10,'De bloementuin']],
- waterfall:[[-6,-6,'Het saffiermeer'],[7,-6,'De kristalgalerij'],[0,6,'De vergeten watersteen']],
- castle:[[-7,-6,'De wachtersgalerij'],[7,-6,'De vaandelzaal'],[0,3,'De kroningshof']]
+ waterfall:[[-6,-6,'Het saffiermeer'],[27,6,'De kristalgalerij'],[0,19,'De vergeten watersteen']],
+ castle:[[-7,-6,'De wachtersgalerij'],[7,-6,'De vaandelzaal'],[0,15,'De kroningshof']]
  };
  let found=new Set();try{let stored=JSON.parse(localStorage.getItem('aetheria-discoveries-v1')||'[]');if(Array.isArray(stored))found=new Set(stored.filter(x=>typeof x==='string').slice(0,21))}catch{}
  const discoveries=id=>(sites[id]||[]).map(([x,z,name],i)=>({x,z,name,key:id+':'+i,found:found.has(id+':'+i)}));
@@ -51,6 +51,36 @@ window.AetheriaRealmScenery=(()=>{
   }else if(r.id==='castle'){
    arch(0,-8,3.2,4.4);for(let i=0;i<10;i++){let dz=-9+i*1.7;floor(0,dz,2.5,1.58,i%2?'#9ca8a7':'#a8b2ae',.026)}
    for(let side of [-1,1]){post(side*6.5,4,1.5,'#7c8b91','#b5b69c');cr(side*6.5,1.8,4,.28,.7,'#f3d9a1')}
+  }
+  // The expanded worlds have individual outer landscapes, not repeated empty platforms.
+  if(r.id==='sky'){
+   for(let j=0;j<20;j++){let a=j*tau/20,dx=Math.cos(a)*25,dz=Math.sin(a)*18;p(dx,-9-(j%3)*2,dz,.6,9+(j%3)*2,7,'#536c73',2.6);e(dx,-.5,dz,2.4,.7,2.2,'#829b86')}
+   for(const side of [-1,1]){const xx=side*20;for(let j=0;j<4;j++){let dz=-12+j*4;post(xx,dz,5.5,'#c4c6b7','#d8c49c');cr(xx,5.8,dz,.28,.8,'#b3eaf2')}b(xx,5.55,-6,2.2,.38,16,'#c5c6b3');for(let j=0;j<6;j++){let dz=6+j*2;floor(xx,dz,5,1.8,'#9bb48c',.025);e(xx+side*2.7,.45,dz,.9,.55,.72,'#90ad7a');solid(xx+side*2.7,dz,1.6,1.3)}}
+   arch(0,-18,6,6);for(let dx of [-5,5]){p(dx,0,-18,1.2,6,12,'#bfc9be',.65);cr(dx,7,-18,.54,1.3,'#b3f5e4')}
+  }else if(r.id==='ship'){
+   // An open airfield next to the original vessel, a much larger moored zeppelin and beacon.
+   for(let side of [-1,1]){let dx=side*19,dz=-4;b(dx,-.8,dz,8,.8,20,'#8e6846');for(let j=0;j<8;j++)b(dx,-1.1-j*.25,dz,7.8-j*.8,.30,19-j*2,'#72503b');e(dx,13,dz,4.7,3.8,11,'#ccac76');for(let j=0;j<10;j++){let z0=dz-9+j*2;l([dx-3.4,1,z0],[dx-3.9,11,z0],.055,'#88765c');l([dx+3.4,1,z0],[dx+3.9,11,z0],.055,'#88765c');floor(dx,z0,6.8,.075,'#815e42',.025)}
+    for(let j=0;j<3;j++){post(dx-4.9,dz-6+j*6,1.3,'#9c8565','#e7c787');cr(dx-4.9,1.5,dz-6+j*6,.20,.55,'#f9dfa2')}}
+   post(0,-19,8.5,'#9b8e73','#d4c3a0');cr(0,9,-19,.72,1.45,'#ffdea4');
+  }else if(r.id==='tree'){
+   for(let j=0;j<18;j++){const a=j*tau/18,dx=Math.cos(a)*27,dz=Math.sin(a)*23,h=11+(j%5)*2;p(dx,-.15,dz,1.05,h,11,'#6b5039',.48);e(dx,h,dz,4.5,2.8,4.4,'#5e8b52');e(dx+1.6,h-2,dz,2.8,1.7,3.1,'#789b5b');for(let i=0;i<3;i++){let b0=i*tau/3;l([dx+Math.cos(b0)*2.1,0,dz+Math.sin(b0)*2.1],[dx,2,dz],.35,'#806146')}solid(dx,dz,2.2,2.2)}
+   for(let side of [-1,1])for(let j=0;j<8;j++){let dx=side*15,dz=-16+j*4;floor(dx,dz,2.5,2.4,'#8d9f71',.02);p(dx+side*2,0,dz,.38,.7,8,'#b5a37b');e(dx+side*2,.72,dz,.75,.30,.71,j%2?'#b4a0d4':'#c6c395')}
+   arch(0,-20,5,5);e(0,9,-20,7,3.3,4,'#6a9659')
+  }else if(r.id==='deep'||r.id==='waterfall'){
+   // Irregular outer cave corridors, stone shelves and crystals along the edges.
+   const watery=r.id==='waterfall';for(let j=0;j<28;j++){const a=j*tau/28,dx=Math.cos(a)*(w/2-3),dz=Math.sin(a)*(d/2-3);if(Math.abs(dz)<4&&Math.sign(dx)===-Math.sign(r.x))continue;let h=3+(j%5)*.8;e(dx,h*.42,dz,2.6,h,2.0+j%3*.45,watery?'#4c6469':'#526068');solid(dx,dz,2.9,2.8);cr(dx*.92,0,dz*.91,.42+(j%3)*.2,1.9+(j%7)*.4,watery?'#72cce5':'#b0d8f6')}
+   for(const dx of [-25,-18,18,25])for(let j=0;j<4;j++){let dz=-17+j*10;if(Math.abs(dz)<4&&Math.sign(dx)===-Math.sign(r.x))continue;p(dx,0,dz,.78,6.9,9,'#53626a',.43);solid(dx,dz,1.6,1.6);cr(dx+1,0,dz+.7,.35,1.3,watery?'#90def4':'#bfd8ff')}
+   for(let j=0;j<16;j++){let dx=-29+j*3.8,dz=-20+Math.sin(j*.8)*3;floor(dx,dz,3.7,2.15,watery?'#4e899e':'#586d79',.018);floor(dx,dz+1.2,3.7,.19,'#9cb6b8',.027)}
+   for(let j=0;j<17;j++){let dx=Math.sin(j*3.1)*30,dz=Math.cos(j*2.4)*20;p(dx,6.3+(j%3)*.3,dz,.12,2.6,7,'#647177',.9)}
+  }else if(r.id==='castle'){
+   // Land-based fortress: ramparts, gatehouse, roofed keep, masonry courses and a generous courtyard.
+   for(let side of [-1,1]){for(let dz of [-17,17]){const dx=side*20;p(dx,0,dz,2.8,10.0,12,'#8d9692',2.5);solid(dx,dz,5.6,5.6);p(dx,10,dz,3.1,2.9,10,'#655c53',.08);for(let j=0;j<5;j++)b(dx,1.2+j*1.6,dz-2.55,3.7,.09,.13,'#b1b2a1')}S(side*20,0,.8,5.1,28,'#8e9692');for(let j=0;j<13;j++)b(side*20,5.1,-13+j*2.1,1.1,.65,1.0,'#a9aca1')}
+   for(let side of [-1,1]){S(side*12,-17,13,4.8,.7,'#929b96');S(side*12,17,13,4.8,.7,'#8c9793');for(let j=0;j<6;j++){b(side*(7+j*2),4.8,-17,1.1,.65,1.1,'#aeb1a6');b(side*(7+j*2),4.8,17,1.1,.65,1.1,'#aeb1a6')}}
+   for(const side of [-1,1]){b(side*(w/2-.23),0,0,.45,1.35,d,'#9b9e91');for(const end of [-1,1])b(side*(w/4+1.6),0,end*(d/2-.23),w/2-3.2,1.35,.45,'#9b9e91')}
+   for(const end of [-1,1]){for(const side of [-1,1]){post(side*3.4,end*(d/2-.5),3.7,'#8e9990','#c1bba7')}b(0,3.8,end*(d/2-.5),7.8,.65,.75,'#b4b1a2')}
+   for(let dz of [-17,17]){arch(0,dz,4,4.1);b(0,7.1,dz,11,.65,2.4,'#aeb1a5')}
+   for(let dx of [-10,10]){post(dx,-2,7.0,'#a8a99d','#d5c7aa');cr(dx,7.35,-2,.45,.95,'#ffd899')}
+   for(let j=0;j<18;j++){let dz=-17+j*2;floor(0,dz,3.8,1.9,j%2?'#a29f92':'#bab5a7',.023)}
   }
   const colors=['#7b9f82','#d6bd8b','#8cbccb','#9f8874'];
   for(let [i,q] of discoveries(r.id).entries()){p(q.x,.015,q.z,.78,.055,16,colors[i%4]);for(let j=0;j<8;j++){let a=j*tau/8;cr(q.x+Math.cos(a)*.54,.12,q.z+Math.sin(a)*.54,.042,.10,'#b7d9c2')}}

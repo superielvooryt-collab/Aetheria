@@ -7,7 +7,7 @@ def apply(root):
   assert a in t,a[:120]
   return t.replace(a,b,1)
  data=Path('realms-data.mjs').read_text().replace('export const ','const ').replace('export function ','function ')
- (s/'realms-data.js').write_text("window.AetheriaRealmsData=(()=>{"+data+"\nreturn {REALMS,ITEMS,realmAt,near,seasonAt,SEASONS,bounds,isCave,caveMouth,caveApproach,plate,pieceRect,overlap,validPiece,safeRealmAccess,instanceKey}})();")
+ (s/'realms-data.js').write_text("window.AetheriaRealmsData=(()=>{"+data+"\nreturn {REALMS,ITEMS,realmAt,near,seasonAt,SEASONS,bounds,isLandRealm,isCave,caveMouth,caveApproach,plate,pieceRect,overlap,validPiece,safeRealmAccess,instanceKey}})();")
  (s/'realms-world.js').write_text(Path('realms-world.js').read_text())
  (s/'world-atlas.js').write_text(Path('world-atlas.js').read_text())
  def html(t):
