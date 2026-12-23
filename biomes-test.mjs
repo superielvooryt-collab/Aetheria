@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import {createHash,randomBytes} from 'node:crypto';import {RoomCore} from './realtime-room.mjs';
 const window={}, ctx=vm.createContext({window,Math,Date,Number,Object,Set,Map});
-for(const f of ['biomes-world.js','landscape.js','expansion.js','frontier-world.js','realms-data.js'])vm.runInContext(fs.readFileSync('.aetheria-build/src/'+f,'utf8'),ctx);
+for(const f of ['world-lots.js','biomes-world.js','landscape.js','expansion.js','frontier-world.js','realms-data.js'])vm.runInContext(fs.readFileSync('.aetheria-build/src/'+f,'utf8'),ctx);
 const B=window.AetheriaBiomes;const source=fs.readFileSync('.aetheria-build/src/game.js','utf8');
 vm.runInContext('const landscape=window.AetheriaLandscape,expansion=window.AetheriaExpansion;'+source.slice(source.indexOf('function shape('),source.indexOf('function terrainNormal('))+'window.h=height;',ctx);const h=window.h;
 assert.equal(B.biomes.length,6);assert.equal(B.villages.length,3);assert.equal(B.houses.length,8);assert(Math.abs(150*133/(106*94)-2)<.01);

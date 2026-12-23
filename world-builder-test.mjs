@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {Chronicle} from './chronicle-core.mjs';
+import {ITEMS} from './realms-data.mjs';
+import {LOTS,validWorld,withinHouse,houseWalls} from './world-lots.mjs';
+import fs from 'node:fs';import vm from 'node:vm';
+const c=new Chronicle(),l=LOTS[0],p={account:{code:'TESTOWNER1'},baseInstance:'main',instance:'main'},other={account:{code:'TESTOWNER2'},baseInstance:'main',instance:'main'},pos={x:l.x,z:l.z+6},now=Date.now();
+let n=0;const action=(peer,type,extra={},where=pos)=>c.update(peer,{id:'worldtest'+(++n),type,...extra},where,now);
+const h={item:ITEMS.length,x:l.x,z:l.z,rot:0};
+assert(validWorld(h,[],ITEMS,p.account.code));assert(!validWorld({...h,x:0,z:0},[],ITEMS,p.account.code));
+let v=action(p,'worldBuild',h);assert.equal(v.worldBuilds.length,1);assert.equal(v.materials,0);
+assert.equal(c.update(other,null,pos,now).worldBuilds.length,1);
+assert.equal(c.update({...other,instance:'party:ABCDEF12:main'},null,pos,now).worldBuilds.length,0);
+const house=v.worldBuilds[0];assert(!validWorld(h,[house],ITEMS,other.account.code));
+assert.equal(action(other,'worldRemove',{key:house.id}).worldBuilds.length,1);
+c.get(p.account.code).materials=5;
+const chair={item:7,x:l.x-2,z:l.z-1,rot:0};
+assert(withinHouse(chair,house,ITEMS));assert(validWorld(chair,[house],ITEMS,p.account.code));assert(!validWorld(chair,[house],ITEMS,other.account.code));
+assert(!validWorld({...chair,x:l.x,z:l.z+1},[house],ITEMS,p.account.code));
+v=action(p,'worldBuild',chair);assert.equal(v.worldBuilds.length,2);
+assert.equal(action(p,'worldRemove',{key:house.id}).worldBuilds.length,2);
+assert.equal(action(p,'worldUndo').worldBuilds.length,1);
+assert.equal(action(p,'worldRemove',{key:house.id}).worldBuilds.length,0);
+assert.equal(houseWalls(house).length,5);
+const window={}, ctx=vm.createContext({window,Math,Date,Number,Object,Set,Map});for(const f of ['world-lots.js','biomes-world.js'])vm.runInContext(fs.readFileSync('.aetheria-build/src/'+f,'utf8'),ctx);
+for(const l of LOTS)for(let x=l.x-l.w/2;x<=l.x+l.w/2;x+=2)for(let z=l.z-l.d/2;z<=l.z+l.d/2;z+=2){assert.equal(window.AetheriaBiomes.ground(x,z,3),l.y);assert(!window.AetheriaBiomes.tree(x,z,l.y));assert(!window.AetheriaBiomes.grass(x,z,l.y))}
+console.log('Mainland lots, placement, interiors, ownership and party isolation OK');

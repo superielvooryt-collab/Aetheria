@@ -24,18 +24,18 @@ function ground(x,z,base){let f=smooth(.46,.79,Math.hypot(x/102,z/90)),mountain=
  // Small lowland marsh pools, outside the existing lake and temple sites.
  h-=f*(6.2*bell(x,z,105,66,14,12)+5.5*bell(x,z,88,103,14,10));
  for(let v of villages){if(v.y==null)continue;const w=1-smooth(11,24,Math.hypot(x-v.x,z-v.z));h=h*(1-w)+v.y*w}
- for(let [ix,iz,r] of [[97,29,8],[-94,35,7]]){let w=1-smooth(r*1.35,r*1.85,Math.hypot(x-ix,z-iz));h=h*(1-w)-.35*w}return h-9*Math.max(0,shape(x,z)-.84)/.26;
+ for(let [ix,iz,r] of [[97,29,8],[-94,35,7]]){let w=1-smooth(r*1.35,r*1.85,Math.hypot(x-ix,z-iz));h=h*(1-w)-.35*w}h-=9*Math.max(0,shape(x,z)-.84)/.26; for(const l of window.AetheriaWorldLots.LOTS){const d=Math.max(Math.abs(x-l.x)-l.w/2,Math.abs(z-l.z)-l.d/2);const w=1-smooth(0,6,d);h=h*(1-w)+l.y*w}return h;
 }
 function cottage(x,z,p=0){return allHouses.some(h=>Math.abs(x-h.x)<3.15+p&&Math.abs(z-h.z)<3.65+p)}
-function settlement(x,z,p=0){return villages.some(v=>Math.hypot(x-v.x,z-v.z)<11+p)||cottage(x,z,p)}
+function settlement(x,z,p=0){return !!window.AetheriaWorldLots.lotAt(x,z,p)||villages.some(v=>Math.hypot(x-v.x,z-v.z)<11+p)||cottage(x,z,p)}
 function hash(x,z){let a=Math.sin(x*127.1+z*311.7)*43758.5453;return a-Math.floor(a)}
 function tree(x,z,h){let b=biome(x,z);if(h<1.2||h>15.5||settlement(x,z,1.3)||hash(x,z)>b.tree)return null;return {pine:b.id==='pine'||b.id==='alpine',bloom:false,size:b.id==='alpine'?.65:b.id==='heath'?.75:1,kind:b.id==='wetland'?'willow':b.id==='heath'?'birch':b.id==='pine'?'conifer':'broadleaf'}}
 function grass(x,z,h){let b=biome(x,z);return h<17&&!settlement(x,z,.1)&&hash(x+71,z-13)<b.grass}
 const habitats=[
- {type:'rabbit',x:7,z:30,biome:'meadow'},{type:'rabbit',x:-4,z:39,biome:'meadow'},{type:'bird',x:12,z:33,biome:'meadow'},
+ {type:'rabbit',x:7,z:30,biome:'meadow'},{type:'rabbit',x:10,z:39,biome:'meadow'},{type:'bird',x:12,z:33,biome:'meadow'},
  {type:'deer',x:-65,z:-5,biome:'forest'},{type:'deer',x:-80,z:-20,biome:'forest'},{type:'bird',x:-65,z:5,biome:'forest'},
  {type:'rabbit',x:-36,z:-72,biome:'alpine'},{type:'bird',x:-53,z:-93,biome:'alpine'},{type:'bird',x:-75,z:-83,biome:'alpine'},
- {type:'deer',x:61,z:-50,biome:'pine'},{type:'deer',x:86,z:-48,biome:'pine'},{type:'bird',x:70,z:-51,biome:'pine'},
+ {type:'deer',x:61,z:-50,biome:'pine'},{type:'deer',x:82,z:-43,biome:'pine'},{type:'bird',x:70,z:-51,biome:'pine'},
  {type:'rabbit',x:-58,z:64,biome:'heath'},{type:'rabbit',x:-88,z:76,biome:'heath'},{type:'bird',x:-67,z:82,biome:'heath'},
  {type:'bird',x:99,z:61,biome:'wetland'},{type:'bird',x:89,z:93,biome:'wetland'},{type:'bird',x:72,z:64,biome:'wetland'}
 ];

@@ -126,12 +126,11 @@ export default {async fetch(request,env){
     if(path==='/api/private-progress')return await accountProgress(request,env,user);
     if(path==='/api/realtime'&&request.headers.get('Origin')!==originFor(env,url))return json({error:'Ongeldige herkomst'},403);
     const body=['GET','HEAD'].includes(request.method)?undefined:await boundedBody(request);
-    if(['/api/realtime','/api/economy','/api/staff'].includes(path)){
+    if(['/api/realtime','/api/economy','/api/staff','/api/lobby','/api/public-voice'].includes(path)){
       if(!env.ROOM||!user)return json({error:'Realtime lobby niet beschikbaar'},503);
       safeHeaders.set('aetheria-realtime-session',user.sessionHash);
       return env.ROOM.get(env.ROOM.idFromName('main-world')).fetch(new Request(request.url,{method:request.method,headers:safeHeaders,body}));
     }
-    if(['/api/lobby','/api/public-voice'].includes(path))return json({error:'Vernieuw de game voor de realtime lobby.'},409);
     const result=await game.fetch(new Request(url,{method:request.method,headers:safeHeaders,body}),env);
     const h=new Headers(result.headers);h.set('X-Frame-Options','DENY');h.set('Referrer-Policy','strict-origin-when-cross-origin');
     return new Response(request.method==='HEAD'?null:result.body,{status:result.status,headers:h});
@@ -233,6 +232,28 @@ export class AetheriaRoom {
         finally{busy=false;}
       });
       return new Response(null,{status:101,webSocket:pairClient});
+    }
+    // HTTPS polling uses exactly the same authenticated room, scopes and moderation.
+    if(['/api/lobby','/api/public-voice'].includes(path)&&request.method==='POST'){
+      const data=await request.json();if(!data||typeof data!=='object'||!await verified(data))return json({error:'Ongeldige sessie'},401);
+      let p=[...this.core.peers.values()].find(x=>x.identity===identity&&x.sessionHash===sessionHash);
+      if(data.disconnect===true&&path==='/api/lobby'){if(p?.id===data.id){this.core.drop(p.socket);try{p.socket.close(1000,'Verlaten')}catch{}}return json({ok:true})}
+      if(!p){
+        if(path!=='/api/lobby')return json({error:'Verbind eerst met de lobby.'},409);
+        const profile=await (await this.gameCall('/api/profile',request)).json();
+        if(!profile.signedIn||profile.account.restricted)return json({error:'Account beperkt'},403);
+        const [b,t,w]=await Promise.all([this.env.DB.prepare('SELECT target FROM vc_blocks WHERE owner=?').bind(profile.account.code).all(),this.env.DB.prepare('SELECT until FROM vc_timeouts WHERE id=? AND until>?').bind(profile.account.code,Date.now()).first(),this.env.DB.prepare('SELECT w.equipped FROM wallets w JOIN game_accounts a ON a.id=w.id WHERE a.code=?').bind(profile.account.code).first()]);
+        // Recheck after asynchronous reads so simultaneous polls cannot create two peers.
+        p=[...this.core.peers.values()].find(x=>x.identity===identity&&x.sessionHash===sessionHash);
+        if(!p){p={identity,sessionHash,account:profile.account,socket:{close(){},send(){}},blocks:new Set(b.results.map(r=>r.target)),timeout:t?.until||0,cosmetic:w?.equipped||'default'};if(!this.core.add(p))return json({error:'Lobby vol (50 spelers)'},503)}
+      }
+      if(p.httpBusy)return json({error:'Even wachten'},429);
+      p.httpBusy=true;
+      try{await this.refresh();await this.socialReady;if(!this.core.peers.has(p.socket))return json({error:'Sessie verlopen'},401);
+        const result=path==='/api/lobby'?await this.core.lobby(p,data,this.ctx.storage):await this.core.voice(p,data,(a,b,c,n)=>this.moderate(a,b,c,n));
+        if(path==='/api/lobby'&&['accept','remove'].includes(data.social?.type)&&this.ctx.storage?.put)await this.ctx.storage.put('frontier-friends',this.core.social.dump());
+        return json(result.body,result.status);
+      }finally{p.httpBusy=false}
     }
     if(!['/api/economy','/api/staff'].includes(path)||request.method!=='POST')return new Response('Not found',{status:404});
     const p=[...this.core.peers.values()].find(x=>x.identity===identity&&x.sessionHash===sessionHash);

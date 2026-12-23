@@ -48,3 +48,12 @@ await call(pages,'/api/staff',owner,{action:'eventstop'});assert.equal(room.core
 assert.equal((await call(direct,'/api/economy',owner,balance)).wallet.balance,60);
 assert.equal((await call(direct,'/api/staff',owner,{action:'list'})).role,'owner');
 console.log('PASS: Pages and Worker origins through the actual gateway, session authentication, Room, economy, owner events, staff list/stop, second player synchronized, forged owner and cross-origin rejected');
+const mobile={identity:'mobile-fixture',cookie:randomBytes(32).toString('base64url'),s:token()};
+db.prepare('INSERT INTO auth_sessions VALUES(?,?,?,?)').run(hash(mobile.cookie),mobile.identity,hash('mobile@example.test'),Date.now()+600000);
+await call(pages,'/api/profile',mobile);
+const snap=await call(pages,'/api/lobby',mobile,{...mobile.s,x:0,y:2,z:5,angle:0,mode:'public'});
+assert(snap.players.some(q=>q.id===mobile.s.id));assert(snap.players.some(q=>q.id===owner.s.id));assert.equal(snap.mode,'public');
+await call(pages,'/api/lobby',mobile,{...mobile.s,x:0,y:2,z:5,angle:0},403,'https://evil.example');
+await call(pages,'/api/lobby',mobile,{...mobile.s,disconnect:true});
+assert(![...room.core.peers.values()].some(q=>q.identity===mobile.identity));
+console.log('PASS: authenticated HTTPS mobile polling and disconnect use same room through Pages');
