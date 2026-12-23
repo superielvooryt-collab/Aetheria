@@ -1,7 +1,8 @@
 import {Chronicle} from './chronicle-core.mjs';
 import {FrontierSocial} from './frontier-social.mjs';
 import {localAuth,accountProgress} from './local-auth.mjs';
-import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
+import {market,ownsHome} from './market-core.mjs';
+import game, {validMessage,verified,profileData,cosmetics} from './.aetheria-build/dist/server/index.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -126,7 +127,7 @@ export default {async fetch(request,env){
     if(path==='/api/private-progress')return await accountProgress(request,env,user);
     if(path==='/api/realtime'&&request.headers.get('Origin')!==originFor(env,url))return json({error:'Ongeldige herkomst'},403);
     const body=['GET','HEAD'].includes(request.method)?undefined:await boundedBody(request);
-    if(['/api/realtime','/api/economy','/api/staff','/api/lobby','/api/public-voice'].includes(path)){
+    if(['/api/realtime','/api/market','/api/economy','/api/staff','/api/lobby','/api/public-voice'].includes(path)){
       if(!env.ROOM||!user)return json({error:'Realtime lobby niet beschikbaar'},503);
       safeHeaders.set('aetheria-realtime-session',user.sessionHash);
       return env.ROOM.get(env.ROOM.idFromName('main-world')).fetch(new Request(request.url,{method:request.method,headers:safeHeaders,body}));
@@ -149,7 +150,7 @@ export {RoomCore} from './realtime-room.mjs';
 import {RoomCore} from './realtime-room.mjs';
 
 export class AetheriaRoom {
-  constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.refreshed=0;this.refreshing=null;this.socialReady=ctx.storage?.get?Promise.all([ctx.storage.get('frontier-friends').then(v=>this.core.social.hydrate(v)).catch(()=>{}),ctx.storage.get('chronicle-global').then(v=>this.core.chronicle.hydrateGlobal(v))]):Promise.resolve();}
+  constructor(ctx,env){this.ctx=ctx;this.env=env;this.core=new RoomCore();this.core.marketOwn=async(p,sku)=>ownsHome(this.env.DB,(await hash('aetheria-account:'+p.identity)).slice(0,32),sku);this.refreshed=0;this.refreshing=null;this.socialReady=ctx.storage?.get?Promise.all([ctx.storage.get('frontier-friends').then(v=>this.core.social.hydrate(v)).catch(()=>{}),ctx.storage.get('chronicle-global').then(v=>this.core.chronicle.hydrateGlobal(v))]):Promise.resolve();}
   async gameCall(path,request,body){
     const h=new Headers(request.headers);h.set('Content-Type','application/json');
     // Preserve the validated public origin; the inner game checks CSRF against this URL.
@@ -255,9 +256,18 @@ export class AetheriaRoom {
         return json(result.body,result.status);
       }finally{p.httpBusy=false}
     }
-    if(!['/api/economy','/api/staff'].includes(path)||request.method!=='POST')return new Response('Not found',{status:404});
+    if(!['/api/economy','/api/staff','/api/market'].includes(path)||request.method!=='POST')return new Response('Not found',{status:404});
     const p=[...this.core.peers.values()].find(x=>x.identity===identity&&x.sessionHash===sessionHash);
     const data=await request.json();if(!p||!present(p,Date.now()))return Response.json({error:'Verbind eerst met de lobby.'},{status:409});
+    if(path==='/api/market'){
+      if(p.id!==data.session?.id||!await verified(data.session))return json({error:'Ongeldige sessie'},401);
+      await this.refresh(true);this.core.refreshScopes();
+      if(!this.core.peers.has(p.socket)||!present(p,Date.now()))return json({error:'Sessie verlopen'},401);
+      const canTrade=async code=>{const q=[...this.core.peers.values()].find(q=>q!==p&&q.account.code===code&&q.instance===p.instance&&present(q,Date.now())&&!p.blocks.has(code)&&!q.blocks.has(p.account.code));return q?(await hash('aetheria-account:'+q.identity)).slice(0,32):null};
+      const result=await market(this.env.DB,(await hash('aetheria-account:'+identity)).slice(0,32),p.account.code,data,cosmetics,canTrade);
+      if(result.status===200&&data.action!=='list')await this.refresh(true);
+      return json(result.body,result.status);
+    }
     if(path==='/api/economy'){
       if(p.id!==data.session?.id||!await verified(data.session))return Response.json({error:'Ongeldige sessie'},{status:401});
       await this.syncPlayers([p]);

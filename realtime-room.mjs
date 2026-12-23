@@ -1,4 +1,5 @@
-import {realmAt,bounds,safeRealmAccess,instanceKey} from './realms-data.mjs';
+import {definition} from './world-lots.mjs';
+import {realmAt,bounds,safeRealmAccess,instanceKey,ITEMS} from './realms-data.mjs';
 import {Chronicle} from './chronicle-core.mjs';
 import {FrontierSocial} from './frontier-social.mjs';
 import game, {validMessage,verified,profileData} from './.aetheria-build/dist/server/index.js';
@@ -50,6 +51,8 @@ export class RoomCore {
     const social=this.social.update(p,action,[...this.peers.values()].filter(q=>present(q,now)),now);
     this.refreshScopes();
     const players=[...this.peers.values()].filter(q=>present(q,now)&&q.instance===p.instance).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
+    p.marketOwned=new Set();
+    if(data.chronicle?.type==='worldBuild'){const sku=definition(data.chronicle.item,ITEMS)?.sku;if(sku&&await this.marketOwn?.(p,sku))p.marketOwned.add(sku)}
     const chronicle=await this.chronicle.transact(p,data.chronicle,p.position,now,storage,[...this.peers.values()]);
     const mode=this.social.party(p.account.code)?'private':p.privateMode?'waiting':'public';
     return response({account:p.account,players,now,social,chronicle,mode,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});

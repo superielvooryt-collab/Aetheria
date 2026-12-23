@@ -57,7 +57,7 @@ export class Chronicle{
      else{p.businessDay=day;award(25);note=kindOf(q,ITEMS)==='cafe'?'Thee geserveerd · +25 XP':'Winkel bezocht · +25 XP'}
     }else if(['worldBuild','worldMove','worldRemove','worldUndo','worldToggle'].includes(t)){
      const all=this.world.constructions??=([]),scope=peer.instance||'main',list=all.filter(q=>q.scope===scope),mine=list.filter(q=>q.owner===code);
-     const old=t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||ack,owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot,on:old?.on===true};
+     const old=t==='worldBuild'?null:t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||crypto.randomUUID(),owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot,on:old?.on===true};
      const def=definition(piece.item,ITEMS),occupied=!!old&&(isHouse(old,ITEMS)&&list.some(q=>q!==old&&withinHouse(q,old,ITEMS))||list.some(q=>kindOf(q,ITEMS)==='roof'&&supports(q,list,ITEMS)&&!supports(q,list.filter(v=>v!==old),ITEMS)));
      if(peer.baseInstance!=='main'||realmAt(pos.x,pos.z))fail('Bouw op het hoofdeiland.');
      else if(t==='worldToggle'){if(!old||!near(pos,old,5)||!togglable(old,ITEMS))fail('Loop naar je eigen schakelaar.');else{old.on=!old.on;note=old.on?'Geactiveerd.':'Uitgeschakeld.'}}
@@ -65,6 +65,7 @@ export class Chronicle{
       const r=worldRect(piece,ITEMS),others=list.filter(q=>q!==old);
       if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied))fail('Maak het huis eerst leeg of loop dichterbij.');
       else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&hit(r,{x:pos.x,z:pos.z,w:.65,d:.65}))||(t==='worldBuild'&&(all.length>=1200||list.length>=120||mine.length>=40)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
+      else if(t==='worldBuild'&&def.sku&&!peer.marketOwned?.has(def.sku))fail('Koop dit bouwplan eerst in het Woonatelier.');
       else if(t==='worldBuild'&&p.materials<def.cost)fail('Niet genoeg materialen.');
       else{if(old&&t==='worldMove')all[all.indexOf(old)]=piece;else{all.push(piece);p.materials-=def.cost}note=def.name+' geplaatst.'}
      }else if(!old||!near(pos,old,9)||occupied)fail('Niet beschikbaar: loop dichterbij of maak het huis leeg.');

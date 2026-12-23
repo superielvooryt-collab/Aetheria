@@ -1,3 +1,4 @@
+import {HOME_ITEMS} from './market-data.mjs';
 // Fixed, flat construction districts in the mainland, shared by renderer and server.
 export const LOTS=[{name:'Lindehaven · weide',x:-8,z:49,w:20,d:18,y:3.1},{name:'Dennenwacht · bergterras',x:97,z:-57,w:20,d:18,y:7.5},{name:'Rietdam · oever',x:50,z:78,w:20,d:18,y:3.0}];
 export const HOUSE={name:'Houten woonhuis',w:6,d:5,h:3.8,cost:2,color:'#bd986e'};
@@ -15,9 +16,10 @@ export const EXTRAS=[
  {name:'Sofa',w:3,d:1,h:1,cost:3,color:'#7f9d99',kind:'sofa'},
  {name:'Servieskast',w:2,d:1,h:2,cost:3,color:'#bfa182',kind:'cupboard'},
  {name:'Tuinpergola',w:3,d:3,h:2.5,cost:3,color:'#96734a',kind:'pergola'},
- {name:'Eettafel met stoelen',w:3,d:3,h:1,cost:3,color:'#ad8b63',kind:'dining'}
+ {name:'Eettafel met stoelen',w:3,d:3,h:1,cost:3,color:'#ad8b63',kind:'dining'},
+ ...HOME_ITEMS
 ];
-export const definition=(item,items)=>item===items.length?HOUSE:item>items.length?EXTRAS[item-items.length-1]:items[item];
+export const definition=(item,items)=>!Number.isInteger(item)||item<0?undefined:item===items.length?HOUSE:item>items.length?EXTRAS[item-items.length-1]:items[item];
 export const kindOf=(p,items)=>p?.item===items.length?'house':definition(p?.item,items)?.kind;
 export const isHouse=(p,items)=>['house','towerHouse','shop','cafe'].includes(kindOf(p,items));
 export const togglable=(p,items)=>['door','window','fire','lamp'].includes(kindOf(p,items));

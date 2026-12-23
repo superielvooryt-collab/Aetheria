@@ -6,10 +6,11 @@ window.AetheriaWorldBuilder=(()=>{
  function state(){return window.AetheriaSolo?load():window.AetheriaChronicle?.state()?.worldBuilds||[]}
  function open(){return $('worldBuildPanel')?.classList.contains('show')}
  function close(){ $('worldBuildPanel')?.classList.remove('show');q=null;editing=null;stamp=''}
- function show(){if(!position||D.realmAt(position.x,position.z)||!document.body.classList.contains('playing'))return;if(open())return close();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));$('worldBuildPanel').classList.add('show');q={item:+$('worldBuildItem').value,rot:0,x:Math.round(position.x),z:Math.round(position.z-5)};editing=null;stamp='';render()}
+ function show(){if(!position||D.realmAt(position.x,position.z)||!document.body.classList.contains('playing'))return;if(open())return close();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));$('worldBuildPanel').classList.add('show');q={item:+$('worldBuildItem').value,rot:0,x:Math.round(position.x),z:Math.round(position.z-5)};editing=null;stamp='';window.AetheriaMarket?.refresh().catch(()=>{});render()}
  function near(p){return D.near(position,p,9)}
  function occupied(p){const all=state();return !!p&&(L.isHouse(p,D.ITEMS)&&all.some(v=>v!==p&&L.withinHouse(v,p,D.ITEMS))||all.some(v=>L.kindOf(v,D.ITEMS)==='roof'&&L.supports(v,all,D.ITEMS)&&!L.supports(v,all.filter(x=>x!==p),D.ITEMS)))}
- function valid(){if(!q||!near(q)||D.realmAt(position.x,position.z))return false;let r=L.worldRect(q,D.ITEMS);return r&&L.validWorld(q,state().filter(p=>p.id!==editing),D.ITEMS,owner())&&(L.kindOf(q,D.ITEMS)==='roof'||!L.hit(r,{x:position.x,z:position.z,w:.65,d:.65}))&&!occupied(state().find(p=>p.id===editing))}
+ function locked(){return !!(q&&!editing&&!window.AetheriaSolo&&items[q.item]?.sku&&!window.AetheriaMarket?.owns(items[q.item].sku))}
+ function valid(){if(locked()||!q||!near(q)||D.realmAt(position.x,position.z))return false;let r=L.worldRect(q,D.ITEMS);return r&&L.validWorld(q,state().filter(p=>p.id!==editing),D.ITEMS,owner())&&(L.kindOf(q,D.ITEMS)==='roof'||!L.hit(r,{x:position.x,z:position.z,w:.65,d:.65}))&&!occupied(state().find(p=>p.id===editing))}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(local))}catch{api.notify('Lokaal opslaan niet mogelijk.')}}
  function action(type){const old=state().find(p=>p.id===editing),last=state().filter(p=>p.owner===owner()).at(-1),target=type==='worldUndo'?last:old;if(['worldRemove','worldUndo'].includes(type)&&(!target||!near(target)||occupied(target)))return;
  if(['worldBuild','worldMove'].includes(type)&&!valid())return;
@@ -18,13 +19,13 @@ window.AetheriaWorldBuilder=(()=>{
  editing=null;stamp='';render()
  }
  function render(){if(!open()||!position)return;const list=state(),mine=list.filter(p=>p.owner===owner()),lot=L.lotAt(position.x,position.z,9),ok=valid(),materials=window.AetheriaChronicle?.state()?.materials||0, sig=JSON.stringify([list,q,editing,ok,materials,lot?.name,Math.round(position.x),Math.round(position.z)]);if(sig===stamp)return;stamp=sig;
- $('worldBuildStatus').textContent=!lot?'Reis naar een bouwgebied op het hoofdeiland.':ok?'Vrije plaats · groene preview':'Rood: bezet, te dichtbij, te ver of buiten de bouwgrond.';
+ $('worldBuildStatus').textContent=locked()?'Koop dit bouwplan in het Woonatelier.':!lot?'Reis naar een bouwgebied op het hoofdeiland.':ok?'Vrije plaats · groene preview':'Rood: bezet, te dichtbij, te ver of buiten de bouwgrond.';
  $('worldBuildCount').textContent=(window.AetheriaSolo?'Solo · creatief':materials+' materialen · gedeelde wereld')+' · '+mine.length+'/40';
  $('worldBuildPlace').disabled=!ok||(!editing&&(mine.length>=40||(!window.AetheriaSolo&&materials<items[q.item].cost)));$('worldBuildPlace').textContent=editing?'Verplaats':'Plaats in de wereld';
  $('worldBuildRemove').disabled=!editing||occupied(list.find(p=>p.id===editing));$('worldBuildUndo').disabled=!mine.length||!near(mine.at(-1))||occupied(mine.at(-1));
  $('worldBuildObjects').replaceChildren();for(const p of mine.filter(near)){const b=document.createElement('button');b.textContent=items[p.item].name+' · '+p.x+', '+p.z;b.onclick=()=>{editing=p.id;q={...p};$('worldBuildItem').value=p.item;stamp='';render()};$('worldBuildObjects').append(b)}
  }
- function init(a){api=a;items.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' · '+v.cost+' mat.';$('worldBuildItem').append(o)});$('worldBuildItem').value=D.ITEMS.length;
+ function init(a){api=a;items.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' · '+v.cost+' mat.'+(v.sku?' · Woonatelier':'');$('worldBuildItem').append(o)});$('worldBuildItem').value=D.ITEMS.length;
  L.LOTS.forEach((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=l.name;$('worldBuildLot').append(o)});
  $('worldBuildClose').onclick=close;$('worldBuildTravel').onclick=()=>{const l=L.LOTS[+$('worldBuildLot').value];close();api.travel(l.x,l.z+l.d/2+2);api.notify('Bouwgebied · H om te bouwen')};
  $('worldBuildItem').onchange=()=>{if(q){q.item=+$('worldBuildItem').value;editing=null;render()}};
@@ -38,11 +39,14 @@ window.AetheriaWorldBuilder=(()=>{
  if(!L.isHouse(p,D.ITEMS)){
   const inside=state().some(h=>L.isHouse(h,D.ITEMS)&&L.withinHouse(p,h,D.ITEMS)),base=y+(inside?.09:0),c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],b=(x,h,z,w,hh,d,k)=>B(p.x+x*c-z*s,base+h,p.z+x*s+z*c,p.rot%2?d:w,hh,p.rot%2?w:d,tint||k);
   if(p.item<D.ITEMS.length){renderFurniture(p,(x,y,z,w,h,d,c)=>B(x,y,z,w,h,d,tint||c),base);return}
+  if(kind==='moonBed'){for(const x of [-.85,.85])for(const z of [-1.05,1.05]){b(x,0,z,.12,1.85,.12,'#8e7357');b(x,1.81,z,.2,.11,.2,'#d7bd81')}b(0,.15,0,1.8,.28,2.2,'#695344');b(0,.43,0,1.72,.22,2.1,'#e7d8c4');b(0,.64,.27,1.76,.10,1.54,def.color);for(const x of [-.42,.42])b(x,.65,-.8,.7,.14,.42,'#e9dfdb');b(0,1.78,0,1.95,.09,2.4,'#d6b77e');b(0,.43,-1.08,1.8,.85,.13,'#755f81')}
+  if(kind==='starGarden'){b(0,0,0,1.9,.38,1.38,'#777d80');b(0,.36,0,1.7,.07,1.18,'#5b493d');for(let i=0;i<9;i++){let x=(i%3-1)*.52,z=(Math.floor(i/3)-1)*.38,h=.25+(i%3)*.10;b(x,.42,z,.055,h,.055,'#57946c');b(x,.42+h,z,.23,.08,.23,i%2?'#bca9f0':'#bdebd2');b(x,.50+h,z,.08,.06,.08,'#f8e6a8')}}
+  if(kind==='celestialShelf'){b(0,0,-.39,1.9,1.95,.12,def.color);for(const x of [-.89,.89])b(x,0,0,.12,1.95,.84,'#675d6f');for(let j=0;j<4;j++){b(0,j*.48,0,1.85,.09,.84,'#957a60');for(let i=0;i<8;i++)b(-.72+i*.2,j*.48+.09,-.13,.14,.28+(i%3)*.05,.32,['#6a8c91','#9c7d91','#d4b28b'][i%3])}}
   if(kind==='wall')b(0,0,0,4,2.6,.24,def.color);
   if(kind==='door'||kind==='window'){for(let x of [-1.46,1.46])b(x,0,0,1.08,2.6,.24,'#c7ab83');b(0,2.18,0,1.84,.42,.24,'#b98e62');if(kind==='window'){b(0,0,0,1.84,1.0,.24,'#c7ab83');if(!p.on){b(0,1,0,1.84,1.18,.08,'#7faab3');b(0,1,0,.1,1.18,.12,'#8f7657')}}else if(!p.on)b(0,0,0,1.72,2.16,.14,'#745539');else b(-.88,0,.86,.14,2.16,1.72,'#745539')}
   if(kind==='roof'){for(let j=0;j<7;j++)b(0,2.6+j*.11,0,4.5-j*.6,.14,4.5,def.color)}
-  if(kind==='fire'){for(let i=0;i<8;i++){let a=i*Math.PI/4;b(Math.cos(a)*.67,0,Math.sin(a)*.67,.31,.2,.31,'#8c8f82')}for(let i=0;i<3;i++)b(0,.1,0,1-i*.25,.15,.26,'#73503a');if(p.on){b(0,.25,0,.36,.52,.36,'#ffb04e');b(0,.3,0,.22,.35,.22,'#fff0a0')}}
-  if(kind==='lamp'){b(0,0,0,.12,1.55,.12,'#71634f');b(0,1.42,0,.40,.32,.40,p.on?'#ffdc83':'#70817f');b(0,1.75,0,.48,.12,.48,'#806c52')}
+  if(kind==='fire'){for(let i=0;i<8;i++){let a=i*Math.PI/4;b(Math.cos(a)*.67,0,Math.sin(a)*.67,.31,.2,.31,def.sku?def.color:'#8c8f82')}for(let i=0;i<3;i++)b(0,.1,0,1-i*.25,.15,.26,'#73503a');if(p.on){b(0,.25,0,.36,.52,.36,'#ffb04e');b(0,.3,0,.22,.35,.22,'#fff0a0')}}
+  if(kind==='lamp'){b(0,0,0,.12,1.55,.12,'#71634f');b(0,1.42,0,.40,.32,.40,p.on?(def.sku?def.color:'#ffdc83'):'#70817f');b(0,1.75,0,.48,.12,.48,'#806c52')}
   if(kind==='rug'){b(0,.01,0,1.95,.025,1.95,def.color);for(let i of [-1,1]){b(i*.85,.04,0,.08,.008,1.95,'#d7c3ad');b(0,.04,i*.85,1.95,.008,.08,'#d7c3ad')}}
   if(kind==='sofa'){b(0,0,0,2.9,.45,.9,'#80624c');b(0,.45,0,2.7,.18,.88,def.color);b(0,.56,-.39,2.9,.45,.18,def.color);for(let i of [-1,1])b(i*1.35,.46,0,.2,.32,.9,def.color)}
   if(kind==='cupboard'){b(0,0,0,1.85,1.96,.83,def.color);for(let i of [-1,1]){b(i*.45,.09,.43,.83,1.8,.075,'#9b795a');b(i*.09,1,.49,.055,.14,.05,'#e4be85')}}
@@ -52,11 +56,15 @@ window.AetheriaWorldBuilder=(()=>{
  }
  const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],b=(x,h,z,w,hh,d,k)=>B(p.x+x*c-z*s,y+h,p.z+x*s+z*c,p.rot%2?d:w,hh,p.rot%2?w:d,tint||k);
  b(0,-.055,0,def.w,.145,def.d,'#8f8271');b(0,.09,0,def.w-.25,.025,def.d-.24,'#b58e65');
- for(let i=0;i<11;i++)b(-2.5+i*.5,.115,0,.022,.006,4.75,'#816445');
+ for(let i=0;i<Math.floor(def.w/.5);i++)b(-def.w/2+.25+i*.5,.115,0,.022,.006,def.d-.25,'#816445');
  for(const w of L.houseWalls(p,D.ITEMS))B(w.x,y+.115,w.z,w.w,2.52,w.d,tint||'#e4d3b1');
- for(let x of [-2.84,2.84])for(let z of [-2.32,2.32])b(x,.1,z,.24,2.65,.24,'#765139');
- b(0,2.16,2.39,1.8,.47,.22,'#ac825b');for(let x of [-.88,.88])b(x,.12,2.4,.15,2.18,.19,'#77553b');
- for(let x of [-1.9,1.9]){b(x,1.1,2.52,1.05,.86,.06,'#71969f');b(x,1.09,2.56,.055,.9,.085,'#836146');b(x,1.50,2.56,1.08,.055,.085,'#836146')}
+ for(let x of [-def.w/2+.16,def.w/2-.16])for(let z of [-def.d/2+.18,def.d/2-.18])b(x,.1,z,.24,2.65,.24,'#765139');
+ b(0,2.16,def.d/2-.11,1.8,.47,.22,'#ac825b');for(let x of [-.88,.88])b(x,.12,def.d/2-.10,.15,2.18,.19,'#77553b');
+ for(let x of [-1.9,1.9]){b(x,1.1,def.d/2+.02,1.05,.86,.06,'#71969f');b(x,1.09,def.d/2+.06,.055,.9,.085,'#836146');b(x,1.50,def.d/2+.06,1.08,.055,.085,'#836146')}
+ // Scaled foundation, facade siding, window trim, roof fascia.
+ for(let i=0;i<Math.floor(def.w/.38);i++){const x=-def.w/2+.24+i*.38;b(x,.15,-def.d/2-.012,.028,2.4,.035,'#b8a78d')}
+ for(const x of [-1.9,1.9]){b(x,.99,def.d/2+.09,1.2,.10,.16,'#a58a66');b(x,2.00,def.d/2+.09,1.2,.10,.16,'#a58a66');for(const off of [-.57,.57])b(x+off,1.06,def.d/2+.09,.07,.94,.13,'#9b7958')}
+ b(0,2.57,def.d/2+.07,def.w+.15,.14,.22,'#896849');b(0,2.57,-def.d/2-.07,def.w+.15,.14,.22,'#896849');
  const inside=position&&Math.abs(position.x-p.x)<r.w/2+.12&&Math.abs(position.z-p.z)<r.d/2+.12;
  if(kind==='towerHouse'){
   const upstairs=position&&position.y>y+1.8;if(!inside||upstairs||preview){b(-.7,2.72,0,def.w-1.4,.17,def.d,'#9b7a56');b(3.3,2.72,-2.65,1.4,.17,.7,'#9b7a56');b(0,2.72,def.d/2+.35,def.w,.17,.7,'#926d4d');b(0,2.89,def.d/2+.65,def.w,.68,.12,'#936d4f');
