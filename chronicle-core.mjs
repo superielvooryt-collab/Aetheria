@@ -23,7 +23,7 @@ export class Chronicle{
   if(p.daily.day!==day)p.daily={day,types:[],claimed:false};
   const award=(xp,mat=0)=>{if(["temple","npc","treasure","reel","harvest","house","village","event","furnish"].includes(a?.type)&&!p.daily.types.includes(a.type))p.daily.types.push(a.type);p.xp=bounded(p.xp+xp,10000000);p.materials=bounded(p.materials+mat,10000)};
   const fail=t=>{note=t};
-  const activePlates={};for(const temple of DATA.temples){const occupants=[0,1].map(i=>peers.filter(q=>q.position&&(!q.instance||q.instance==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&Math.hypot(q.position.x-plate(temple,i).x,q.position.z-plate(temple,i).z)<1.15).map(q=>q.account.code));activePlates[temple.id]=occupants.map(a=>a.length); }
+  const activePlates={};for(const temple of DATA.temples){const occupants=[0,1].map(i=>peers.filter(q=>q.position&&((q.instance||"main")===(peer.instance||"main")&&(peer.baseInstance||"main")==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&Math.hypot(q.position.x-plate(temple,i).x,q.position.z-plate(temple,i).z)<1.15).map(q=>q.account.code));activePlates[temple.id]=occupants.map(a=>a.length); }
   if(a&&typeof a.id==='string'&&/^[a-zA-Z0-9_-]{8,50}$/.test(a.id)){
    ack=a.id;
    const prev=p.acks.find(x=>x.id===ack);
@@ -31,7 +31,7 @@ export class Chronicle{
    else{
     const t=a.type,k=a.key,temple=DATA.temples.find(v=>v.id===k),treasure=DATA.treasures.find(v=>v.id===k),npc=DATA.npcs.find(v=>v.id===k);
     if(t==='coop'){
-     const idx=[0,1].find(i=>temple&&near(pos,plate(temple,i),1.15)),partner=idx!==undefined&&peers.find(q=>q.account.code!==code&&q.position&&(!q.instance||q.instance==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&!peer.blocks?.has(q.account.code)&&!q.blocks?.has(code)&&near(q.position,plate(temple,1-idx),1.15));
+     const idx=[0,1].find(i=>temple&&near(pos,plate(temple,i),1.15)),partner=idx!==undefined&&peers.find(q=>q.account.code!==code&&q.position&&((q.instance||"main")===(peer.instance||"main")&&(peer.baseInstance||"main")==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&!peer.blocks?.has(q.account.code)&&!q.blocks?.has(code)&&near(q.position,plate(temple,1-idx),1.15));
      if(!temple||idx===undefined||!partner)fail('Ga op een runeplaat staan terwijl een andere speler de tegenoverliggende plaat bezet.');
      else if(p.coop.includes(k))fail('Dit samenzegel is al verzameld.');
      else{p.coop.push(k);award(220,4);note='Samenzegel ontwaakt! +220 XP · +4 materialen'}

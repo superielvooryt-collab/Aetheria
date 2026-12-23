@@ -20,6 +20,9 @@ export class RoomCore {
   }
   drop(socket){const p=this.peers.get(socket);if(p){this.peers.delete(socket);this.frames=this.frames.filter(f=>f.sender!==p.id);}}
   clean(now){this.frames=this.frames.filter(f=>now-f.at<2500);}
+  scope(p){const base=p.baseInstance||p.instance||'main';const party=this.social.party(p.account.code);return party?'party:'+party.invite+':'+base:p.privateMode?'waiting:'+p.account.code+':'+base:base;}
+  refreshScopes(){for(const q of this.peers.values()){if(!q.baseInstance)continue;const next=this.scope(q);if(q.instance!==next){this.frames=this.frames.filter(f=>f.sender!==q.id);q.voiceAt=0;if(q.position){q.position.message='';q.position.message_at=0;q.position.ceremony_at=0;q.position.shrine='';q.position.shrine_at=0;}q.instance=next;}}}
+
   async lobby(p,data,storage){
     const now=this.now();
     const realm=realmAt(data.x,data.z);
@@ -30,7 +33,11 @@ export class RoomCore {
     if(p.account.restricted)return response(p.account.restricted,403);
     if(p.seen&&now-p.seen<550)return reply('Even wachten',429);
     p.id=data.id;
-    p.instance=instanceKey(realm,this.chronicle.get(p.account.code),p.account.code);
+    p.baseInstance=instanceKey(realm,this.chronicle.get(p.account.code),p.account.code);
+    const action=data.social;
+    if(data.mode==='private'||['create','join'].includes(action?.type))p.privateMode=true;
+    else if(data.mode==='public'){p.privateMode=false;const oldParty=this.social.party(p.account.code);if(oldParty&&action?.type!=='leave')oldParty.members.delete(p.account.code);}
+    this.refreshScopes();
     const prev=p.position||{message:'',message_at:0,ceremony_at:0};
     const shrines={aurora:[-48,-27],skyreach:[38,-42],petal:[-48,25],tide:[44,30],cascade:[-75,-38],sunspire:[72,-36],amber:[66,49],violet:[-70,45]};
     const site=typeof data.shrine==='string'&&Object.hasOwn(shrines,data.shrine)?shrines[data.shrine]:null;
@@ -40,18 +47,20 @@ export class RoomCore {
     const ceremony=data.ceremony===true&&Math.hypot(data.x,data.z+32)<5&&now-prev.ceremony_at>18000?now:prev.ceremony_at;
     p.position={x:data.x,y:data.y,z:data.z,angle:data.angle,moving:data.moving?1:0,run:Number.isFinite(data.run)?Math.max(0,Math.min(1,data.run)):0,air:Number.isFinite(data.air)?Math.max(0,Math.min(1,data.air)):0,crouch:data.crouch===true,swimming:data.swimming===true,diving:data.diving===true,rolling:data.rolling===true,climbing:data.climbing===true,appearance:typeof data.appearance==='string'&&/^[0-3]{3}$/.test(data.appearance)?data.appearance:'000',emote:['wave','dance','cheer','sit'].includes(data.emote)?data.emote:'',emoteAge:Number.isFinite(data.emoteAge)?Math.max(0,Math.min(20,data.emoteAge)):0,avatar:data.avatar==='girl'?'girl':'boy',message:msg||prev.message,message_at:msg?now:prev.message_at,ceremony_at:ceremony,shrine:shrine?data.shrine:prev.shrine||'',shrine_at:shrine?now:prev.shrine_at||0};
     p.seen=now;
-    const players=[...this.peers.values()].filter(q=>present(q,now)&&(q.instance||"main")===p.instance).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
-    const social=this.social.update(p,data.social,[...this.peers.values()].filter(q=>present(q,now)),now);
+    const social=this.social.update(p,action,[...this.peers.values()].filter(q=>present(q,now)),now);
+    this.refreshScopes();
+    const players=[...this.peers.values()].filter(q=>present(q,now)&&q.instance===p.instance).map(q=>{const r=sanitized(q);if(now-r.message_at>=11000)r.message='';return r;});
     const chronicle=await this.chronicle.transact(p,data.chronicle,p.position,now,storage,[...this.peers.values()]);
-    return response({account:p.account,players,now,social,chronicle,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
+    const mode=this.social.party(p.account.code)?'private':p.privateMode?'waiting':'public';
+    return response({account:p.account,players,now,social,chronicle,mode,worldEvent:this.event&&this.event.expires>now?this.event:null,chatAccepted:data.message?!!msg:null});
   }
   async voice(p,data,moderate){
-    const now=this.now();
+    const now=this.now();this.refreshScopes();
     if(!p.id||p.id!==data.id||!await verified(data)||!present(p,now))return reply('Verbind eerst met de lobby.',409);
     if(p.account.restricted)return response(p.account.restricted,403);
     if(data.action==='leave'){p.voiceAt=0;this.frames=this.frames.filter(f=>f.sender!==p.id);return response({ok:true});}
     if(['block','unblock','report'].includes(data.action)){
-      const target=[...this.peers.values()].find(q=>q.id===data.target&&q!==p&&present(q,now));
+      const target=[...this.peers.values()].find(q=>q.id===data.target&&q!==p&&present(q,now)&&q.instance===p.instance);
       if(!target)return reply('Speler is niet meer online.',404);
       if(data.action==='unblock')p.blocks.delete(target.account.code);else p.blocks.add(target.account.code);
       return response(await moderate(p,target,data.action,now));
