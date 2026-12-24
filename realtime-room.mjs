@@ -28,7 +28,7 @@ export class RoomCore {
     const now=this.now();
     const realm=realmAt(data.x,data.z);
     if(!await verified(data)||![data.x,data.y,data.z,data.angle].every(Number.isFinite)||Math.abs(data.y)>42||(!realm&&(Math.abs(data.x)>152||Math.abs(data.z)>135))||(realm&&(!bounds(realm,data.x,data.z,.1)||!cavePass(realm,data.x,data.z)||Math.abs(data.y-realmFloor(realm,data.x,data.z))>4)))return reply('Ongeldige speler',400);
-    if(realm){await this.chronicle.ensure(p.account.code,storage);if(p.account.role!=='owner'&&!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
+    await this.chronicle.ensure(p.account.code,storage);if(realm){if(p.account.role!=='owner'&&!safeRealmAccess(realm,this.chronicle.get(p.account.code)))return reply('Gebied niet beschikbaar',403)}
     if(p.id&&p.id!==data.id)return reply('Ongeldige sessie',401);
     if(!p.id&&[...this.peers.values()].some(q=>q!==p&&q.id===data.id))return reply('Sessie al in gebruik',409);
     if(p.account.restricted)return response(p.account.restricted,403);

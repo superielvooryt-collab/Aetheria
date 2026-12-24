@@ -1,3 +1,4 @@
+import {craftState,craftingAction} from './craft-data.mjs';
 import {SITES,nearSite} from './expedition-data.mjs';
 import {HOUSE,definition,isHouse,togglable,supports,kindOf,worldRect,validWorld,withinHouse,hit} from './world-lots.mjs';
 import {REALMS,ITEMS,realmAt,plate,validPiece,seasonAt,pieceRect} from './realms-data.mjs';
@@ -51,7 +52,8 @@ export class Chronicle{
    if(prev)note=prev.note;
    else{
     const t=a.type,k=a.key,temple=DATA.temples.find(v=>v.id===k),treasure=DATA.treasures.find(v=>v.id===k),npc=DATA.npcs.find(v=>v.id===k);
-    if(t==='coop'){
+    if(t==='gather'||t==='craft'){const result=craftingAction(p,a,pos,realmAt(pos.x,pos.z)?.id||'main',now,peer.account.restricted);note=result.note;if(result.ok)award(t==='gather'?5:15);}
+    else if(t==='coop'){
      const idx=[0,1].find(i=>temple&&near(pos,plate(temple,i),1.15)),partner=idx!==undefined&&peers.find(q=>q.account.code!==code&&q.position&&((q.instance||"main")===(peer.instance||"main")&&(peer.baseInstance||"main")==="main")&&(!q.seen||now-q.seen<4500)&&!q.account.restricted&&!peer.blocks?.has(q.account.code)&&!q.blocks?.has(code)&&near(q.position,plate(temple,1-idx),1.15));
      if(!temple||idx===undefined||!partner)fail('Ga op een runeplaat staan terwijl een andere speler de tegenoverliggende plaat bezet.');
      else if(p.coop.includes(k))fail('Dit samenzegel is al verzameld.');
@@ -209,6 +211,6 @@ export class Chronicle{
    }
   }
   const g=this.guilds[p.guild];const contributions=this.world.contributions,total=Object.values(contributions).reduce((a,b)=>a+b,0),participants=Object.keys(contributions).length;
-  return {ack,note,now,xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,expedition:p.expedition||[],mystery:this.world.mysteryDay===day?Object.keys(this.world.mystery?.[peer.instance||'main']||{}).length:0,worldBuilds:(this.world.constructions||[]).filter(q=>q.scope===(peer.instance||'main')).map(({scope,...q})=>q),visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0,allies:(g.allies||[]).filter(k=>!!this.guilds[k]).map(k=>({code:k,name:DATA.guildNames[this.guilds[k].name]})),requests:Object.keys(this.guilds).filter(k=>(this.guilds[k].allianceRequests||[]).includes(p.guild)).slice(0,12)}:null}
+  return {ack,note,now,craft:craftState(p),xp:p.xp,level:level(p.xp),materials:p.materials,temples:p.temples,treasures:p.treasures,npcs:p.npcs,finished:p.finished,fish:p.fish,cast:p.cast,garden:p.garden,home:p.home,style:p.style,builds:p.builds,expedition:p.expedition||[],mystery:this.world.mysteryDay===day?Object.keys(this.world.mystery?.[peer.instance||'main']||{}).length:0,worldBuilds:(this.world.constructions||[]).filter(q=>q.scope===(peer.instance||'main')).map(({scope,...q})=>q),visited:p.visited,coop:p.coop,plateStatus:activePlates,season:seasonAt(now),furniture:p.furniture,daily:p.daily,village:this.world.village,event:{total,participants,own:contributions[code]||0,done:total>=6&&participants>=2},guild:g?{code:p.guild,name:DATA.guildNames[g.name],count:g.members.length,owner:g.owner===code,castle:g.castle||0,allies:(g.allies||[]).filter(k=>!!this.guilds[k]).map(k=>({code:k,name:DATA.guildNames[this.guilds[k].name]})),requests:Object.keys(this.guilds).filter(k=>(this.guilds[k].allianceRequests||[]).includes(p.guild)).slice(0,12)}:null}
  }
 }
