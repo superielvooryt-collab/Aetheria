@@ -1,0 +1,1 @@
+{"name":"Aetheria","tree":{"$className":"DataModel","ReplicatedStorage":{"Aetheria":{"$path":"src/ReplicatedStorage/Aetheria"}},"ServerScriptService":{"Aetheria":{"$path":"src/ServerScriptService/Aetheria"}},"StarterPlayer":{"StarterPlayerScripts":{"AetheriaClient":{"$path":"src/StarterPlayer/StarterPlayerScripts/AetheriaClient.client.lua"}}}}}

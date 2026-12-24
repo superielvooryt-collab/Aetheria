@@ -1,0 +1,1505 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4" xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><External>null</External><External>nil</External><Item class="Workspace" referent="RBX12"><Properties><string name="Name">Workspace</string><bool name="StreamingEnabled">true</bool></Properties></Item><Item class="ReplicatedStorage" referent="RBX3"><Properties><string name="Name">ReplicatedStorage</string></Properties><Item class="Folder" referent="RBX2"><Properties><string name="Name">Aetheria</string></Properties><Item class="ModuleScript" referent="RBX1"><Properties><string name="Name">Data</string><ProtectedString name="Source">-- Public UI data; puzzle answers and resource nodes stay server-side.
+return {
+    Scale = 4,
+    Items = {
+        {[&quot;name&quot;]=&quot;Bank&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=0.8,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#8b6549&quot;,[&quot;id&quot;]=1},
+        {[&quot;name&quot;]=&quot;Lantaarn&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.75,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#b9a268&quot;,[&quot;id&quot;]=2},
+        {[&quot;name&quot;]=&quot;Boekenrek&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#82644b&quot;,[&quot;id&quot;]=3},
+        {[&quot;name&quot;]=&quot;Bloembak&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=0.65,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#719667&quot;,[&quot;id&quot;]=4},
+        {[&quot;name&quot;]=&quot;Stenen muur&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.5,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#839398&quot;,[&quot;id&quot;]=5},
+        {[&quot;name&quot;]=&quot;Tafel&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.95,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#986c47&quot;,[&quot;id&quot;]=6},
+        {[&quot;name&quot;]=&quot;Bed&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=3,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#74999b&quot;,[&quot;id&quot;]=7},
+        {[&quot;name&quot;]=&quot;Fauteuil&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#b88d69&quot;,[&quot;id&quot;]=8},
+        {[&quot;name&quot;]=&quot;Keukenblok&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#a2ac93&quot;,[&quot;id&quot;]=9},
+        {[&quot;name&quot;]=&quot;Kledingkast&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.2,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#977456&quot;,[&quot;id&quot;]=10},
+        {[&quot;name&quot;]=&quot;Open haard&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.2,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#95897f&quot;,[&quot;id&quot;]=11},
+        {[&quot;name&quot;]=&quot;Werkbank&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#8b6947&quot;,[&quot;id&quot;]=12},
+        {[&quot;name&quot;]=&quot;Piano&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=1.2,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#473c38&quot;,[&quot;id&quot;]=13},
+        {[&quot;name&quot;]=&quot;Houten muur&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#b49167&quot;,[&quot;id&quot;]=14},
+        {[&quot;name&quot;]=&quot;Raamwand&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#a9c5bf&quot;,[&quot;id&quot;]=15},
+        {[&quot;name&quot;]=&quot;Houten hek&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=0.24,[&quot;h&quot;]=1.04,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#8e7855&quot;,[&quot;kind&quot;]=&quot;fence&quot;,[&quot;id&quot;]=16},
+        {[&quot;name&quot;]=&quot;Fontein&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=1.5,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#729baf&quot;,[&quot;id&quot;]=17},
+        {[&quot;name&quot;]=&quot;Plant&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.2,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#648b50&quot;,[&quot;id&quot;]=18},
+        {[&quot;name&quot;]=&quot;Houten woonhuis&quot;,[&quot;w&quot;]=6,[&quot;d&quot;]=5,[&quot;h&quot;]=3.8,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#bd986e&quot;,[&quot;id&quot;]=19},
+        {[&quot;name&quot;]=&quot;Woonhuis met verdieping en balkon&quot;,[&quot;w&quot;]=8,[&quot;d&quot;]=6,[&quot;h&quot;]=6.5,[&quot;cost&quot;]=8,[&quot;color&quot;]=&quot;#bd986e&quot;,[&quot;kind&quot;]=&quot;towerHouse&quot;,[&quot;id&quot;]=20},
+        {[&quot;name&quot;]=&quot;Winkel met toonbank&quot;,[&quot;w&quot;]=6,[&quot;d&quot;]=5,[&quot;h&quot;]=3.8,[&quot;cost&quot;]=5,[&quot;color&quot;]=&quot;#9ec2b1&quot;,[&quot;kind&quot;]=&quot;shop&quot;,[&quot;id&quot;]=21},
+        {[&quot;name&quot;]=&quot;Theehuis / restaurant&quot;,[&quot;w&quot;]=6,[&quot;d&quot;]=5,[&quot;h&quot;]=3.8,[&quot;cost&quot;]=5,[&quot;color&quot;]=&quot;#c69e80&quot;,[&quot;kind&quot;]=&quot;cafe&quot;,[&quot;id&quot;]=22},
+        {[&quot;name&quot;]=&quot;Losse houten wand&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=0.24,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#bb9670&quot;,[&quot;kind&quot;]=&quot;wall&quot;,[&quot;id&quot;]=23},
+        {[&quot;name&quot;]=&quot;Deurwand · open/dicht&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=0.24,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#9b7553&quot;,[&quot;kind&quot;]=&quot;door&quot;,[&quot;id&quot;]=24},
+        {[&quot;name&quot;]=&quot;Raamwand · open/dicht&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=0.24,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#9dc4cb&quot;,[&quot;kind&quot;]=&quot;window&quot;,[&quot;id&quot;]=25},
+        {[&quot;name&quot;]=&quot;Los dak · vier wanden nodig&quot;,[&quot;w&quot;]=4.5,[&quot;d&quot;]=4.5,[&quot;h&quot;]=0.6,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#806550&quot;,[&quot;kind&quot;]=&quot;roof&quot;,[&quot;id&quot;]=26},
+        {[&quot;name&quot;]=&quot;Kampvuur · aan/uit&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.7,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#f5b569&quot;,[&quot;kind&quot;]=&quot;fire&quot;,[&quot;id&quot;]=27},
+        {[&quot;name&quot;]=&quot;Tuinlamp · aan/uit&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.75,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#ffdaa1&quot;,[&quot;kind&quot;]=&quot;lamp&quot;,[&quot;id&quot;]=28},
+        {[&quot;name&quot;]=&quot;Tapijt&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.04,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#a985b6&quot;,[&quot;kind&quot;]=&quot;rug&quot;,[&quot;id&quot;]=29},
+        {[&quot;name&quot;]=&quot;Sofa&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#7f9d99&quot;,[&quot;kind&quot;]=&quot;sofa&quot;,[&quot;id&quot;]=30},
+        {[&quot;name&quot;]=&quot;Servieskast&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#bfa182&quot;,[&quot;kind&quot;]=&quot;cupboard&quot;,[&quot;id&quot;]=31},
+        {[&quot;name&quot;]=&quot;Tuinpergola&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=2.5,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#96734a&quot;,[&quot;kind&quot;]=&quot;pergola&quot;,[&quot;id&quot;]=32},
+        {[&quot;name&quot;]=&quot;Eettafel met stoelen&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#ad8b63&quot;,[&quot;kind&quot;]=&quot;dining&quot;,[&quot;id&quot;]=33},
+        {[&quot;sku&quot;]=&quot;lunarBed&quot;,[&quot;name&quot;]=&quot;Maanlicht hemelbed&quot;,[&quot;price&quot;]=85,[&quot;w&quot;]=2,[&quot;d&quot;]=2.5,[&quot;h&quot;]=1.9,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#70669d&quot;,[&quot;kind&quot;]=&quot;moonBed&quot;,[&quot;icon&quot;]=&quot;☾&quot;,[&quot;description&quot;]=&quot;Walnoot, fluweel en een gouden hemel.&quot;,[&quot;id&quot;]=34},
+        {[&quot;sku&quot;]=&quot;auroraLamp&quot;,[&quot;name&quot;]=&quot;Aurora kristallantaarn&quot;,[&quot;price&quot;]=45,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.9,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#8ce8ce&quot;,[&quot;kind&quot;]=&quot;lamp&quot;,[&quot;icon&quot;]=&quot;✧&quot;,[&quot;description&quot;]=&quot;Schakel de mintgroene kristalgloed aan.&quot;,[&quot;id&quot;]=35},
+        {[&quot;sku&quot;]=&quot;crystalTable&quot;,[&quot;name&quot;]=&quot;Kristallen lunchtafel&quot;,[&quot;price&quot;]=70,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#90b8cc&quot;,[&quot;kind&quot;]=&quot;dining&quot;,[&quot;icon&quot;]=&quot;◇&quot;,[&quot;description&quot;]=&quot;Blauw kristal op een zilveren onderstel.&quot;,[&quot;id&quot;]=36},
+        {[&quot;sku&quot;]=&quot;velvetSofa&quot;,[&quot;name&quot;]=&quot;Koninklijke fluwelen sofa&quot;,[&quot;price&quot;]=65,[&quot;w&quot;]=3,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#794b80&quot;,[&quot;kind&quot;]=&quot;sofa&quot;,[&quot;icon&quot;]=&quot;♜&quot;,[&quot;description&quot;]=&quot;Dieppaars fluweel met gouden details.&quot;,[&quot;id&quot;]=37},
+        {[&quot;sku&quot;]=&quot;starGarden&quot;,[&quot;name&quot;]=&quot;Sterrenbloemen tuinbak&quot;,[&quot;price&quot;]=55,[&quot;w&quot;]=2,[&quot;d&quot;]=1.5,[&quot;h&quot;]=1,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#9be0aa&quot;,[&quot;kind&quot;]=&quot;starGarden&quot;,[&quot;icon&quot;]=&quot;✿&quot;,[&quot;description&quot;]=&quot;Een stenen plantenbak met magische bloemen.&quot;,[&quot;id&quot;]=38},
+        {[&quot;sku&quot;]=&quot;obsidianHearth&quot;,[&quot;name&quot;]=&quot;Obsidiaan haard&quot;,[&quot;price&quot;]=90,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.7,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#42445a&quot;,[&quot;kind&quot;]=&quot;fire&quot;,[&quot;icon&quot;]=&quot;♨&quot;,[&quot;description&quot;]=&quot;Donkere steen met een warme vlam.&quot;,[&quot;id&quot;]=39},
+        {[&quot;sku&quot;]=&quot;moonRug&quot;,[&quot;name&quot;]=&quot;Hemelkaart tapijt&quot;,[&quot;price&quot;]=35,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.04,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#293e69&quot;,[&quot;kind&quot;]=&quot;rug&quot;,[&quot;icon&quot;]=&quot;✦&quot;,[&quot;description&quot;]=&quot;Nachtblauw met een gouden sterrenpatroon.&quot;,[&quot;id&quot;]=40},
+        {[&quot;sku&quot;]=&quot;celestialShelf&quot;,[&quot;name&quot;]=&quot;Hemelse boekenkast&quot;,[&quot;price&quot;]=80,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#626b90&quot;,[&quot;kind&quot;]=&quot;celestialShelf&quot;,[&quot;icon&quot;]=&quot;▤&quot;,[&quot;description&quot;]=&quot;Boeken, kristallen en sterrenkaarten.&quot;,[&quot;id&quot;]=41},
+        {[&quot;name&quot;]=&quot;Kasteel met geheime kamer&quot;,[&quot;w&quot;]=10,[&quot;d&quot;]=9,[&quot;h&quot;]=8,[&quot;cost&quot;]=12,[&quot;color&quot;]=&quot;#8b9290&quot;,[&quot;kind&quot;]=&quot;manorCastle&quot;,[&quot;id&quot;]=42},
+        {[&quot;name&quot;]=&quot;Boerderij · akker&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=4,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#83a365&quot;,[&quot;kind&quot;]=&quot;farm&quot;,[&quot;id&quot;]=43},
+        {[&quot;name&quot;]=&quot;Boomgaard&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=4,[&quot;h&quot;]=3,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#82a45c&quot;,[&quot;kind&quot;]=&quot;orchard&quot;,[&quot;id&quot;]=44},
+        {[&quot;name&quot;]=&quot;Marktkraam&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=2,[&quot;h&quot;]=2.7,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#bd995d&quot;,[&quot;kind&quot;]=&quot;stall&quot;,[&quot;id&quot;]=45},
+        {[&quot;name&quot;]=&quot;Decoratieve vleugelpiano&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=1.2,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#343038&quot;,[&quot;kind&quot;]=&quot;grandPiano&quot;,[&quot;id&quot;]=46},
+        {[&quot;name&quot;]=&quot;Grote wandklok&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=2.2,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#83664b&quot;,[&quot;kind&quot;]=&quot;clock&quot;,[&quot;id&quot;]=47},
+        {[&quot;name&quot;]=&quot;Kristallen vitrinekast&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#739b9d&quot;,[&quot;kind&quot;]=&quot;displayCase&quot;,[&quot;id&quot;]=48},
+        {[&quot;name&quot;]=&quot;Owner · Hemeltroon&quot;,[&quot;w&quot;]=2.4,[&quot;d&quot;]=2.2,[&quot;h&quot;]=2.8,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#e2bf79&quot;,[&quot;kind&quot;]=&quot;ownerThrone&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=49},
+        {[&quot;name&quot;]=&quot;Owner · Astrale kristalspits&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=5.2,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#9edff0&quot;,[&quot;kind&quot;]=&quot;ownerSpire&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=50},
+        {[&quot;name&quot;]=&quot;Owner · Zonsfontein&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=4,[&quot;h&quot;]=3,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#e6cd9b&quot;,[&quot;kind&quot;]=&quot;ownerFountain&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=51},
+        {[&quot;name&quot;]=&quot;Owner · Koninklijk lichtmonument&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=3,[&quot;h&quot;]=4.7,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#b7d5e0&quot;,[&quot;kind&quot;]=&quot;ownerMonument&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=52},
+        {[&quot;name&quot;]=&quot;Houten tuinpoort · open/dicht&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=0.32,[&quot;h&quot;]=1.04,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#987b50&quot;,[&quot;kind&quot;]=&quot;fenceGate&quot;,[&quot;id&quot;]=53},
+        {[&quot;name&quot;]=&quot;Lage natuurstenen omheining&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=0.46,[&quot;h&quot;]=0.84,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#8e9185&quot;,[&quot;kind&quot;]=&quot;stoneFence&quot;,[&quot;id&quot;]=54}
+    },
+    Lots = {
+        {[&quot;name&quot;]=&quot;Lindehaven · weide&quot;,[&quot;x&quot;]=-8,[&quot;z&quot;]=49,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=3.1},
+        {[&quot;name&quot;]=&quot;Dennenwacht · bergterras&quot;,[&quot;x&quot;]=97,[&quot;z&quot;]=-57,[&quot;w&quot;]=28,[&quot;d&quot;]=22,[&quot;y&quot;]=7.5},
+        {[&quot;name&quot;]=&quot;Rietdam · oever&quot;,[&quot;x&quot;]=50,[&quot;z&quot;]=78,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=3},
+        {[&quot;name&quot;]=&quot;Eikenwoud · bosrand&quot;,[&quot;x&quot;]=-105,[&quot;z&quot;]=-30,[&quot;w&quot;]=24,[&quot;d&quot;]=20,[&quot;y&quot;]=4.5},
+        {[&quot;name&quot;]=&quot;Paarse Heide · hof&quot;,[&quot;x&quot;]=-36,[&quot;z&quot;]=72,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=4},
+        {[&quot;name&quot;]=&quot;Smaragdkust · uitzicht&quot;,[&quot;x&quot;]=103,[&quot;z&quot;]=15,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=4.2},
+        {[&quot;name&quot;]=&quot;Vrije grond · Eikenrand&quot;,[&quot;x&quot;]=-91,[&quot;z&quot;]=-5,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=3.6},
+        {[&quot;name&quot;]=&quot;Vrije grond · Noordweide&quot;,[&quot;x&quot;]=8,[&quot;z&quot;]=-67,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=4.7},
+        {[&quot;name&quot;]=&quot;Vrije grond · Bergweide&quot;,[&quot;x&quot;]=45,[&quot;z&quot;]=-62,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=6.5},
+        {[&quot;name&quot;]=&quot;Vrije grond · Zilvervlakte&quot;,[&quot;x&quot;]=63,[&quot;z&quot;]=8,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=3.8},
+        {[&quot;name&quot;]=&quot;Vrije grond · Westweide&quot;,[&quot;x&quot;]=-67,[&quot;z&quot;]=32,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=4},
+        {[&quot;name&quot;]=&quot;Vrije grond · Zuiderheide&quot;,[&quot;x&quot;]=-17,[&quot;z&quot;]=102,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=3.1},
+        {[&quot;name&quot;]=&quot;Vrije grond · Oeverbos&quot;,[&quot;x&quot;]=103,[&quot;z&quot;]=72,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=2.8},
+        {[&quot;name&quot;]=&quot;Vrije grond · Dennenrand&quot;,[&quot;x&quot;]=65,[&quot;z&quot;]=-105,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=7}
+    },
+    Recipes = {
+        {[&quot;id&quot;]=&quot;axe&quot;,[&quot;name&quot;]=&quot;Bosbijl&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=3,[&quot;stone&quot;]=2,[&quot;fiber&quot;]=1},[&quot;tool&quot;]=&quot;axe&quot;,[&quot;desc&quot;]=&quot;Verzamel 2 extra hout of hars per oogst.&quot;},
+        {[&quot;id&quot;]=&quot;pick&quot;,[&quot;name&quot;]=&quot;Bergbeitel&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=2,[&quot;stone&quot;]=4,[&quot;fiber&quot;]=1},[&quot;tool&quot;]=&quot;pick&quot;,[&quot;desc&quot;]=&quot;Verzamel 2 extra steen, erts, klei of kristal.&quot;},
+        {[&quot;id&quot;]=&quot;planks&quot;,[&quot;name&quot;]=&quot;Houten bouwpakket&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=3},[&quot;materials&quot;]=4,[&quot;desc&quot;]=&quot;+4 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;masonry&quot;,[&quot;name&quot;]=&quot;Steenbouwpakket&quot;,[&quot;cost&quot;]={[&quot;stone&quot;]=3},[&quot;materials&quot;]=4,[&quot;desc&quot;]=&quot;+4 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;woven&quot;,[&quot;name&quot;]=&quot;Versterkt bouwpakket&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=2,[&quot;stone&quot;]=2,[&quot;fiber&quot;]=2},[&quot;materials&quot;]=9,[&quot;desc&quot;]=&quot;+9 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;brick&quot;,[&quot;name&quot;]=&quot;Gebakken kleipakket&quot;,[&quot;cost&quot;]={[&quot;clay&quot;]=3,[&quot;stone&quot;]=1},[&quot;materials&quot;]=6,[&quot;desc&quot;]=&quot;+6 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;metalwork&quot;,[&quot;name&quot;]=&quot;Metalen versteviging&quot;,[&quot;cost&quot;]={[&quot;ore&quot;]=3,[&quot;wood&quot;]=1},[&quot;materials&quot;]=10,[&quot;desc&quot;]=&quot;+10 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;resinwood&quot;,[&quot;name&quot;]=&quot;Harsbehandeld hout&quot;,[&quot;cost&quot;]={[&quot;resin&quot;]=2,[&quot;wood&quot;]=2},[&quot;materials&quot;]=8,[&quot;desc&quot;]=&quot;+8 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;garden&quot;,[&quot;name&quot;]=&quot;Tuin- en plantpakket&quot;,[&quot;cost&quot;]={[&quot;herb&quot;]=2,[&quot;berry&quot;]=2,[&quot;fiber&quot;]=1},[&quot;materials&quot;]=7,[&quot;desc&quot;]=&quot;+7 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;mosaic&quot;,[&quot;name&quot;]=&quot;Schelpenmozaïek-pakket&quot;,[&quot;cost&quot;]={[&quot;shell&quot;]=3,[&quot;clay&quot;]=2},[&quot;materials&quot;]=9,[&quot;desc&quot;]=&quot;+9 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;astral&quot;,[&quot;name&quot;]=&quot;Kristallen bouwpakket&quot;,[&quot;cost&quot;]={[&quot;stone&quot;]=2,[&quot;crystal&quot;]=2},[&quot;materials&quot;]=12,[&quot;desc&quot;]=&quot;+12 bouwmaterialen&quot;}
+    },
+    ResourceNames = {[&quot;wood&quot;]=&quot;Hout&quot;,[&quot;stone&quot;]=&quot;Steen&quot;,[&quot;fiber&quot;]=&quot;Vezels&quot;,[&quot;crystal&quot;]=&quot;Kristal&quot;,[&quot;ore&quot;]=&quot;Erts&quot;,[&quot;clay&quot;]=&quot;Klei&quot;,[&quot;herb&quot;]=&quot;Kruiden&quot;,[&quot;berry&quot;]=&quot;Bessen&quot;,[&quot;resin&quot;]=&quot;Hars&quot;,[&quot;shell&quot;]=&quot;Schelpen&quot;},
+    Temples = {
+        {[&quot;id&quot;]=&quot;aurora&quot;,[&quot;name&quot;]=&quot;Aurora&quot;},
+        {[&quot;id&quot;]=&quot;skyreach&quot;,[&quot;name&quot;]=&quot;Skyreach&quot;},
+        {[&quot;id&quot;]=&quot;petal&quot;,[&quot;name&quot;]=&quot;Bloesem&quot;},
+        {[&quot;id&quot;]=&quot;tide&quot;,[&quot;name&quot;]=&quot;Getijden&quot;},
+        {[&quot;id&quot;]=&quot;sunspire&quot;,[&quot;name&quot;]=&quot;Zonnetoren&quot;},
+        {[&quot;id&quot;]=&quot;amber&quot;,[&quot;name&quot;]=&quot;Amber&quot;},
+        {[&quot;id&quot;]=&quot;violet&quot;,[&quot;name&quot;]=&quot;Amethist&quot;}
+    },
+    Realms = {
+        {[&quot;id&quot;]=&quot;sky&quot;,[&quot;name&quot;]=&quot;Hemelkroon&quot;,[&quot;x&quot;]=220,[&quot;z&quot;]=0,[&quot;y&quot;]=22,[&quot;w&quot;]=64,[&quot;d&quot;]=48,[&quot;gate&quot;]={[&quot;x&quot;]=38,[&quot;z&quot;]=-37},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=9},[&quot;color&quot;]=&quot;#7aab8f&quot;},
+        {[&quot;id&quot;]=&quot;ship&quot;,[&quot;name&quot;]=&quot;Wolkenhaven&quot;,[&quot;x&quot;]=310,[&quot;z&quot;]=0,[&quot;y&quot;]=18,[&quot;w&quot;]=66,[&quot;d&quot;]=54,[&quot;gate&quot;]={[&quot;x&quot;]=220,[&quot;z&quot;]=-9},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=8},[&quot;color&quot;]=&quot;#b8a980&quot;},
+        {[&quot;id&quot;]=&quot;tree&quot;,[&quot;name&quot;]=&quot;Het hart van Yggra&quot;,[&quot;x&quot;]=400,[&quot;z&quot;]=0,[&quot;y&quot;]=7,[&quot;w&quot;]=72,[&quot;d&quot;]=62,[&quot;gate&quot;]={[&quot;x&quot;]=-48,[&quot;z&quot;]=25},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=10},[&quot;color&quot;]=&quot;#729b66&quot;},
+        {[&quot;id&quot;]=&quot;deep&quot;,[&quot;name&quot;]=&quot;Kristalkoninkrijk&quot;,[&quot;x&quot;]=-190,[&quot;z&quot;]=12,[&quot;y&quot;]=-6,[&quot;entryY&quot;]=3,[&quot;w&quot;]=80,[&quot;d&quot;]=58,[&quot;gate&quot;]={[&quot;x&quot;]=-145,[&quot;z&quot;]=12},[&quot;exit&quot;]={[&quot;x&quot;]=38,[&quot;z&quot;]=0},[&quot;color&quot;]=&quot;#526d78&quot;},
+        {[&quot;id&quot;]=&quot;home&quot;,[&quot;name&quot;]=&quot;Oud landhuis (archief)&quot;,[&quot;x&quot;]=580,[&quot;z&quot;]=0,[&quot;y&quot;]=3,[&quot;w&quot;]=40,[&quot;d&quot;]=32,[&quot;gate&quot;]={[&quot;x&quot;]=-14,[&quot;z&quot;]=16},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=13},[&quot;color&quot;]=&quot;#b2a080&quot;},
+        {[&quot;id&quot;]=&quot;castle&quot;,[&quot;name&quot;]=&quot;Gildeburcht&quot;,[&quot;x&quot;]=-94,[&quot;z&quot;]=91,[&quot;y&quot;]=5,[&quot;w&quot;]=50,[&quot;d&quot;]=44,[&quot;gate&quot;]={[&quot;x&quot;]=-94,[&quot;z&quot;]=65},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=-19},[&quot;color&quot;]=&quot;#7f9094&quot;},
+        {[&quot;id&quot;]=&quot;waterfall&quot;,[&quot;name&quot;]=&quot;Saffiergrot&quot;,[&quot;x&quot;]=190,[&quot;z&quot;]=59,[&quot;y&quot;]=-5,[&quot;entryY&quot;]=3,[&quot;w&quot;]=80,[&quot;d&quot;]=56,[&quot;gate&quot;]={[&quot;x&quot;]=145,[&quot;z&quot;]=59},[&quot;exit&quot;]={[&quot;x&quot;]=-38,[&quot;z&quot;]=0},[&quot;color&quot;]=&quot;#385b69&quot;}
+    },
+    Expeditions = {
+        {[&quot;id&quot;]=&quot;ruin&quot;,[&quot;name&quot;]=&quot;Vergeten burcht&quot;,[&quot;x&quot;]=-89,[&quot;z&quot;]=29,[&quot;y&quot;]=4.7,[&quot;r&quot;]=9,[&quot;kind&quot;]=&quot;ruin&quot;,[&quot;text&quot;]=&quot;Vind het oude wapenschild tussen de ruïnes.&quot;},
+        {[&quot;id&quot;]=&quot;glow&quot;,[&quot;name&quot;]=&quot;Lichtwoud&quot;,[&quot;x&quot;]=-83,[&quot;z&quot;]=-32,[&quot;y&quot;]=4.3,[&quot;r&quot;]=7,[&quot;kind&quot;]=&quot;glow&quot;,[&quot;text&quot;]=&quot;Ontdek de lichtbloemen en de nachtmot.&quot;},
+        {[&quot;id&quot;]=&quot;falls&quot;,[&quot;name&quot;]=&quot;Sluierwaterval&quot;,[&quot;x&quot;]=145,[&quot;z&quot;]=59,[&quot;y&quot;]=3,[&quot;r&quot;]=5,[&quot;kind&quot;]=&quot;falls&quot;,[&quot;text&quot;]=&quot;Loop langs het water en ontdek de verborgen kristalkamer.&quot;},
+        {[&quot;id&quot;]=&quot;frost&quot;,[&quot;name&quot;]=&quot;Sneeuwkam-lift&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=-69,[&quot;y&quot;]=7,[&quot;r&quot;]=6,[&quot;kind&quot;]=&quot;lift&quot;,[&quot;text&quot;]=&quot;Neem de berglift naar het uitzichtpunt.&quot;},
+        {[&quot;id&quot;]=&quot;summit&quot;,[&quot;name&quot;]=&quot;Sterrenkam&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=-94,[&quot;y&quot;]=23,[&quot;r&quot;]=5,[&quot;kind&quot;]=&quot;summit&quot;,[&quot;text&quot;]=&quot;Keer met de lift terug naar de vallei.&quot;},
+        {[&quot;id&quot;]=&quot;camp&quot;,[&quot;name&quot;]=&quot;Avondkamp&quot;,[&quot;x&quot;]=24,[&quot;z&quot;]=44,[&quot;y&quot;]=3.5,[&quot;r&quot;]=6,[&quot;kind&quot;]=&quot;camp&quot;,[&quot;text&quot;]=&quot;Rust bij het kampvuur en kijk naar de sterren.&quot;},
+        {[&quot;id&quot;]=&quot;festival&quot;,[&quot;name&quot;]=&quot;Maanmarkt&quot;,[&quot;x&quot;]=15,[&quot;z&quot;]=-51,[&quot;y&quot;]=4.3,[&quot;r&quot;]=8,[&quot;kind&quot;]=&quot;festival&quot;,[&quot;text&quot;]=&quot;Speel de sterrenrun en ontmoet andere reizigers.&quot;},
+        {[&quot;id&quot;]=&quot;oracle&quot;,[&quot;name&quot;]=&quot;Het stille observatorium&quot;,[&quot;x&quot;]=20,[&quot;z&quot;]=85,[&quot;y&quot;]=3.5,[&quot;r&quot;]=6,[&quot;kind&quot;]=&quot;oracle&quot;,[&quot;text&quot;]=&quot;Activeer het mysterie samen met andere spelers.&quot;}
+    }
+}
+</ProtectedString></Properties></Item></Item></Item><Item class="ServerScriptService" referent="RBX8"><Properties><string name="Name">ServerScriptService</string></Properties><Item class="Folder" referent="RBX7"><Properties><string name="Name">Aetheria</string></Properties><Item class="ModuleScript" referent="RBX4"><Properties><string name="Name">Data</string><ProtectedString name="Source">-- Generated from existing canonical Aetheria modules. Do not edit by hand.
+return {
+    Scale = 4,
+    Realms = {
+        {[&quot;id&quot;]=&quot;sky&quot;,[&quot;name&quot;]=&quot;Hemelkroon&quot;,[&quot;x&quot;]=220,[&quot;z&quot;]=0,[&quot;y&quot;]=22,[&quot;w&quot;]=64,[&quot;d&quot;]=48,[&quot;gate&quot;]={[&quot;x&quot;]=38,[&quot;z&quot;]=-37},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=9},[&quot;color&quot;]=&quot;#7aab8f&quot;},
+        {[&quot;id&quot;]=&quot;ship&quot;,[&quot;name&quot;]=&quot;Wolkenhaven&quot;,[&quot;x&quot;]=310,[&quot;z&quot;]=0,[&quot;y&quot;]=18,[&quot;w&quot;]=66,[&quot;d&quot;]=54,[&quot;gate&quot;]={[&quot;x&quot;]=220,[&quot;z&quot;]=-9},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=8},[&quot;color&quot;]=&quot;#b8a980&quot;},
+        {[&quot;id&quot;]=&quot;tree&quot;,[&quot;name&quot;]=&quot;Het hart van Yggra&quot;,[&quot;x&quot;]=400,[&quot;z&quot;]=0,[&quot;y&quot;]=7,[&quot;w&quot;]=72,[&quot;d&quot;]=62,[&quot;gate&quot;]={[&quot;x&quot;]=-48,[&quot;z&quot;]=25},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=10},[&quot;color&quot;]=&quot;#729b66&quot;},
+        {[&quot;id&quot;]=&quot;deep&quot;,[&quot;name&quot;]=&quot;Kristalkoninkrijk&quot;,[&quot;x&quot;]=-190,[&quot;z&quot;]=12,[&quot;y&quot;]=-6,[&quot;entryY&quot;]=3,[&quot;w&quot;]=80,[&quot;d&quot;]=58,[&quot;gate&quot;]={[&quot;x&quot;]=-145,[&quot;z&quot;]=12},[&quot;exit&quot;]={[&quot;x&quot;]=38,[&quot;z&quot;]=0},[&quot;color&quot;]=&quot;#526d78&quot;},
+        {[&quot;id&quot;]=&quot;home&quot;,[&quot;name&quot;]=&quot;Oud landhuis (archief)&quot;,[&quot;x&quot;]=580,[&quot;z&quot;]=0,[&quot;y&quot;]=3,[&quot;w&quot;]=40,[&quot;d&quot;]=32,[&quot;gate&quot;]={[&quot;x&quot;]=-14,[&quot;z&quot;]=16},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=13},[&quot;color&quot;]=&quot;#b2a080&quot;},
+        {[&quot;id&quot;]=&quot;castle&quot;,[&quot;name&quot;]=&quot;Gildeburcht&quot;,[&quot;x&quot;]=-94,[&quot;z&quot;]=91,[&quot;y&quot;]=5,[&quot;w&quot;]=50,[&quot;d&quot;]=44,[&quot;gate&quot;]={[&quot;x&quot;]=-94,[&quot;z&quot;]=65},[&quot;exit&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=-19},[&quot;color&quot;]=&quot;#7f9094&quot;},
+        {[&quot;id&quot;]=&quot;waterfall&quot;,[&quot;name&quot;]=&quot;Saffiergrot&quot;,[&quot;x&quot;]=190,[&quot;z&quot;]=59,[&quot;y&quot;]=-5,[&quot;entryY&quot;]=3,[&quot;w&quot;]=80,[&quot;d&quot;]=56,[&quot;gate&quot;]={[&quot;x&quot;]=145,[&quot;z&quot;]=59},[&quot;exit&quot;]={[&quot;x&quot;]=-38,[&quot;z&quot;]=0},[&quot;color&quot;]=&quot;#385b69&quot;}
+    },
+    Items = {
+        {[&quot;name&quot;]=&quot;Bank&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=0.8,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#8b6549&quot;,[&quot;id&quot;]=1},
+        {[&quot;name&quot;]=&quot;Lantaarn&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.75,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#b9a268&quot;,[&quot;id&quot;]=2},
+        {[&quot;name&quot;]=&quot;Boekenrek&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#82644b&quot;,[&quot;id&quot;]=3},
+        {[&quot;name&quot;]=&quot;Bloembak&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=0.65,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#719667&quot;,[&quot;id&quot;]=4},
+        {[&quot;name&quot;]=&quot;Stenen muur&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.5,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#839398&quot;,[&quot;id&quot;]=5},
+        {[&quot;name&quot;]=&quot;Tafel&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.95,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#986c47&quot;,[&quot;id&quot;]=6},
+        {[&quot;name&quot;]=&quot;Bed&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=3,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#74999b&quot;,[&quot;id&quot;]=7},
+        {[&quot;name&quot;]=&quot;Fauteuil&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#b88d69&quot;,[&quot;id&quot;]=8},
+        {[&quot;name&quot;]=&quot;Keukenblok&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#a2ac93&quot;,[&quot;id&quot;]=9},
+        {[&quot;name&quot;]=&quot;Kledingkast&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.2,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#977456&quot;,[&quot;id&quot;]=10},
+        {[&quot;name&quot;]=&quot;Open haard&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.2,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#95897f&quot;,[&quot;id&quot;]=11},
+        {[&quot;name&quot;]=&quot;Werkbank&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#8b6947&quot;,[&quot;id&quot;]=12},
+        {[&quot;name&quot;]=&quot;Piano&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=1.2,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#473c38&quot;,[&quot;id&quot;]=13},
+        {[&quot;name&quot;]=&quot;Houten muur&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#b49167&quot;,[&quot;id&quot;]=14},
+        {[&quot;name&quot;]=&quot;Raamwand&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#a9c5bf&quot;,[&quot;id&quot;]=15},
+        {[&quot;name&quot;]=&quot;Houten hek&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=0.24,[&quot;h&quot;]=1.04,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#8e7855&quot;,[&quot;kind&quot;]=&quot;fence&quot;,[&quot;id&quot;]=16},
+        {[&quot;name&quot;]=&quot;Fontein&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=1.5,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#729baf&quot;,[&quot;id&quot;]=17},
+        {[&quot;name&quot;]=&quot;Plant&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.2,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#648b50&quot;,[&quot;id&quot;]=18},
+        {[&quot;name&quot;]=&quot;Houten woonhuis&quot;,[&quot;w&quot;]=6,[&quot;d&quot;]=5,[&quot;h&quot;]=3.8,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#bd986e&quot;,[&quot;id&quot;]=19},
+        {[&quot;name&quot;]=&quot;Woonhuis met verdieping en balkon&quot;,[&quot;w&quot;]=8,[&quot;d&quot;]=6,[&quot;h&quot;]=6.5,[&quot;cost&quot;]=8,[&quot;color&quot;]=&quot;#bd986e&quot;,[&quot;kind&quot;]=&quot;towerHouse&quot;,[&quot;id&quot;]=20},
+        {[&quot;name&quot;]=&quot;Winkel met toonbank&quot;,[&quot;w&quot;]=6,[&quot;d&quot;]=5,[&quot;h&quot;]=3.8,[&quot;cost&quot;]=5,[&quot;color&quot;]=&quot;#9ec2b1&quot;,[&quot;kind&quot;]=&quot;shop&quot;,[&quot;id&quot;]=21},
+        {[&quot;name&quot;]=&quot;Theehuis / restaurant&quot;,[&quot;w&quot;]=6,[&quot;d&quot;]=5,[&quot;h&quot;]=3.8,[&quot;cost&quot;]=5,[&quot;color&quot;]=&quot;#c69e80&quot;,[&quot;kind&quot;]=&quot;cafe&quot;,[&quot;id&quot;]=22},
+        {[&quot;name&quot;]=&quot;Losse houten wand&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=0.24,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#bb9670&quot;,[&quot;kind&quot;]=&quot;wall&quot;,[&quot;id&quot;]=23},
+        {[&quot;name&quot;]=&quot;Deurwand · open/dicht&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=0.24,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#9b7553&quot;,[&quot;kind&quot;]=&quot;door&quot;,[&quot;id&quot;]=24},
+        {[&quot;name&quot;]=&quot;Raamwand · open/dicht&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=0.24,[&quot;h&quot;]=2.6,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#9dc4cb&quot;,[&quot;kind&quot;]=&quot;window&quot;,[&quot;id&quot;]=25},
+        {[&quot;name&quot;]=&quot;Los dak · vier wanden nodig&quot;,[&quot;w&quot;]=4.5,[&quot;d&quot;]=4.5,[&quot;h&quot;]=0.6,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#806550&quot;,[&quot;kind&quot;]=&quot;roof&quot;,[&quot;id&quot;]=26},
+        {[&quot;name&quot;]=&quot;Kampvuur · aan/uit&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.7,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#f5b569&quot;,[&quot;kind&quot;]=&quot;fire&quot;,[&quot;id&quot;]=27},
+        {[&quot;name&quot;]=&quot;Tuinlamp · aan/uit&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.75,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#ffdaa1&quot;,[&quot;kind&quot;]=&quot;lamp&quot;,[&quot;id&quot;]=28},
+        {[&quot;name&quot;]=&quot;Tapijt&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.04,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#a985b6&quot;,[&quot;kind&quot;]=&quot;rug&quot;,[&quot;id&quot;]=29},
+        {[&quot;name&quot;]=&quot;Sofa&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#7f9d99&quot;,[&quot;kind&quot;]=&quot;sofa&quot;,[&quot;id&quot;]=30},
+        {[&quot;name&quot;]=&quot;Servieskast&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#bfa182&quot;,[&quot;kind&quot;]=&quot;cupboard&quot;,[&quot;id&quot;]=31},
+        {[&quot;name&quot;]=&quot;Tuinpergola&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=2.5,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#96734a&quot;,[&quot;kind&quot;]=&quot;pergola&quot;,[&quot;id&quot;]=32},
+        {[&quot;name&quot;]=&quot;Eettafel met stoelen&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#ad8b63&quot;,[&quot;kind&quot;]=&quot;dining&quot;,[&quot;id&quot;]=33},
+        {[&quot;sku&quot;]=&quot;lunarBed&quot;,[&quot;name&quot;]=&quot;Maanlicht hemelbed&quot;,[&quot;price&quot;]=85,[&quot;w&quot;]=2,[&quot;d&quot;]=2.5,[&quot;h&quot;]=1.9,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#70669d&quot;,[&quot;kind&quot;]=&quot;moonBed&quot;,[&quot;icon&quot;]=&quot;☾&quot;,[&quot;description&quot;]=&quot;Walnoot, fluweel en een gouden hemel.&quot;,[&quot;id&quot;]=34},
+        {[&quot;sku&quot;]=&quot;auroraLamp&quot;,[&quot;name&quot;]=&quot;Aurora kristallantaarn&quot;,[&quot;price&quot;]=45,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=1.9,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#8ce8ce&quot;,[&quot;kind&quot;]=&quot;lamp&quot;,[&quot;icon&quot;]=&quot;✧&quot;,[&quot;description&quot;]=&quot;Schakel de mintgroene kristalgloed aan.&quot;,[&quot;id&quot;]=35},
+        {[&quot;sku&quot;]=&quot;crystalTable&quot;,[&quot;name&quot;]=&quot;Kristallen lunchtafel&quot;,[&quot;price&quot;]=70,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#90b8cc&quot;,[&quot;kind&quot;]=&quot;dining&quot;,[&quot;icon&quot;]=&quot;◇&quot;,[&quot;description&quot;]=&quot;Blauw kristal op een zilveren onderstel.&quot;,[&quot;id&quot;]=36},
+        {[&quot;sku&quot;]=&quot;velvetSofa&quot;,[&quot;name&quot;]=&quot;Koninklijke fluwelen sofa&quot;,[&quot;price&quot;]=65,[&quot;w&quot;]=3,[&quot;d&quot;]=1,[&quot;h&quot;]=1,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#794b80&quot;,[&quot;kind&quot;]=&quot;sofa&quot;,[&quot;icon&quot;]=&quot;♜&quot;,[&quot;description&quot;]=&quot;Dieppaars fluweel met gouden details.&quot;,[&quot;id&quot;]=37},
+        {[&quot;sku&quot;]=&quot;starGarden&quot;,[&quot;name&quot;]=&quot;Sterrenbloemen tuinbak&quot;,[&quot;price&quot;]=55,[&quot;w&quot;]=2,[&quot;d&quot;]=1.5,[&quot;h&quot;]=1,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#9be0aa&quot;,[&quot;kind&quot;]=&quot;starGarden&quot;,[&quot;icon&quot;]=&quot;✿&quot;,[&quot;description&quot;]=&quot;Een stenen plantenbak met magische bloemen.&quot;,[&quot;id&quot;]=38},
+        {[&quot;sku&quot;]=&quot;obsidianHearth&quot;,[&quot;name&quot;]=&quot;Obsidiaan haard&quot;,[&quot;price&quot;]=90,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.7,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#42445a&quot;,[&quot;kind&quot;]=&quot;fire&quot;,[&quot;icon&quot;]=&quot;♨&quot;,[&quot;description&quot;]=&quot;Donkere steen met een warme vlam.&quot;,[&quot;id&quot;]=39},
+        {[&quot;sku&quot;]=&quot;moonRug&quot;,[&quot;name&quot;]=&quot;Hemelkaart tapijt&quot;,[&quot;price&quot;]=35,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=0.04,[&quot;cost&quot;]=1,[&quot;color&quot;]=&quot;#293e69&quot;,[&quot;kind&quot;]=&quot;rug&quot;,[&quot;icon&quot;]=&quot;✦&quot;,[&quot;description&quot;]=&quot;Nachtblauw met een gouden sterrenpatroon.&quot;,[&quot;id&quot;]=40},
+        {[&quot;sku&quot;]=&quot;celestialShelf&quot;,[&quot;name&quot;]=&quot;Hemelse boekenkast&quot;,[&quot;price&quot;]=80,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#626b90&quot;,[&quot;kind&quot;]=&quot;celestialShelf&quot;,[&quot;icon&quot;]=&quot;▤&quot;,[&quot;description&quot;]=&quot;Boeken, kristallen en sterrenkaarten.&quot;,[&quot;id&quot;]=41},
+        {[&quot;name&quot;]=&quot;Kasteel met geheime kamer&quot;,[&quot;w&quot;]=10,[&quot;d&quot;]=9,[&quot;h&quot;]=8,[&quot;cost&quot;]=12,[&quot;color&quot;]=&quot;#8b9290&quot;,[&quot;kind&quot;]=&quot;manorCastle&quot;,[&quot;id&quot;]=42},
+        {[&quot;name&quot;]=&quot;Boerderij · akker&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=4,[&quot;h&quot;]=1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#83a365&quot;,[&quot;kind&quot;]=&quot;farm&quot;,[&quot;id&quot;]=43},
+        {[&quot;name&quot;]=&quot;Boomgaard&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=4,[&quot;h&quot;]=3,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#82a45c&quot;,[&quot;kind&quot;]=&quot;orchard&quot;,[&quot;id&quot;]=44},
+        {[&quot;name&quot;]=&quot;Marktkraam&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=2,[&quot;h&quot;]=2.7,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#bd995d&quot;,[&quot;kind&quot;]=&quot;stall&quot;,[&quot;id&quot;]=45},
+        {[&quot;name&quot;]=&quot;Decoratieve vleugelpiano&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=2,[&quot;h&quot;]=1.2,[&quot;cost&quot;]=4,[&quot;color&quot;]=&quot;#343038&quot;,[&quot;kind&quot;]=&quot;grandPiano&quot;,[&quot;id&quot;]=46},
+        {[&quot;name&quot;]=&quot;Grote wandklok&quot;,[&quot;w&quot;]=1,[&quot;d&quot;]=1,[&quot;h&quot;]=2.2,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#83664b&quot;,[&quot;kind&quot;]=&quot;clock&quot;,[&quot;id&quot;]=47},
+        {[&quot;name&quot;]=&quot;Kristallen vitrinekast&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=1,[&quot;h&quot;]=2.1,[&quot;cost&quot;]=3,[&quot;color&quot;]=&quot;#739b9d&quot;,[&quot;kind&quot;]=&quot;displayCase&quot;,[&quot;id&quot;]=48},
+        {[&quot;name&quot;]=&quot;Owner · Hemeltroon&quot;,[&quot;w&quot;]=2.4,[&quot;d&quot;]=2.2,[&quot;h&quot;]=2.8,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#e2bf79&quot;,[&quot;kind&quot;]=&quot;ownerThrone&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=49},
+        {[&quot;name&quot;]=&quot;Owner · Astrale kristalspits&quot;,[&quot;w&quot;]=3,[&quot;d&quot;]=3,[&quot;h&quot;]=5.2,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#9edff0&quot;,[&quot;kind&quot;]=&quot;ownerSpire&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=50},
+        {[&quot;name&quot;]=&quot;Owner · Zonsfontein&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=4,[&quot;h&quot;]=3,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#e6cd9b&quot;,[&quot;kind&quot;]=&quot;ownerFountain&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=51},
+        {[&quot;name&quot;]=&quot;Owner · Koninklijk lichtmonument&quot;,[&quot;w&quot;]=4,[&quot;d&quot;]=3,[&quot;h&quot;]=4.7,[&quot;cost&quot;]=0,[&quot;color&quot;]=&quot;#b7d5e0&quot;,[&quot;kind&quot;]=&quot;ownerMonument&quot;,[&quot;ownerOnly&quot;]=true,[&quot;id&quot;]=52},
+        {[&quot;name&quot;]=&quot;Houten tuinpoort · open/dicht&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=0.32,[&quot;h&quot;]=1.04,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#987b50&quot;,[&quot;kind&quot;]=&quot;fenceGate&quot;,[&quot;id&quot;]=53},
+        {[&quot;name&quot;]=&quot;Lage natuurstenen omheining&quot;,[&quot;w&quot;]=2,[&quot;d&quot;]=0.46,[&quot;h&quot;]=0.84,[&quot;cost&quot;]=2,[&quot;color&quot;]=&quot;#8e9185&quot;,[&quot;kind&quot;]=&quot;stoneFence&quot;,[&quot;id&quot;]=54}
+    },
+    Lots = {
+        {[&quot;name&quot;]=&quot;Lindehaven · weide&quot;,[&quot;x&quot;]=-8,[&quot;z&quot;]=49,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=3.1},
+        {[&quot;name&quot;]=&quot;Dennenwacht · bergterras&quot;,[&quot;x&quot;]=97,[&quot;z&quot;]=-57,[&quot;w&quot;]=28,[&quot;d&quot;]=22,[&quot;y&quot;]=7.5},
+        {[&quot;name&quot;]=&quot;Rietdam · oever&quot;,[&quot;x&quot;]=50,[&quot;z&quot;]=78,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=3},
+        {[&quot;name&quot;]=&quot;Eikenwoud · bosrand&quot;,[&quot;x&quot;]=-105,[&quot;z&quot;]=-30,[&quot;w&quot;]=24,[&quot;d&quot;]=20,[&quot;y&quot;]=4.5},
+        {[&quot;name&quot;]=&quot;Paarse Heide · hof&quot;,[&quot;x&quot;]=-36,[&quot;z&quot;]=72,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=4},
+        {[&quot;name&quot;]=&quot;Smaragdkust · uitzicht&quot;,[&quot;x&quot;]=103,[&quot;z&quot;]=15,[&quot;w&quot;]=26,[&quot;d&quot;]=22,[&quot;y&quot;]=4.2},
+        {[&quot;name&quot;]=&quot;Vrije grond · Eikenrand&quot;,[&quot;x&quot;]=-91,[&quot;z&quot;]=-5,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=3.6},
+        {[&quot;name&quot;]=&quot;Vrije grond · Noordweide&quot;,[&quot;x&quot;]=8,[&quot;z&quot;]=-67,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=4.7},
+        {[&quot;name&quot;]=&quot;Vrije grond · Bergweide&quot;,[&quot;x&quot;]=45,[&quot;z&quot;]=-62,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=6.5},
+        {[&quot;name&quot;]=&quot;Vrije grond · Zilvervlakte&quot;,[&quot;x&quot;]=63,[&quot;z&quot;]=8,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=3.8},
+        {[&quot;name&quot;]=&quot;Vrije grond · Westweide&quot;,[&quot;x&quot;]=-67,[&quot;z&quot;]=32,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=4},
+        {[&quot;name&quot;]=&quot;Vrije grond · Zuiderheide&quot;,[&quot;x&quot;]=-17,[&quot;z&quot;]=102,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=3.1},
+        {[&quot;name&quot;]=&quot;Vrije grond · Oeverbos&quot;,[&quot;x&quot;]=103,[&quot;z&quot;]=72,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=2.8},
+        {[&quot;name&quot;]=&quot;Vrije grond · Dennenrand&quot;,[&quot;x&quot;]=65,[&quot;z&quot;]=-105,[&quot;w&quot;]=14,[&quot;d&quot;]=12,[&quot;y&quot;]=7}
+    },
+    Temples = {
+        {[&quot;id&quot;]=&quot;aurora&quot;,[&quot;name&quot;]=&quot;Aurora&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=-27,[&quot;clue&quot;]=&quot;Welke kleur ontstaat wanneer blauw en geel licht als verf worden gemengd?&quot;,[&quot;choices&quot;]={&quot;Paars&quot;,&quot;Groen&quot;,&quot;Rood&quot;},[&quot;answer&quot;]=1,[&quot;lore&quot;]=&quot;Het eerste zegel bewaakt het ochtendlicht.&quot;},
+        {[&quot;id&quot;]=&quot;skyreach&quot;,[&quot;name&quot;]=&quot;Skyreach&quot;,[&quot;x&quot;]=38,[&quot;z&quot;]=-42,[&quot;clue&quot;]=&quot;Welke rune voltooit de reeks: maan, ster, maan, ster, …?&quot;,[&quot;choices&quot;]={&quot;Zon&quot;,&quot;Ster&quot;,&quot;Maan&quot;},[&quot;answer&quot;]=2,[&quot;lore&quot;]=&quot;De wind onthult de tweede rune.&quot;},
+        {[&quot;id&quot;]=&quot;petal&quot;,[&quot;name&quot;]=&quot;Bloesem&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=25,[&quot;clue&quot;]=&quot;Wat heeft een jonge plant naast water nodig om te groeien?&quot;,[&quot;choices&quot;]={&quot;Licht&quot;,&quot;Zout&quot;,&quot;IJs&quot;},[&quot;answer&quot;]=0,[&quot;lore&quot;]=&quot;De tuin herinnert zich het derde zegel.&quot;},
+        {[&quot;id&quot;]=&quot;tide&quot;,[&quot;name&quot;]=&quot;Getijden&quot;,[&quot;x&quot;]=44,[&quot;z&quot;]=30,[&quot;clue&quot;]=&quot;Wat zorgt vooral voor de getijden op aarde?&quot;,[&quot;choices&quot;]={&quot;De wolken&quot;,&quot;De maan&quot;,&quot;De bergen&quot;},[&quot;answer&quot;]=1,[&quot;lore&quot;]=&quot;De zee draagt de vierde rune.&quot;},
+        {[&quot;id&quot;]=&quot;sunspire&quot;,[&quot;name&quot;]=&quot;Zonnetoren&quot;,[&quot;x&quot;]=72,[&quot;z&quot;]=-36,[&quot;clue&quot;]=&quot;Drie lichtstenen plus vier lichtstenen vormen hoeveel stenen?&quot;,[&quot;choices&quot;]={&quot;Zes&quot;,&quot;Acht&quot;,&quot;Zeven&quot;},[&quot;answer&quot;]=2,[&quot;lore&quot;]=&quot;De zon bewaakt het vijfde zegel.&quot;},
+        {[&quot;id&quot;]=&quot;amber&quot;,[&quot;name&quot;]=&quot;Amber&quot;,[&quot;x&quot;]=66,[&quot;z&quot;]=49,[&quot;clue&quot;]=&quot;Voltooi de richtingreeks: noord, oost, zuid, …&quot;,[&quot;choices&quot;]={&quot;West&quot;,&quot;Noord&quot;,&quot;Oost&quot;},[&quot;answer&quot;]=0,[&quot;lore&quot;]=&quot;De oude kaart leidt tot het zesde zegel.&quot;},
+        {[&quot;id&quot;]=&quot;violet&quot;,[&quot;name&quot;]=&quot;Amethist&quot;,[&quot;x&quot;]=-70,[&quot;z&quot;]=45,[&quot;clue&quot;]=&quot;Welke eigenschap opent het laatste zegel van Aetheria?&quot;,[&quot;choices&quot;]={&quot;Hebzucht&quot;,&quot;Samenwerking&quot;,&quot;Haast&quot;},[&quot;answer&quot;]=1,[&quot;lore&quot;]=&quot;De laatste rune verbindt alle zeven tempels.&quot;}
+    },
+    Npcs = {
+        {[&quot;id&quot;]=&quot;mira&quot;,[&quot;name&quot;]=&quot;Mira · kroniekschrijver&quot;,[&quot;x&quot;]=4,[&quot;z&quot;]=16,[&quot;lore&quot;]=&quot;Er zijn zeven zegels verloren. Bezoek de Aurora-tempel en vind de waarheid achter het licht.&quot;},
+        {[&quot;id&quot;]=&quot;oren&quot;,[&quot;name&quot;]=&quot;Oren · tuinman&quot;,[&quot;x&quot;]=-11,[&quot;z&quot;]=8,[&quot;lore&quot;]=&quot;Een dorp begint met een zaadje. Plant in de gemeenschappelijke tuin en geef de nederzetting een toekomst.&quot;},
+        {[&quot;id&quot;]=&quot;lyra&quot;,[&quot;name&quot;]=&quot;Lyra · sterrenwacht&quot;,[&quot;x&quot;]=0,[&quot;z&quot;]=-28,[&quot;lore&quot;]=&quot;Verzamel alle zeven zegels. Breng ze samen bij het oude heiligdom om het verhaal af te sluiten.&quot;}
+    },
+    Treasures = {
+        {[&quot;id&quot;]=&quot;fern&quot;,[&quot;name&quot;]=&quot;Moskompas&quot;,[&quot;x&quot;]=-22,[&quot;z&quot;]=5,[&quot;hint&quot;]=&quot;Ten westen van het kampvuur, bij het groene bos.&quot;},
+        {[&quot;id&quot;]=&quot;moon&quot;,[&quot;name&quot;]=&quot;Maanscherf&quot;,[&quot;x&quot;]=29,[&quot;z&quot;]=18,[&quot;hint&quot;]=&quot;Aan de oostelijke oever van het meer.&quot;},
+        {[&quot;id&quot;]=&quot;echo&quot;,[&quot;name&quot;]=&quot;Echo-reliek&quot;,[&quot;x&quot;]=-40,[&quot;z&quot;]=12,[&quot;hint&quot;]=&quot;Vlak bij de ingang van de kristalgrot.&quot;},
+        {[&quot;id&quot;]=&quot;wave&quot;,[&quot;name&quot;]=&quot;Getijdenparel&quot;,[&quot;x&quot;]=46,[&quot;z&quot;]=35,[&quot;hint&quot;]=&quot;Ten zuiden van het kustheiligdom.&quot;},
+        {[&quot;id&quot;]=&quot;star&quot;,[&quot;name&quot;]=&quot;Sterrensteen&quot;,[&quot;x&quot;]=38,[&quot;z&quot;]=-37,[&quot;hint&quot;]=&quot;Ten zuiden van het sterrenobservatorium.&quot;},
+        {[&quot;id&quot;]=&quot;isle&quot;,[&quot;name&quot;]=&quot;Smaragdsleutel&quot;,[&quot;x&quot;]=99,[&quot;z&quot;]=30,[&quot;hint&quot;]=&quot;Op het verborgen Smaragdeiland.&quot;}
+    },
+    Sites = {[&quot;fish&quot;]={[&quot;x&quot;]=6.5,[&quot;z&quot;]=12,[&quot;name&quot;]=&quot;Vissteiger&quot;},[&quot;garden&quot;]={[&quot;x&quot;]=-11,[&quot;z&quot;]=8,[&quot;name&quot;]=&quot;Gemeenschappelijke tuin&quot;},[&quot;home&quot;]={[&quot;x&quot;]=-14,[&quot;z&quot;]=16,[&quot;name&quot;]=&quot;Jouw woonkavel&quot;},[&quot;village&quot;]={[&quot;x&quot;]=-11,[&quot;z&quot;]=5,[&quot;name&quot;]=&quot;Dorpsplein&quot;},[&quot;event&quot;]={[&quot;x&quot;]=0,[&quot;z&quot;]=-28,[&quot;name&quot;]=&quot;Lichtaltaar&quot;}},
+    Expeditions = {
+        {[&quot;id&quot;]=&quot;ruin&quot;,[&quot;name&quot;]=&quot;Vergeten burcht&quot;,[&quot;x&quot;]=-89,[&quot;z&quot;]=29,[&quot;y&quot;]=4.7,[&quot;r&quot;]=9,[&quot;kind&quot;]=&quot;ruin&quot;,[&quot;text&quot;]=&quot;Vind het oude wapenschild tussen de ruïnes.&quot;},
+        {[&quot;id&quot;]=&quot;glow&quot;,[&quot;name&quot;]=&quot;Lichtwoud&quot;,[&quot;x&quot;]=-83,[&quot;z&quot;]=-32,[&quot;y&quot;]=4.3,[&quot;r&quot;]=7,[&quot;kind&quot;]=&quot;glow&quot;,[&quot;text&quot;]=&quot;Ontdek de lichtbloemen en de nachtmot.&quot;},
+        {[&quot;id&quot;]=&quot;falls&quot;,[&quot;name&quot;]=&quot;Sluierwaterval&quot;,[&quot;x&quot;]=145,[&quot;z&quot;]=59,[&quot;y&quot;]=3,[&quot;r&quot;]=5,[&quot;kind&quot;]=&quot;falls&quot;,[&quot;text&quot;]=&quot;Loop langs het water en ontdek de verborgen kristalkamer.&quot;},
+        {[&quot;id&quot;]=&quot;frost&quot;,[&quot;name&quot;]=&quot;Sneeuwkam-lift&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=-69,[&quot;y&quot;]=7,[&quot;r&quot;]=6,[&quot;kind&quot;]=&quot;lift&quot;,[&quot;text&quot;]=&quot;Neem de berglift naar het uitzichtpunt.&quot;},
+        {[&quot;id&quot;]=&quot;summit&quot;,[&quot;name&quot;]=&quot;Sterrenkam&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=-94,[&quot;y&quot;]=23,[&quot;r&quot;]=5,[&quot;kind&quot;]=&quot;summit&quot;,[&quot;text&quot;]=&quot;Keer met de lift terug naar de vallei.&quot;},
+        {[&quot;id&quot;]=&quot;camp&quot;,[&quot;name&quot;]=&quot;Avondkamp&quot;,[&quot;x&quot;]=24,[&quot;z&quot;]=44,[&quot;y&quot;]=3.5,[&quot;r&quot;]=6,[&quot;kind&quot;]=&quot;camp&quot;,[&quot;text&quot;]=&quot;Rust bij het kampvuur en kijk naar de sterren.&quot;},
+        {[&quot;id&quot;]=&quot;festival&quot;,[&quot;name&quot;]=&quot;Maanmarkt&quot;,[&quot;x&quot;]=15,[&quot;z&quot;]=-51,[&quot;y&quot;]=4.3,[&quot;r&quot;]=8,[&quot;kind&quot;]=&quot;festival&quot;,[&quot;text&quot;]=&quot;Speel de sterrenrun en ontmoet andere reizigers.&quot;},
+        {[&quot;id&quot;]=&quot;oracle&quot;,[&quot;name&quot;]=&quot;Het stille observatorium&quot;,[&quot;x&quot;]=20,[&quot;z&quot;]=85,[&quot;y&quot;]=3.5,[&quot;r&quot;]=6,[&quot;kind&quot;]=&quot;oracle&quot;,[&quot;text&quot;]=&quot;Activeer het mysterie samen met andere spelers.&quot;}
+    },
+    ResourceNames = {[&quot;wood&quot;]=&quot;Hout&quot;,[&quot;stone&quot;]=&quot;Steen&quot;,[&quot;fiber&quot;]=&quot;Vezels&quot;,[&quot;crystal&quot;]=&quot;Kristal&quot;,[&quot;ore&quot;]=&quot;Erts&quot;,[&quot;clay&quot;]=&quot;Klei&quot;,[&quot;herb&quot;]=&quot;Kruiden&quot;,[&quot;berry&quot;]=&quot;Bessen&quot;,[&quot;resin&quot;]=&quot;Hars&quot;,[&quot;shell&quot;]=&quot;Schelpen&quot;},
+    Resources = {
+        {[&quot;id&quot;]=&quot;wood-start&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=13,[&quot;z&quot;]=18},
+        {[&quot;id&quot;]=&quot;stone-start&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=10,[&quot;z&quot;]=24},
+        {[&quot;id&quot;]=&quot;fiber-start&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=1,[&quot;z&quot;]=21},
+        {[&quot;id&quot;]=&quot;wood-meadow&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-18,[&quot;z&quot;]=35},
+        {[&quot;id&quot;]=&quot;stone-meadow&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=4,[&quot;z&quot;]=35},
+        {[&quot;id&quot;]=&quot;fiber-meadow&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-1,[&quot;z&quot;]=34},
+        {[&quot;id&quot;]=&quot;wood-forest&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-79,[&quot;z&quot;]=-8},
+        {[&quot;id&quot;]=&quot;fiber-forest&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-80,[&quot;z&quot;]=-17},
+        {[&quot;id&quot;]=&quot;stone-forest&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-94,[&quot;z&quot;]=-18},
+        {[&quot;id&quot;]=&quot;wood-north&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=21,[&quot;z&quot;]=-62},
+        {[&quot;id&quot;]=&quot;stone-north&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=25,[&quot;z&quot;]=-65},
+        {[&quot;id&quot;]=&quot;fiber-north&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=17,[&quot;z&quot;]=-58},
+        {[&quot;id&quot;]=&quot;wood-coast&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=84,[&quot;z&quot;]=16},
+        {[&quot;id&quot;]=&quot;stone-coast&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=87,[&quot;z&quot;]=11},
+        {[&quot;id&quot;]=&quot;fiber-coast&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=86,[&quot;z&quot;]=20},
+        {[&quot;id&quot;]=&quot;crystal-west&quot;,[&quot;type&quot;]=&quot;crystal&quot;,[&quot;x&quot;]=-166,[&quot;z&quot;]=12,[&quot;realm&quot;]=&quot;deep&quot;},
+        {[&quot;id&quot;]=&quot;crystal-west2&quot;,[&quot;type&quot;]=&quot;crystal&quot;,[&quot;x&quot;]=-181,[&quot;z&quot;]=9,[&quot;realm&quot;]=&quot;deep&quot;},
+        {[&quot;id&quot;]=&quot;crystal-east&quot;,[&quot;type&quot;]=&quot;crystal&quot;,[&quot;x&quot;]=166,[&quot;z&quot;]=59,[&quot;realm&quot;]=&quot;waterfall&quot;},
+        {[&quot;id&quot;]=&quot;crystal-east2&quot;,[&quot;type&quot;]=&quot;crystal&quot;,[&quot;x&quot;]=181,[&quot;z&quot;]=61,[&quot;realm&quot;]=&quot;waterfall&quot;},
+        {[&quot;id&quot;]=&quot;tree-meadow-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=24.65694,[&quot;z&quot;]=36.31761,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=18.76182,[&quot;z&quot;]=20.86874,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-41.43406,[&quot;z&quot;]=23.83165,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-3&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=29.65203,[&quot;z&quot;]=15.34141,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-13.68283,[&quot;z&quot;]=33.01273,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=28.40894,[&quot;z&quot;]=26.17622,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-6&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=8.32701,[&quot;z&quot;]=-39.75435,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-7&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=9.98894,[&quot;z&quot;]=34.54774,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-8&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=41.38365,[&quot;z&quot;]=-8.49158,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-meadow-9&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-4.58082,[&quot;z&quot;]=66.44257,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=39.11371,[&quot;z&quot;]=-27.39635,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=71.40172,[&quot;z&quot;]=-56.01726,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=57.68259,[&quot;z&quot;]=-41.43518,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-3&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=74.60559,[&quot;z&quot;]=-8.37588,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=21.08333,[&quot;z&quot;]=-85.49131,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=112.46205,[&quot;z&quot;]=-5.9695,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-6&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=90.86212,[&quot;z&quot;]=-77.38742,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-7&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=89.72979,[&quot;z&quot;]=-29.92492,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-8&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=77.11492,[&quot;z&quot;]=-26.12,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-pine-9&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=61.25754,[&quot;z&quot;]=-2.46128,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-32.80313,[&quot;z&quot;]=-5.52146,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-41.33248,[&quot;z&quot;]=11.01319,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-29.89975,[&quot;z&quot;]=-36.09621,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-3&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-28.74551,[&quot;z&quot;]=-22.40031,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-39.82092,[&quot;z&quot;]=-12.75662,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-41.89459,[&quot;z&quot;]=-36.57957,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-6&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-83.34027,[&quot;z&quot;]=-48.46363,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-7&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-121.33271,[&quot;z&quot;]=-14.90096,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-8&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-45.10247,[&quot;z&quot;]=-45.06869,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-forest-9&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-61.63987,[&quot;z&quot;]=-27.57434,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=126.39015,[&quot;z&quot;]=1.99563,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=74.06359,[&quot;z&quot;]=94.06064,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=28.34811,[&quot;z&quot;]=85.61874,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-3&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=46.60903,[&quot;z&quot;]=64.302,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=55.2164,[&quot;z&quot;]=35.83626,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=55.64331,[&quot;z&quot;]=43.03357,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-6&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=24.63189,[&quot;z&quot;]=100.94097,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-7&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=79.58916,[&quot;z&quot;]=41.07111,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-8&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=12.53152,[&quot;z&quot;]=84.55114,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-wetland-9&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=17.36299,[&quot;z&quot;]=101.34124,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-93.25542,[&quot;z&quot;]=-73.19971,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-36.05283,[&quot;z&quot;]=-62.48361,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-8.10146,[&quot;z&quot;]=-104.24812,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-3&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-20.17406,[&quot;z&quot;]=-60.9336,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-57.70076,[&quot;z&quot;]=-62.30618,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=18.1755,[&quot;z&quot;]=-111.79027,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-6&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-4.12963,[&quot;z&quot;]=-79.80861,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-alpine-7&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-13.774,[&quot;z&quot;]=-79.64166,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-10.1117,[&quot;z&quot;]=93.22164,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-2.34789,[&quot;z&quot;]=84.7044,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-103.01415,[&quot;z&quot;]=60.4635,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-3&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-39.54767,[&quot;z&quot;]=44.13442,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-115.64458,[&quot;z&quot;]=41.70272,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-52.32787,[&quot;z&quot;]=38.78097,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-6&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-69.95258,[&quot;z&quot;]=58.74738,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-heath-7&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-37.40748,[&quot;z&quot;]=51.96021,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;stone-meadow-1&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=0,[&quot;z&quot;]=8},
+        {[&quot;id&quot;]=&quot;fiber-meadow-3&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=6,[&quot;z&quot;]=7},
+        {[&quot;id&quot;]=&quot;herb-meadow-5&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=5,[&quot;z&quot;]=21},
+        {[&quot;id&quot;]=&quot;stone-meadow-6&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-3,[&quot;z&quot;]=4},
+        {[&quot;id&quot;]=&quot;berry-meadow-7&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=9,[&quot;z&quot;]=17},
+        {[&quot;id&quot;]=&quot;stone-meadow-9&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=5,[&quot;z&quot;]=1},
+        {[&quot;id&quot;]=&quot;shell-meadow-11&quot;,[&quot;type&quot;]=&quot;shell&quot;,[&quot;x&quot;]=-9,[&quot;z&quot;]=3},
+        {[&quot;id&quot;]=&quot;fiber-meadow-12&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-2,[&quot;z&quot;]=28},
+        {[&quot;id&quot;]=&quot;stone-meadow-13&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=6,[&quot;z&quot;]=27},
+        {[&quot;id&quot;]=&quot;berry-meadow-14&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=10,[&quot;z&quot;]=0},
+        {[&quot;id&quot;]=&quot;clay-meadow-16&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=14,[&quot;z&quot;]=4},
+        {[&quot;id&quot;]=&quot;stone-meadow-17&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-6,[&quot;z&quot;]=-3},
+        {[&quot;id&quot;]=&quot;stone-forest-0&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-71,[&quot;z&quot;]=-10},
+        {[&quot;id&quot;]=&quot;berry-forest-1&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-68,[&quot;z&quot;]=-18},
+        {[&quot;id&quot;]=&quot;herb-forest-2&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-65,[&quot;z&quot;]=-9},
+        {[&quot;id&quot;]=&quot;ore-forest-3&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-73,[&quot;z&quot;]=-14},
+        {[&quot;id&quot;]=&quot;fiber-forest-4&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-63,[&quot;z&quot;]=-16},
+        {[&quot;id&quot;]=&quot;berry-forest-5&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-68,[&quot;z&quot;]=-5},
+        {[&quot;id&quot;]=&quot;herb-forest-6&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-59,[&quot;z&quot;]=-12},
+        {[&quot;id&quot;]=&quot;stone-forest-7&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-75,[&quot;z&quot;]=-8},
+        {[&quot;id&quot;]=&quot;clay-forest-8&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=-63,[&quot;z&quot;]=-5},
+        {[&quot;id&quot;]=&quot;berry-forest-9&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-71,[&quot;z&quot;]=-22},
+        {[&quot;id&quot;]=&quot;ore-forest-10&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-63,[&quot;z&quot;]=-22},
+        {[&quot;id&quot;]=&quot;stone-forest-11&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-76,[&quot;z&quot;]=-19},
+        {[&quot;id&quot;]=&quot;herb-forest-12&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-57,[&quot;z&quot;]=-17},
+        {[&quot;id&quot;]=&quot;fiber-forest-13&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-73,[&quot;z&quot;]=-3},
+        {[&quot;id&quot;]=&quot;berry-forest-14&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-58,[&quot;z&quot;]=-7},
+        {[&quot;id&quot;]=&quot;stone-forest-15&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-67,[&quot;z&quot;]=-1},
+        {[&quot;id&quot;]=&quot;ore-forest-16&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-77,[&quot;z&quot;]=-23},
+        {[&quot;id&quot;]=&quot;herb-forest-17&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-54,[&quot;z&quot;]=-11},
+        {[&quot;id&quot;]=&quot;ore-alpine-0&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-55,[&quot;z&quot;]=-90},
+        {[&quot;id&quot;]=&quot;stone-alpine-1&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-47,[&quot;z&quot;]=-86},
+        {[&quot;id&quot;]=&quot;ore-alpine-2&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-55,[&quot;z&quot;]=-99},
+        {[&quot;id&quot;]=&quot;stone-alpine-3&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-58,[&quot;z&quot;]=-96},
+        {[&quot;id&quot;]=&quot;stone-alpine-4&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-52,[&quot;z&quot;]=-84},
+        {[&quot;id&quot;]=&quot;ore-alpine-5&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-52,[&quot;z&quot;]=-102},
+        {[&quot;id&quot;]=&quot;stone-alpine-6&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-56,[&quot;z&quot;]=-85},
+        {[&quot;id&quot;]=&quot;ore-alpine-7&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-42,[&quot;z&quot;]=-85},
+        {[&quot;id&quot;]=&quot;stone-alpine-8&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-61,[&quot;z&quot;]=-91},
+        {[&quot;id&quot;]=&quot;stone-alpine-9&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-48,[&quot;z&quot;]=-81},
+        {[&quot;id&quot;]=&quot;ore-alpine-10&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-61,[&quot;z&quot;]=-99},
+        {[&quot;id&quot;]=&quot;stone-alpine-11&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-60,[&quot;z&quot;]=-85},
+        {[&quot;id&quot;]=&quot;ore-alpine-12&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-42,[&quot;z&quot;]=-81},
+        {[&quot;id&quot;]=&quot;stone-alpine-13&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-54,[&quot;z&quot;]=-80},
+        {[&quot;id&quot;]=&quot;herb-alpine-14&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-42,[&quot;z&quot;]=-106},
+        {[&quot;id&quot;]=&quot;ore-alpine-15&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=-64,[&quot;z&quot;]=-94},
+        {[&quot;id&quot;]=&quot;herb-alpine-16&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-37,[&quot;z&quot;]=-103},
+        {[&quot;id&quot;]=&quot;stone-alpine-17&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-65,[&quot;z&quot;]=-90},
+        {[&quot;id&quot;]=&quot;stone-pine-0&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=72,[&quot;z&quot;]=-62},
+        {[&quot;id&quot;]=&quot;ore-pine-1&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=66,[&quot;z&quot;]=-59},
+        {[&quot;id&quot;]=&quot;fiber-pine-2&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=72,[&quot;z&quot;]=-58},
+        {[&quot;id&quot;]=&quot;berry-pine-3&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=78,[&quot;z&quot;]=-61},
+        {[&quot;id&quot;]=&quot;stone-pine-4&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=62,[&quot;z&quot;]=-57},
+        {[&quot;id&quot;]=&quot;ore-pine-5&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=74,[&quot;z&quot;]=-54},
+        {[&quot;id&quot;]=&quot;herb-pine-6&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=60,[&quot;z&quot;]=-65},
+        {[&quot;id&quot;]=&quot;stone-pine-7&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=67,[&quot;z&quot;]=-51},
+        {[&quot;id&quot;]=&quot;berry-pine-8&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=79,[&quot;z&quot;]=-56},
+        {[&quot;id&quot;]=&quot;ore-pine-9&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=60,[&quot;z&quot;]=-70},
+        {[&quot;id&quot;]=&quot;fiber-pine-10&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=73,[&quot;z&quot;]=-49},
+        {[&quot;id&quot;]=&quot;herb-pine-11&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=61,[&quot;z&quot;]=-51},
+        {[&quot;id&quot;]=&quot;stone-pine-12&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=67,[&quot;z&quot;]=-47},
+        {[&quot;id&quot;]=&quot;ore-pine-13&quot;,[&quot;type&quot;]=&quot;ore&quot;,[&quot;x&quot;]=60,[&quot;z&quot;]=-75},
+        {[&quot;id&quot;]=&quot;berry-pine-14&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=78,[&quot;z&quot;]=-47},
+        {[&quot;id&quot;]=&quot;stone-pine-15&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=63,[&quot;z&quot;]=-46},
+        {[&quot;id&quot;]=&quot;fiber-pine-16&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=73,[&quot;z&quot;]=-44},
+        {[&quot;id&quot;]=&quot;herb-pine-17&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=57,[&quot;z&quot;]=-48},
+        {[&quot;id&quot;]=&quot;herb-heath-0&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-65,[&quot;z&quot;]=72},
+        {[&quot;id&quot;]=&quot;fiber-heath-1&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-68,[&quot;z&quot;]=67},
+        {[&quot;id&quot;]=&quot;berry-heath-2&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-65,[&quot;z&quot;]=76},
+        {[&quot;id&quot;]=&quot;stone-heath-3&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-74,[&quot;z&quot;]=68},
+        {[&quot;id&quot;]=&quot;herb-heath-4&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-68,[&quot;z&quot;]=80},
+        {[&quot;id&quot;]=&quot;berry-heath-5&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-66,[&quot;z&quot;]=63},
+        {[&quot;id&quot;]=&quot;fiber-heath-6&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-63,[&quot;z&quot;]=80},
+        {[&quot;id&quot;]=&quot;stone-heath-7&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-71,[&quot;z&quot;]=63},
+        {[&quot;id&quot;]=&quot;clay-heath-8&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=-79,[&quot;z&quot;]=68},
+        {[&quot;id&quot;]=&quot;herb-heath-9&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-57,[&quot;z&quot;]=68},
+        {[&quot;id&quot;]=&quot;berry-heath-10&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-67,[&quot;z&quot;]=84},
+        {[&quot;id&quot;]=&quot;stone-heath-11&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-77,[&quot;z&quot;]=64},
+        {[&quot;id&quot;]=&quot;clay-heath-12&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=-58,[&quot;z&quot;]=81},
+        {[&quot;id&quot;]=&quot;herb-heath-13&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-58,[&quot;z&quot;]=62},
+        {[&quot;id&quot;]=&quot;berry-heath-14&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=-54,[&quot;z&quot;]=74},
+        {[&quot;id&quot;]=&quot;fiber-heath-15&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=-61,[&quot;z&quot;]=84},
+        {[&quot;id&quot;]=&quot;stone-heath-16&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=-73,[&quot;z&quot;]=59},
+        {[&quot;id&quot;]=&quot;herb-heath-17&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=-61,[&quot;z&quot;]=59},
+        {[&quot;id&quot;]=&quot;clay-wetland-0&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=80,[&quot;z&quot;]=67},
+        {[&quot;id&quot;]=&quot;fiber-wetland-1&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=69,[&quot;z&quot;]=66},
+        {[&quot;id&quot;]=&quot;herb-wetland-2&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=77,[&quot;z&quot;]=61},
+        {[&quot;id&quot;]=&quot;clay-wetland-3&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=83,[&quot;z&quot;]=63},
+        {[&quot;id&quot;]=&quot;berry-wetland-4&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=69,[&quot;z&quot;]=61},
+        {[&quot;id&quot;]=&quot;shell-wetland-5&quot;,[&quot;type&quot;]=&quot;shell&quot;,[&quot;x&quot;]=86,[&quot;z&quot;]=66},
+        {[&quot;id&quot;]=&quot;herb-wetland-6&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=80,[&quot;z&quot;]=58},
+        {[&quot;id&quot;]=&quot;stone-wetland-7&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=63,[&quot;z&quot;]=61},
+        {[&quot;id&quot;]=&quot;shell-wetland-8&quot;,[&quot;type&quot;]=&quot;shell&quot;,[&quot;x&quot;]=90,[&quot;z&quot;]=68},
+        {[&quot;id&quot;]=&quot;fiber-wetland-9&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=75,[&quot;z&quot;]=55},
+        {[&quot;id&quot;]=&quot;clay-wetland-10&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=87,[&quot;z&quot;]=60},
+        {[&quot;id&quot;]=&quot;herb-wetland-11&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=66,[&quot;z&quot;]=57},
+        {[&quot;id&quot;]=&quot;shell-wetland-12&quot;,[&quot;type&quot;]=&quot;shell&quot;,[&quot;x&quot;]=92,[&quot;z&quot;]=72},
+        {[&quot;id&quot;]=&quot;stone-wetland-13&quot;,[&quot;type&quot;]=&quot;stone&quot;,[&quot;x&quot;]=91,[&quot;z&quot;]=62},
+        {[&quot;id&quot;]=&quot;fiber-wetland-14&quot;,[&quot;type&quot;]=&quot;fiber&quot;,[&quot;x&quot;]=84,[&quot;z&quot;]=55},
+        {[&quot;id&quot;]=&quot;clay-wetland-15&quot;,[&quot;type&quot;]=&quot;clay&quot;,[&quot;x&quot;]=81,[&quot;z&quot;]=52},
+        {[&quot;id&quot;]=&quot;berry-wetland-16&quot;,[&quot;type&quot;]=&quot;berry&quot;,[&quot;x&quot;]=58,[&quot;z&quot;]=63},
+        {[&quot;id&quot;]=&quot;herb-wetland-17&quot;,[&quot;type&quot;]=&quot;herb&quot;,[&quot;x&quot;]=61,[&quot;z&quot;]=57},
+        {[&quot;id&quot;]=&quot;tree-more-meadow-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-36.37586,[&quot;z&quot;]=26.4274,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-meadow-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=28.45706,[&quot;z&quot;]=37.78949,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-meadow-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=5.72017,[&quot;z&quot;]=-38.08969,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-meadow-3&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=21.3,[&quot;z&quot;]=0.05569,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=107.6714,[&quot;z&quot;]=-2.74687,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=79.79186,[&quot;z&quot;]=-49.90582,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=21.75702,[&quot;z&quot;]=-36.9399,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-3&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=78.20119,[&quot;z&quot;]=-9.06645,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=74.09849,[&quot;z&quot;]=-24.90287,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=92.55088,[&quot;z&quot;]=-28.37709,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-6&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=124.51489,[&quot;z&quot;]=-16.11682,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-7&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=73.12031,[&quot;z&quot;]=-46.00585,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-8&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=121.97395,[&quot;z&quot;]=0.92139,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-9&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=57.97137,[&quot;z&quot;]=-51.31554,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-10&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=113.17614,[&quot;z&quot;]=-31.86198,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-11&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=86.33432,[&quot;z&quot;]=-25.85209,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-12&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=105.40544,[&quot;z&quot;]=-28.63017,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-13&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=63.69231,[&quot;z&quot;]=-54.06838,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-14&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=33.52403,[&quot;z&quot;]=-112.58137,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-15&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=101.77681,[&quot;z&quot;]=-26.08929,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-16&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=44.9686,[&quot;z&quot;]=-85.98787,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-17&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=21.54399,[&quot;z&quot;]=-67.26512,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-18&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=101.51894,[&quot;z&quot;]=-16.9959,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-19&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=116.57957,[&quot;z&quot;]=-20.65125,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-20&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=118.26919,[&quot;z&quot;]=-8.06498,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-21&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=103.69781,[&quot;z&quot;]=-22.65599,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-22&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=97.13947,[&quot;z&quot;]=-24.17441,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-23&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=81.73283,[&quot;z&quot;]=-29.89232,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-24&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=121.65477,[&quot;z&quot;]=-21.75276,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-25&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=120.29085,[&quot;z&quot;]=-33.02215,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-26&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=60.50193,[&quot;z&quot;]=-7.34466,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-27&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=82.55417,[&quot;z&quot;]=-0.93989,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-28&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=80.59677,[&quot;z&quot;]=-26.54241,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-29&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=95.44279,[&quot;z&quot;]=-29.62234,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-30&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=38.05647,[&quot;z&quot;]=-95.76848,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-31&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=106.05402,[&quot;z&quot;]=-18.56641,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-32&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=98.69344,[&quot;z&quot;]=-14.47274,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-33&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=109.33928,[&quot;z&quot;]=-17.22418,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-34&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=53.07243,[&quot;z&quot;]=-71.21982,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-35&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=93.50254,[&quot;z&quot;]=-37.66353,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-36&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=86.42759,[&quot;z&quot;]=-7.84751,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-37&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=118.38576,[&quot;z&quot;]=-14.55399,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-38&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=110.63697,[&quot;z&quot;]=-2.42587,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-39&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=24.8446,[&quot;z&quot;]=-81.81906,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-40&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=121.5707,[&quot;z&quot;]=-17.83067,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-41&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=111.48018,[&quot;z&quot;]=-12.94369,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-pine-42&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=67.82503,[&quot;z&quot;]=-52.77517,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-36.23751,[&quot;z&quot;]=-4.10962,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-28.30401,[&quot;z&quot;]=-46.09562,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-70.73686,[&quot;z&quot;]=-14.75992,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-3&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-103.02358,[&quot;z&quot;]=-42.14501,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-64.52682,[&quot;z&quot;]=-2.57805,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-5&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-94.94426,[&quot;z&quot;]=20.1988,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-6&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-64.38445,[&quot;z&quot;]=12.8768,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-7&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-66.10148,[&quot;z&quot;]=-47.38185,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-8&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-116.76282,[&quot;z&quot;]=9.59372,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-9&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-76.3836,[&quot;z&quot;]=8.2117,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-10&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-89.1672,[&quot;z&quot;]=-52.70028,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-11&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-87.05244,[&quot;z&quot;]=-48.84132,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-12&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-64.84122,[&quot;z&quot;]=-14.16755,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-13&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-83.05235,[&quot;z&quot;]=-20.10619,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-14&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-97.69559,[&quot;z&quot;]=6.06126,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-15&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-123.67088,[&quot;z&quot;]=14.14076,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-16&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-48.03781,[&quot;z&quot;]=1.10005,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-17&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-83.74331,[&quot;z&quot;]=-16.96447,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-18&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-100.63047,[&quot;z&quot;]=-56.98652,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-19&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-89.22972,[&quot;z&quot;]=-39.01612,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-20&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-43.82084,[&quot;z&quot;]=3.47952,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-21&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-107.2889,[&quot;z&quot;]=23.30152,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-22&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-123.21907,[&quot;z&quot;]=7.66,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-23&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-120.87296,[&quot;z&quot;]=-33.80815,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-24&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-85.2934,[&quot;z&quot;]=-22.48579,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-25&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-107.16246,[&quot;z&quot;]=-17.00167,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-26&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-74.1122,[&quot;z&quot;]=-19.93222,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-27&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-36.28755,[&quot;z&quot;]=-36.03708,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-28&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-107.86545,[&quot;z&quot;]=-46.29255,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-29&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-102.64237,[&quot;z&quot;]=29.00487,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-30&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-54.20581,[&quot;z&quot;]=-14.3528,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-31&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-96.66324,[&quot;z&quot;]=-43.66148,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-32&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-105.38488,[&quot;z&quot;]=-6.57546,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-33&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-44.32298,[&quot;z&quot;]=9.89746,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-34&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-110.28151,[&quot;z&quot;]=-5.60643,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-35&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-56.58341,[&quot;z&quot;]=-49.7977,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-36&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-32.8329,[&quot;z&quot;]=-31.76461,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-37&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-118.25673,[&quot;z&quot;]=16.45158,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-38&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-59.93435,[&quot;z&quot;]=-17.16912,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-39&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-52.48386,[&quot;z&quot;]=5.67198,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-40&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-80.98385,[&quot;z&quot;]=9.40389,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-41&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-65.95239,[&quot;z&quot;]=-20.86822,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-42&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-19.43275,[&quot;z&quot;]=-42.6506,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-43&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-79.9312,[&quot;z&quot;]=-55.13581,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-44&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-45.67426,[&quot;z&quot;]=18.61009,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-45&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-50.32574,[&quot;z&quot;]=18.61009,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-46&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-53.88897,[&quot;z&quot;]=21.6,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-47&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-54.69669,[&quot;z&quot;]=26.18081,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-48&quot;,[&quot;type&quot;]=&quot;resin&quot;,[&quot;x&quot;]=-79.8,[&quot;z&quot;]=-41,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-49&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-70.2,[&quot;z&quot;]=-41,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-forest-50&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-68.1,[&quot;z&quot;]=-38.6,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-wetland-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=53.11176,[&quot;z&quot;]=105.8496,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-wetland-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=50.72217,[&quot;z&quot;]=100.04251,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-wetland-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=69.1,[&quot;z&quot;]=43.63064,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-wetland-3&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=59.8,[&quot;z&quot;]=49,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-wetland-4&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=60.63064,[&quot;z&quot;]=52.1,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-alpine-0&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-10.40186,[&quot;z&quot;]=-110.50959,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-alpine-1&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-21.23435,[&quot;z&quot;]=-54.7632,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-alpine-2&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-4.81902,[&quot;z&quot;]=-100.41331,[&quot;natural&quot;]=true},
+        {[&quot;id&quot;]=&quot;tree-more-alpine-3&quot;,[&quot;type&quot;]=&quot;wood&quot;,[&quot;x&quot;]=-33.22591,[&quot;z&quot;]=-56.98281,[&quot;natural&quot;]=true}
+    },
+    Recipes = {
+        {[&quot;id&quot;]=&quot;axe&quot;,[&quot;name&quot;]=&quot;Bosbijl&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=3,[&quot;stone&quot;]=2,[&quot;fiber&quot;]=1},[&quot;tool&quot;]=&quot;axe&quot;,[&quot;desc&quot;]=&quot;Verzamel 2 extra hout of hars per oogst.&quot;},
+        {[&quot;id&quot;]=&quot;pick&quot;,[&quot;name&quot;]=&quot;Bergbeitel&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=2,[&quot;stone&quot;]=4,[&quot;fiber&quot;]=1},[&quot;tool&quot;]=&quot;pick&quot;,[&quot;desc&quot;]=&quot;Verzamel 2 extra steen, erts, klei of kristal.&quot;},
+        {[&quot;id&quot;]=&quot;planks&quot;,[&quot;name&quot;]=&quot;Houten bouwpakket&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=3},[&quot;materials&quot;]=4,[&quot;desc&quot;]=&quot;+4 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;masonry&quot;,[&quot;name&quot;]=&quot;Steenbouwpakket&quot;,[&quot;cost&quot;]={[&quot;stone&quot;]=3},[&quot;materials&quot;]=4,[&quot;desc&quot;]=&quot;+4 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;woven&quot;,[&quot;name&quot;]=&quot;Versterkt bouwpakket&quot;,[&quot;cost&quot;]={[&quot;wood&quot;]=2,[&quot;stone&quot;]=2,[&quot;fiber&quot;]=2},[&quot;materials&quot;]=9,[&quot;desc&quot;]=&quot;+9 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;brick&quot;,[&quot;name&quot;]=&quot;Gebakken kleipakket&quot;,[&quot;cost&quot;]={[&quot;clay&quot;]=3,[&quot;stone&quot;]=1},[&quot;materials&quot;]=6,[&quot;desc&quot;]=&quot;+6 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;metalwork&quot;,[&quot;name&quot;]=&quot;Metalen versteviging&quot;,[&quot;cost&quot;]={[&quot;ore&quot;]=3,[&quot;wood&quot;]=1},[&quot;materials&quot;]=10,[&quot;desc&quot;]=&quot;+10 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;resinwood&quot;,[&quot;name&quot;]=&quot;Harsbehandeld hout&quot;,[&quot;cost&quot;]={[&quot;resin&quot;]=2,[&quot;wood&quot;]=2},[&quot;materials&quot;]=8,[&quot;desc&quot;]=&quot;+8 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;garden&quot;,[&quot;name&quot;]=&quot;Tuin- en plantpakket&quot;,[&quot;cost&quot;]={[&quot;herb&quot;]=2,[&quot;berry&quot;]=2,[&quot;fiber&quot;]=1},[&quot;materials&quot;]=7,[&quot;desc&quot;]=&quot;+7 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;mosaic&quot;,[&quot;name&quot;]=&quot;Schelpenmozaïek-pakket&quot;,[&quot;cost&quot;]={[&quot;shell&quot;]=3,[&quot;clay&quot;]=2},[&quot;materials&quot;]=9,[&quot;desc&quot;]=&quot;+9 bouwmaterialen&quot;},
+        {[&quot;id&quot;]=&quot;astral&quot;,[&quot;name&quot;]=&quot;Kristallen bouwpakket&quot;,[&quot;cost&quot;]={[&quot;stone&quot;]=2,[&quot;crystal&quot;]=2},[&quot;materials&quot;]=12,[&quot;desc&quot;]=&quot;+12 bouwmaterialen&quot;}
+    },
+    Seasons = {
+        &quot;Lente&quot;,
+        &quot;Zomer&quot;,
+        &quot;Herfst&quot;,
+        &quot;Winter&quot;
+    }
+}
+</ProtectedString></Properties></Item><Item class="ModuleScript" referent="RBX6"><Properties><string name="Name">World</string><ProtectedString name="Source">local World = {}
+local Terrain = workspace.Terrain
+local Lighting = game:GetService(&quot;Lighting&quot;)
+local scale = 4
+local rng = Random.new(8392)
+local root
+local colors = {
+    wood = Color3.fromRGB(105, 78, 50), resin = Color3.fromRGB(164, 112, 51),
+    stone = Color3.fromRGB(112, 121, 127), ore = Color3.fromRGB(67, 87, 98),
+    crystal = Color3.fromRGB(103, 221, 239), clay = Color3.fromRGB(146, 98, 71),
+    herb = Color3.fromRGB(62, 132, 75), berry = Color3.fromRGB(148, 57, 91),
+    fiber = Color3.fromRGB(103, 151, 81), shell = Color3.fromRGB(223, 208, 178),
+}
+local function part(parent, name, size, cf, material, color, collide)
+    local p = Instance.new(&quot;Part&quot;)
+    p.Name, p.Size, p.CFrame, p.Material, p.Color = name, size, cf, material, color
+    p.Anchored, p.CanCollide = true, collide ~= false
+    p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+    p.Parent = parent
+    return p
+end
+World.Part = part
+local function model(name, parent)
+    local m = Instance.new(&quot;Model&quot;)
+    m.Name, m.Parent = name, parent
+    return m
+end
+local function height(x,z)
+    local bx,bz=x/scale,z/scale
+    if math.abs(bx)&gt;145 or math.abs(bz)&gt;127 then return 0 end
+    for _, lot in ipairs(World.Data.Lots) do
+        if math.abs(bx-lot.x)&lt;=lot.w/2+3 and math.abs(bz-lot.z)&lt;=lot.d/2+3 then
+            return math.floor(12+lot.y*2)
+        end
+    end
+    local h=22+math.noise(x/145,z/145,2)*19+math.noise(x/45,z/45,8)*5
+    local mountain=math.exp(-((bx+48)^2/950+(bz+94)^2/350))
+    h=h+mountain*76
+    local lake=((bx-20)/17)^2+((bz-12)/12)^2
+    if lake&lt;1 then h=5+8*lake end
+    return math.max(3, h)
+end
+World.Height = height
+function World.Surface(x,z)
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Include
+    params.FilterDescendantsInstances={Terrain}
+    params.IgnoreWater=true
+    local hit=workspace:Raycast(Vector3.new(x,400,z),Vector3.new(0,-600,0),params)
+    return hit and hit.Position.Y or height(x,z)
+end
+function World.Prompt(p,text,object,handler)
+    local prompt=Instance.new(&quot;ProximityPrompt&quot;)
+    prompt.ActionText, prompt.ObjectText = text, object
+    prompt.MaxActivationDistance, prompt.HoldDuration = 11, 0.35
+    prompt.RequiresLineOfSight = false
+    prompt.Parent=p
+    prompt.Triggered:Connect(function(player)
+        local char=player.Character
+        local hrp=char and char:FindFirstChild(&quot;HumanoidRootPart&quot;)
+        if hrp and (hrp.Position-p.Position).Magnitude&lt;=15 then handler(player,p) end
+    end)
+    return prompt
+end
+local function light(p,color,range,brightness)
+    local l=Instance.new(&quot;PointLight&quot;)
+    l.Color,l.Range,l.Brightness=color,range,brightness
+    l.Shadows=true
+    l.Parent=p
+end
+local function tree(parent,x,y,z,h,tint)
+    local m=model(&quot;Eik&quot;,parent)
+    local trunk=part(m,&quot;Stam&quot;,Vector3.new(2.4,h,2.4),CFrame.new(x,y+h/2,z),Enum.Material.Wood,Color3.fromRGB(91,67,48))
+    trunk.Shape=Enum.PartType.Cylinder
+    trunk.Size=Vector3.new(h,2.4,2.4)
+    trunk.CFrame=CFrame.new(x,y+h/2,z)*CFrame.Angles(0,0,math.pi/2)
+    for i=1,5 do
+        local px=x+rng:NextNumber(-3.3,3.3)
+        local pz=z+rng:NextNumber(-3.3,3.3)
+        local p=part(m,&quot;Kruin&quot;,Vector3.new(8+i*.4,6,8+i*.4),CFrame.new(px,y+h+rng:NextNumber(-2,3),pz),Enum.Material.LeafyGrass,tint,false)
+        p.Shape=Enum.PartType.Ball
+        p.CanQuery=false
+    end
+    return trunk
+end
+local function monument(name,x,y,z,color,parent)
+    local m=model(name,parent)
+    local stone=Color3.fromRGB(121,132,131)
+    part(m,&quot;Fundering&quot;,Vector3.new(18,1,16),CFrame.new(x,y+.5,z),Enum.Material.Slate,stone)
+    for side=-1,1,2 do
+        for depth=-1,1,2 do
+            part(m,&quot;Pilaar&quot;,Vector3.new(2.2,12,2.2),CFrame.new(x+side*7,y+6.5,z+depth*5),Enum.Material.Marble,stone)
+            part(m,&quot;Kapiteel&quot;,Vector3.new(3.2,1.3,3.2),CFrame.new(x+side*7,y+12.6,z+depth*5),Enum.Material.Marble,stone)
+        end
+    end
+    part(m,&quot;Dwarsbalk&quot;,Vector3.new(17,2,2.5),CFrame.new(x,y+14,z-5),Enum.Material.Slate,stone)
+    local rune=part(m,&quot;Runesteen&quot;,Vector3.new(2.4,4,2.4),CFrame.new(x,y+3,z)*CFrame.Angles(0,math.pi/4,math.rad(15)),Enum.Material.Neon,color,false)
+    light(rune,color,15,1.2)
+    return rune
+end
+local function mark(name,x,z,callback,color)
+    local y=World.Surface(x,z)
+    if y&lt;16 or math.abs(x)&gt;555 or math.abs(z)&gt;490 then
+        y=20
+        Terrain:FillBall(Vector3.new(x,9,z),17,Enum.Material.Rock)
+        Terrain:FillBlock(CFrame.new(x,18,z),Vector3.new(28,4,26),Enum.Material.Grass)
+    end
+    local p=monument(name,x,y,z,color or Color3.fromRGB(112,219,207),root)
+    World.Prompt(p,&quot;Ontdekken&quot;,name,callback)
+    return Vector3.new(x,y+5,z+12)
+end
+local function setupLighting()
+    Lighting.ClockTime=8.5
+    Lighting.Brightness=2.2
+    Lighting.GlobalShadows=true
+    Lighting.Ambient=Color3.fromRGB(94,103,116)
+    Lighting.OutdoorAmbient=Color3.fromRGB(135,143,148)
+    local atmosphere=Instance.new(&quot;Atmosphere&quot;)
+    atmosphere.Name=&quot;AetheriaAtmosphere&quot;
+    atmosphere.Density,atmosphere.Haze,atmosphere.Glare=0.28,1.3,0.22
+    atmosphere.Color,atmosphere.Decay=Color3.fromRGB(200,218,237),Color3.fromRGB(123,143,165)
+    atmosphere.Parent=Lighting
+    local grade=Instance.new(&quot;ColorCorrectionEffect&quot;)
+    grade.Name=&quot;AetheriaGrade&quot;
+    grade.Contrast,grade.Saturation,grade.TintColor=.08,-.04,Color3.fromRGB(255,244,226)
+    grade.Parent=Lighting
+    local bloom=Instance.new(&quot;BloomEffect&quot;)
+    bloom.Name=&quot;AetheriaBloom&quot;
+    bloom.Intensity,bloom.Size,bloom.Threshold=.18,32,1.4
+    bloom.Parent=Lighting
+    local sun=Instance.new(&quot;SunRaysEffect&quot;)
+    sun.Intensity,sun.Spread=.09,.7
+    sun.Parent=Lighting
+    local clouds=Instance.new(&quot;Clouds&quot;)
+    clouds.Cover,clouds.Density=.37,.48
+    clouds.Parent=Terrain
+    Terrain.WaterColor=Color3.fromRGB(39,112,135)
+    Terrain.WaterTransparency=.24
+    Terrain.WaterReflectance=.55
+    Terrain.WaterWaveSize=.18
+    Terrain.WaterWaveSpeed=11
+    task.spawn(function()
+        local tickCount=0
+        while true do
+            task.wait(2)
+            tickCount+=1
+            Lighting.ClockTime=(8.5+tickCount/45)%24
+            local weather=math.floor(tickCount/150)%3
+            atmosphere.Density=({.28,.48,.36})[weather+1]
+            clouds.Cover=({.37,.8,.58})[weather+1]
+            workspace:SetAttribute(&quot;AetheriaWeather&quot;,({&quot;Helder&quot;,&quot;Mist&quot;,&quot;Bewolkt&quot;})[weather+1])
+            workspace:SetAttribute(&quot;AetheriaSeason&quot;,World.Data.Seasons[math.floor(tickCount/1200)%4+1])
+        end
+    end)
+end
+function World.Build(data, handlers)
+    World.Data=data
+    assert(not workspace:FindFirstChild(&quot;AetheriaWorld&quot;),&quot;AetheriaWorld exists; use a separate Roblox place&quot;)
+    root=Instance.new(&quot;Folder&quot;)
+    root.Name,root.Parent=&quot;AetheriaWorld&quot;,workspace
+    World.Root=root
+    local builds=Instance.new(&quot;Folder&quot;)
+    builds.Name,builds.Parent=&quot;Constructions&quot;,root
+    World.Builds=builds
+    setupLighting()
+    -- A bounded region, generated once per server. No terrain clearing or asset downloads.
+    Terrain:FillBlock(CFrame.new(0,-2,0),Vector3.new(1320,32,1160),Enum.Material.Water)
+    for x=-560,560,16 do
+        for z=-496,496,16 do
+            if (x/620)^2+(z/565)^2&lt;1.12 then
+                local y=height(x,z)
+                local mat=y&gt;74 and Enum.Material.Snow or y&gt;48 and Enum.Material.Rock or y&lt;15 and Enum.Material.Sand or Enum.Material.Grass
+                Terrain:FillBlock(CFrame.new(x,(y-20)/2,z),Vector3.new(16,y+20,16),mat)
+            end
+        end
+        if x%64==0 then task.wait() end
+    end
+    -- Flatten every canonical editable plot to a stable, known surface.
+    World.Lots={}
+    for i,lot in ipairs(data.Lots) do
+        local x,z=lot.x*scale,lot.z*scale
+        local y=math.floor(12+lot.y*2)
+        Terrain:FillBlock(CFrame.new(x,(y-20)/2,z),Vector3.new(lot.w*scale,y+20,lot.d*scale),Enum.Material.Ground)
+        local floor=part(root,lot.name,Vector3.new(lot.w*scale,1,lot.d*scale),CFrame.new(x,y+1,z),Enum.Material.Ground,Color3.fromRGB(114,125,83))
+        World.Lots[i]={x=x,z=z,w=floor.Size.X,d=floor.Size.Z,y=floor.Position.Y+.5}
+    end
+    World.Travel={}
+    local spawnPos=Vector3.new(16,World.Surface(16,56)+5,56)
+    World.Travel.start=spawnPos
+    local spawn=Instance.new(&quot;SpawnLocation&quot;)
+    spawn.Name,spawn.Size,spawn.Anchored,spawn.Neutral=&quot;AetheriaSpawn&quot;,Vector3.new(8,1,8),true,true
+    spawn.Position=spawnPos-Vector3.new(0,3.8,0)
+    spawn.Transparency=.65
+    spawn.Parent=root
+    World.Spawn=spawn
+    local forest=Instance.new(&quot;Folder&quot;)
+    forest.Name,forest.Parent=&quot;Bos&quot;,root
+    for i=1,160 do
+        local x,z=rng:NextNumber(-455,455),rng:NextNumber(-400,400)
+        local y=World.Surface(x,z)
+        local free=y&gt;17 and y&lt;61 and (Vector2.new(x,z)-Vector2.new(16,56)).Magnitude&gt;40
+        for _,lot in ipairs(World.Lots) do if math.abs(x-lot.x)&lt;lot.w/2+6 and math.abs(z-lot.z)&lt;lot.d/2+6 then free=false end end
+        for _,t in ipairs(data.Temples) do if (Vector2.new(x,z)-Vector2.new(t.x*scale,t.z*scale)).Magnitude&lt;16 then free=false end end
+        if free then tree(forest,x,y,z,rng:NextNumber(13,25),Color3.fromHSV(rng:NextNumber(.23,.36),.45,.42)) end
+    end
+    for _,realm in ipairs(data.Realms) do
+        if realm.id~=&quot;home&quot; then
+            local x,z=realm.x*scale,realm.z*scale
+            local sky=realm.id==&quot;sky&quot; or realm.id==&quot;ship&quot; or realm.id==&quot;tree&quot;
+            local y=sky and 95+realm.y*2 or 25
+            Terrain:FillBlock(CFrame.new(x,y-8,z),Vector3.new(realm.w*scale,16,realm.d*scale),sky and Enum.Material.Rock or Enum.Material.Slate)
+            if realm.id==&quot;deep&quot; or realm.id==&quot;waterfall&quot; then
+                local w,d=realm.w*scale,realm.d*scale
+                Terrain:FillBlock(CFrame.new(x,y+20,z-d/2),Vector3.new(w,40,12),Enum.Material.Rock)
+                Terrain:FillBlock(CFrame.new(x,y+20,z+d/2),Vector3.new(w,40,12),Enum.Material.Rock)
+                Terrain:FillBlock(CFrame.new(x,y+42,z),Vector3.new(w,12,d),Enum.Material.Rock)
+            end
+            local color=Color3.fromHex(realm.color)
+            local p=monument(realm.name,x,y,z,color,root)
+            World.Travel[realm.id]=Vector3.new(x,y+5,z+12)
+            World.Prompt(p,&quot;Terug naar vallei&quot;,realm.name,function(player) handlers.travel(player,&quot;start&quot;) end)
+            local gx,gz=realm.gate.x*scale,realm.gate.z*scale
+            local gy=World.Surface(gx,gz)
+            local gate=monument(&quot;Poort naar &quot;..realm.name,gx,gy,gz,color,root)
+            World.Prompt(gate,&quot;Reizen&quot;,realm.name,function(player) handlers.travel(player,realm.id) end)
+        end
+    end
+    for _,s in ipairs(data.Expeditions) do
+        local id=s.id
+        World.Travel[id]=mark(s.name,s.x*scale,s.z*scale,function(p) handlers.discover(p,id,s.name) end)
+    end
+    World.Travel.emerald=mark(&quot;Smaragdeiland&quot;,99*scale,30*scale,function(p) handlers.discover(p,&quot;emerald&quot;,&quot;Smaragdeiland&quot;) end,Color3.fromRGB(91,224,151))
+    for _,t in ipairs(data.Temples) do
+        local id=t.id
+        mark(&quot;Tempel van &quot;..t.name,t.x*scale,t.z*scale,function(p,stone) handlers.temple(p,id,stone) end,Color3.fromRGB(231,188,112))
+    end
+    for _,n in ipairs(data.Npcs) do
+        local x,z=n.x*scale,n.z*scale
+        local y=World.Surface(x,z)
+        local m=model(n.name,root)
+        local body=part(m,&quot;Gewaad&quot;,Vector3.new(2.5,4,1.8),CFrame.new(x,y+2,z),Enum.Material.Fabric,Color3.fromRGB(84,125,125),false)
+        local head=part(m,&quot;Hoofd&quot;,Vector3.new(1.7,1.7,1.7),CFrame.new(x,y+4.8,z),Enum.Material.SmoothPlastic,Color3.fromRGB(198,163,129),false)
+        head.Shape=Enum.PartType.Ball
+        World.Prompt(body,&quot;Praten&quot;,n.name,function(p) handlers.npc(p,n.id) end)
+    end
+    local f=data.Sites.fish
+    local fx,fz=f.x*scale,f.z*scale
+    local fy=math.max(15,World.Surface(fx,fz))
+    local pier=part(root,&quot;Vissteiger&quot;,Vector3.new(13,1,7),CFrame.new(fx,fy+.5,fz),Enum.Material.WoodPlanks,Color3.fromRGB(117,87,56))
+    World.Prompt(pier,&quot;Vissen&quot;,&quot;Vissteiger&quot;,handlers.fish)
+    local garden=data.Sites.garden
+    local gx,gz=garden.x*scale+8,garden.z*scale
+    local gy=World.Surface(gx,gz)
+    local bed=part(root,&quot;Kruidentuin&quot;,Vector3.new(9,.7,6),CFrame.new(gx,gy+.35,gz),Enum.Material.Ground,Color3.fromRGB(95,65,41))
+    World.Prompt(bed,&quot;Planten / oogsten&quot;,&quot;Kruidentuin&quot;,handlers.garden)
+    local camp=World.Travel.camp
+    if camp then
+        local center=camp+Vector3.new(12,-4,0)
+        local hearth=part(root,&quot;Kampvuur&quot;,Vector3.new(3,1,3),CFrame.new(center),Enum.Material.Cobblestone,Color3.fromRGB(92,81,69))
+        local fire=Instance.new(&quot;Fire&quot;) fire.Size=4 fire.Heat=3 fire.Parent=hearth
+        light(hearth,Color3.fromRGB(255,168,77),18,2)
+        local seat=Instance.new(&quot;Seat&quot;) seat.Name=&quot;Rustbank&quot; seat.Size=Vector3.new(4,1,2) seat.Anchored=true seat.Position=center+Vector3.new(0,1.1,5) seat.Material=Enum.Material.WoodPlanks seat.Parent=root
+    end
+    local resources=Instance.new(&quot;Folder&quot;)
+    resources.Name,resources.Parent=&quot;Grondstoffen&quot;,root
+    for _,n in ipairs(data.Resources) do
+        local x,z=n.x*scale,n.z*scale
+        local y=World.Surface(x,z)
+        if n.realm==&quot;deep&quot; or n.realm==&quot;waterfall&quot; then y=25 end
+        local nearPlot=false
+        for _,lot in ipairs(World.Lots) do
+            if math.abs(x-lot.x)&lt;lot.w/2+2 and math.abs(z-lot.z)&lt;lot.d/2+2 then nearPlot=true break end
+        end
+        if not nearPlot and y&gt;14 then
+            local p
+            if n.type==&quot;wood&quot; or n.type==&quot;resin&quot; then
+                p=tree(resources,x,y,z,12,Color3.fromRGB(69,113,72))
+            else
+                local material=n.type==&quot;crystal&quot; and Enum.Material.Neon or Enum.Material.Slate
+                p=part(resources,n.id,Vector3.new(2.8,2.5,2.5),CFrame.new(x,y+1.25,z)*CFrame.Angles(.15,.55,.3),material,colors[n.type] or Color3.new(1,1,1))
+            end
+            p:SetAttribute(&quot;ResourceId&quot;,n.id)
+            World.Prompt(p,&quot;Verzamelen&quot;,data.ResourceNames[n.type],function(player) handlers.gather(player,n) end)
+        end
+    end
+    return World
+end
+return World
+</ProtectedString></Properties></Item><Item class="Script" referent="RBX5"><Properties><string name="Name">Main</string><ProtectedString name="Source">local Players=game:GetService(&quot;Players&quot;)
+local ReplicatedStorage=game:GetService(&quot;ReplicatedStorage&quot;)
+local DataStoreService=game:GetService(&quot;DataStoreService&quot;)
+local HttpService=game:GetService(&quot;HttpService&quot;)
+local RunService=game:GetService(&quot;RunService&quot;)
+local Data=require(script.Parent.Data)
+local World=require(script.Parent.World)
+local remote=Instance.new(&quot;RemoteEvent&quot;)
+remote.Name=&quot;Action&quot;
+remote.Parent=ReplicatedStorage:WaitForChild(&quot;Aetheria&quot;)
+local profiles,pending,rates,models={},{},{},{}
+local store=DataStoreService:GetDataStore(&quot;AetheriaProfile_v1&quot;)
+local session=game.JobId~=&quot;&quot; and game.JobId or HttpService:GenerateGUID(false)
+local studio=RunService:IsStudio()
+local closing=false
+local byRecipe,byTemple,byNpc={},{},{}
+for _,r in ipairs(Data.Recipes) do byRecipe[r.id]=r end
+for i,t in ipairs(Data.Temples) do byTemple[t.id]={index=i,data=t} end
+for _,n in ipairs(Data.Npcs) do byNpc[n.id]=n end
+local function finite(n) return type(n)==&quot;number&quot; and n==n and math.abs(n)&lt;1e12 end
+local function int(n,lo,hi) return finite(n) and math.clamp(math.floor(n),lo,hi) or lo end
+local function fresh()
+    local bag={}
+    for k in pairs(Data.ResourceNames) do bag[k]=0 end
+    return {bag=bag,tools={},materials=8,seals={},spoken={},discovered={start=true},finished=false,builds={},xp=0,fish=0,harvests=0,cropAt=0}
+end
+-- Narrow data validation; never trust client-provided balances, roles, positions or saves.
+local supported={}
+for _,d in ipairs(Data.Items) do
+    if d.name==&quot;Bank&quot; or d.name==&quot;Stenen muur&quot; or d.name==&quot;Houten muur&quot; or d.kind==&quot;fence&quot; or d.kind==&quot;fenceGate&quot; or d.kind==&quot;stoneFence&quot; or d.kind==&quot;lamp&quot; or d.kind==&quot;fire&quot; or d.kind==&quot;wall&quot; then supported[d.id]=true end
+end
+local function normalize(raw)
+    local p=fresh()
+    if type(raw)~=&quot;table&quot; then return p end
+    if type(raw.bag)==&quot;table&quot; then
+        for k in pairs(p.bag) do p.bag[k]=int(raw.bag[k],0,999) end
+    end
+    p.materials=int(raw.materials,0,10000)
+    p.xp=int(raw.xp,0,100000)
+    p.fish=int(raw.fish,0,9999)
+    p.harvests=int(raw.harvests,0,9999)
+    p.cropAt=int(raw.cropAt,0,2000000000)
+    if type(raw.tools)==&quot;table&quot; then for _,k in ipairs({&quot;axe&quot;,&quot;pick&quot;}) do p.tools[k]=raw.tools[k]==true end end
+    if type(raw.seals)==&quot;table&quot; then for _,t in ipairs(Data.Temples) do if raw.seals[t.id]==true then p.seals[t.id]=true end end end
+    if type(raw.spoken)==&quot;table&quot; then for _,n in ipairs(Data.Npcs) do if raw.spoken[n.id]==true then p.spoken[n.id]=true end end end
+    if type(raw.discovered)==&quot;table&quot; then for k in pairs(World.Travel) do if raw.discovered[k]==true then p.discovered[k]=true end end end
+    p.finished=raw.finished==true
+    if type(raw.builds)==&quot;table&quot; then
+        local seen={}
+        for _,b in ipairs(raw.builds) do
+            if #p.builds&gt;=72 then break end
+            if type(b)==&quot;table&quot; and type(b.id)==&quot;string&quot; and #b.id&lt;=40 and not seen[b.id] and supported[b.item] and finite(b.x) and finite(b.z) and finite(b.rot) then
+                seen[b.id]=true
+                table.insert(p.builds,{id=b.id,item=b.item,x=math.floor(b.x/2+.5)*2,z=math.floor(b.z/2+.5)*2,rot=int(b.rot,0,3),on=b.on==true})
+            end
+        end
+    end
+    return p
+end
+local function notify(player,text)
+    remote:FireClient(player,&quot;Notice&quot;,text)
+end
+local function snapshot(player)
+    local s=profiles[player]
+    if not s then return end
+    local p=s.data
+    remote:FireClient(player,&quot;State&quot;,{bag=p.bag,tools=p.tools,materials=p.materials,seals=p.seals,spoken=p.spoken,discovered=p.discovered,finished=p.finished,builds=p.builds,xp=p.xp,fish=p.fish,harvests=p.harvests,temporary=s.temporary})
+end
+local function root(player) return player.Character and player.Character:FindFirstChild(&quot;HumanoidRootPart&quot;) end
+local function nearby(player,position,dist)
+    local hrp=root(player)
+    return hrp and (hrp.Position-position).Magnitude&lt;=dist
+end
+local function save(player,release)
+    local s=profiles[player]
+    if not s or s.temporary or s.saving then return false end
+    s.saving=true
+    local ok,result=pcall(function()
+        return store:UpdateAsync(&quot;u:&quot;..player.UserId,function(old)
+            if type(old)~=&quot;table&quot; or old.session~=session then return nil end
+            return {data=s.data,session=release and &quot;&quot; or session,expires=release and 0 or os.time()+180}
+        end)
+    end)
+    s.saving=false
+    if not ok or not result then
+        warn(&quot;Aetheria save failed for user &quot;..player.UserId)
+        if player.Parent==Players then notify(player,&quot;Opslag tijdelijk niet beschikbaar.&quot;) end
+        return false
+    end
+    return true
+end
+local function loadProfile(player)
+    if studio then return {data=fresh(),temporary=true,cooldowns={},redo={}} end
+    local ok,result=pcall(function()
+        return store:UpdateAsync(&quot;u:&quot;..player.UserId,function(old)
+            if type(old)==&quot;table&quot; and old.session and old.session~=&quot;&quot; and old.session~=session and (tonumber(old.expires) or 0)&gt;os.time() then return nil end
+            return {data=normalize(type(old)==&quot;table&quot; and old.data or nil),session=session,expires=os.time()+180}
+        end)
+    end)
+    if not ok or not result or result.session~=session then return nil end
+    return {data=normalize(result.data),temporary=false,cooldowns={},redo={}}
+end
+local function buildBounds(b)
+    local d=Data.Items[b.item]
+    if not d or not supported[b.item] or d.ownerOnly then return nil end
+    local w,h,z=d.w*4,math.max(.15,d.h*4),d.d*4
+    local width,depth=w,z
+    if b.rot%2==1 then width,depth=z,w end
+    for _,lot in ipairs(World.Lots) do
+        if math.abs(b.x-lot.x)+width/2&lt;=lot.w/2-.2 and math.abs(b.z-lot.z)+depth/2&lt;=lot.d/2-.2 then
+            return Vector3.new(b.x,lot.y+h/2,b.z),Vector3.new(w,h,z),Vector2.new(width,depth)
+        end
+    end
+end
+local function clear(b,ignore)
+    local pos,size,foot=buildBounds(b)
+    if not pos then return false end
+    for id,m in pairs(models) do
+        if id~=ignore then
+            local q=m.record
+            local qp,_,qfoot=buildBounds(q)
+            if qp and math.abs(b.x-q.x)&lt;(foot.X+qfoot.X)/2-.025 and math.abs(b.z-q.z)&lt;(foot.Y+qfoot.Y)/2-.025 then return false end
+        end
+    end
+    for _,player in ipairs(Players:GetPlayers()) do
+        local hrp=root(player)
+        if hrp and math.abs(hrp.Position.X-b.x)&lt;foot.X/2+1.5 and math.abs(hrp.Position.Z-b.z)&lt;foot.Y/2+1.5 and math.abs(hrp.Position.Y-pos.Y)&lt;size.Y/2+3 then return false end
+    end
+    return true
+end
+local function render(player,b)
+    local pos,size=buildBounds(b)
+    if not pos then return end
+    local d=Data.Items[b.item]
+    local m=Instance.new(&quot;Model&quot;)
+    m.Name=d.name
+    m:SetAttribute(&quot;BuildId&quot;,b.id)
+    m:SetAttribute(&quot;OwnerUserId&quot;,player.UserId)
+    m.Parent=World.Builds
+    local origin=CFrame.new(pos)*CFrame.Angles(0,b.rot*math.pi/2,0)
+    local color=Color3.fromHex(d.color)
+    local function component(name,s,offset,material,c,collide)
+        return World.Part(m,name,s,origin*CFrame.new(offset),material,c or color,collide)
+    end
+    local wood=Enum.Material.WoodPlanks
+    local stone=Enum.Material.Cobblestone
+    if d.kind==&quot;fence&quot; or d.kind==&quot;fenceGate&quot; or d.kind==&quot;stoneFence&quot; then
+        local mat=d.kind==&quot;stoneFence&quot; and stone or wood
+        for side=-1,1,2 do
+            component(&quot;Paal&quot;,Vector3.new(.42,size.Y,.42),Vector3.new(side*(size.X/2-.22),0,0),mat)
+        end
+        local gate=d.kind==&quot;fenceGate&quot;
+        if not (gate and b.on) then
+            for _,y in ipairs({-.25,.25}) do component(&quot;Ligregel&quot;,Vector3.new(size.X,.42,size.Z),Vector3.new(0,size.Y*y,0),mat) end
+        end
+    elseif d.name==&quot;Bank&quot; then
+        component(&quot;Zitting&quot;,Vector3.new(size.X,.45,size.Z),Vector3.new(0,.15,0),wood)
+        component(&quot;Rug&quot;,Vector3.new(size.X,1.4,.4),Vector3.new(0,.9,-size.Z/2+.2),wood)
+        for side=-1,1,2 do component(&quot;Poot&quot;,Vector3.new(.6,size.Y/2,size.Z*.65),Vector3.new(side*size.X*.36,-size.Y/4,0),wood) end
+    elseif d.kind==&quot;lamp&quot; then
+        component(&quot;Paal&quot;,Vector3.new(.5,size.Y,.5),Vector3.zero,Enum.Material.Metal)
+        local lantern=component(&quot;Kap&quot;,Vector3.new(1.7,1.6,1.7),Vector3.new(0,size.Y/2-.6,0),b.on and Enum.Material.Neon or Enum.Material.Glass)
+        local l=Instance.new(&quot;PointLight&quot;)
+        l.Enabled,l.Color,l.Range,l.Brightness=b.on,Color3.fromRGB(255,215,154),18,2
+        l.Parent=lantern
+    elseif d.kind==&quot;fire&quot; then
+        component(&quot;Vuurplaats&quot;,Vector3.new(size.X,.7,size.Z),Vector3.new(0,-size.Y/2+.35,0),stone)
+        local ember=component(&quot;Gloeiend hout&quot;,Vector3.new(2,.8,2),Vector3.new(0,0,0),b.on and Enum.Material.Neon or wood)
+        local fire=Instance.new(&quot;Fire&quot;)
+        fire.Enabled,fire.Size,fire.Heat=b.on,5,4
+        fire.Parent=ember
+    else
+        component(&quot;Muur&quot;,size,Vector3.zero,d.name==&quot;Stenen muur&quot; and stone or wood)
+    end
+    models[b.id]={model=m,record=b,owner=player}
+end
+local function eraseModel(id)
+    local entry=models[id]
+    if entry then entry.model:Destroy() models[id]=nil end
+end
+local function findBuild(s,id)
+    if type(id)~=&quot;string&quot; then return end
+    for index,b in ipairs(s.data.builds) do if b.id==id then return b,index end end
+end
+local function craft(p,recipe)
+    local s=profiles[p]
+    local r=byRecipe[recipe]
+    if not s or not r then return end
+    if r.tool and s.data.tools[r.tool] then notify(p,&quot;Dit gereedschap heb je al.&quot;) return end
+    for k,n in pairs(r.cost) do if s.data.bag[k]&lt;n then notify(p,&quot;Niet genoeg grondstoffen.&quot;) return end end
+    if r.materials and s.data.materials+r.materials&gt;10000 then notify(p,&quot;Bouwmaterialen vol.&quot;) return end
+    for k,n in pairs(r.cost) do s.data.bag[k]-=n end
+    if r.tool then s.data.tools[r.tool]=true end
+    if r.materials then s.data.materials+=r.materials end
+    s.data.xp=math.min(100000,s.data.xp+15)
+    notify(p,r.name..&quot; gemaakt.&quot;)
+    snapshot(p)
+end
+local handlers={}
+function handlers.gather(p,node)
+    local s=profiles[p]
+    if not s then return end
+    local now=os.clock()
+    if now-(s.lastGather or -100)&lt;1.25 or now&lt;(s.cooldowns[node.id] or 0) then notify(p,&quot;Deze grondstof heeft tijd nodig om aan te groeien.&quot;) return end
+    local tool=(node.type==&quot;wood&quot; or node.type==&quot;resin&quot;) and &quot;axe&quot; or (table.find({&quot;stone&quot;,&quot;ore&quot;,&quot;clay&quot;,&quot;crystal&quot;},node.type) and &quot;pick&quot;)
+    local amount=math.min(999-s.data.bag[node.type],(node.type==&quot;crystal&quot; and 1 or 2)+(tool and s.data.tools[tool] and 2 or 0))
+    if amount&lt;=0 then return end
+    s.data.bag[node.type]+=amount
+    s.data.xp=math.min(100000,s.data.xp+5)
+    s.lastGather=now
+    s.cooldowns[node.id]=now+25
+    notify(p,&quot;+&quot;..amount..&quot; &quot;..Data.ResourceNames[node.type])
+    snapshot(p)
+end
+function handlers.travel(p,id)
+    local s=profiles[p]
+    local dest=World.Travel[id]
+    if not s or not dest or not p.Character then return end
+    s.data.discovered[id]=true
+    p.Character:PivotTo(CFrame.new(dest))
+    snapshot(p)
+end
+function handlers.discover(p,id,name)
+    local s=profiles[p]
+    if not s then return end
+    if not s.data.discovered[id] then s.data.xp=math.min(100000,s.data.xp+20) end
+    s.data.discovered[id]=true
+    notify(p,name..&quot; ontdekt.&quot;)
+    snapshot(p)
+end
+function handlers.npc(p,id)
+    local s=profiles[p]
+    if not s or not byNpc[id] then return end
+    s.data.spoken[id]=true
+    if id==&quot;lyra&quot; then
+        local complete=true
+        for _,t in ipairs(Data.Temples) do if not s.data.seals[t.id] then complete=false break end end
+        if complete and not s.data.finished then
+            s.data.finished=true
+            s.data.xp=math.min(100000,s.data.xp+250)
+            notify(p,&quot;De zeven zegels zijn herenigd! Aetheria herinnert zich het licht.&quot;)
+        else notify(p,byNpc[id].lore) end
+    else notify(p,byNpc[id].lore) end
+    snapshot(p)
+end
+function handlers.temple(p,id,stone)
+    local s=profiles[p]
+    local temple=byTemple[id]
+    if not s or not temple then return end
+    if not s.data.spoken.mira then notify(p,&quot;Praat eerst met Mira bij de vallei.&quot;) return end
+    if s.data.seals[id] then notify(p,&quot;Dit zegel is al gevonden.&quot;) return end
+    pending[p]={id=id,stone=stone,expires=os.clock()+50}
+    remote:FireClient(p,&quot;Puzzle&quot;,{id=id,name=temple.data.name,clue=temple.data.clue,choices=temple.data.choices})
+end
+function handlers.fish(p)
+    local s=profiles[p]
+    if not s then return end
+    local now=os.clock()
+    if not s.cast then s.cast=now notify(p,&quot;Lijn uitgegooid. Wacht vier seconden en vis opnieuw.&quot;) return end
+    if now-s.cast&lt;4 then notify(p,&quot;Even geduld…&quot;) return end
+    if now-s.cast&gt;30 then s.cast=nil notify(p,&quot;Je lijn is losgekomen. Probeer opnieuw.&quot;) return end
+    s.cast=nil
+    s.data.fish=math.min(9999,s.data.fish+1)
+    s.data.xp=math.min(100000,s.data.xp+8)
+    notify(p,&quot;Een vis gevangen!&quot;) snapshot(p)
+end
+function handlers.garden(p)
+    local s=profiles[p]
+    if not s then return end
+    local now=os.time()
+    if s.data.cropAt==0 then s.data.cropAt=now+35 notify(p,&quot;Kruiden geplant. Kom over 35 seconden terug.&quot;) return end
+    if now&lt;s.data.cropAt then notify(p,&quot;De kruiden groeien nog.&quot;) return end
+    s.data.cropAt=0
+    s.data.bag.herb=math.min(999,s.data.bag.herb+3)
+    s.data.harvests=math.min(9999,s.data.harvests+1)
+    s.data.xp=math.min(100000,s.data.xp+8)
+    notify(p,&quot;Drie kruiden geoogst.&quot;) snapshot(p)
+end
+local worldReady=false
+World.Build(Data,handlers)
+worldReady=true
+local function onJoin(player)
+    if not worldReady or profiles[player] then return end
+    local s=loadProfile(player)
+    if not s then player:Kick(&quot;Je voortgang kon niet veilig worden geladen. Probeer later opnieuw.&quot;) return end
+    if player.Parent~=Players then return end
+    profiles[player]=s
+    player.RespawnLocation=World.Spawn
+    if player.Character then player.Character:PivotTo(CFrame.new(World.Travel.start)) end
+    for _,b in ipairs(s.data.builds) do if clear(b) then render(player,b) end end
+    if s.temporary then notify(player,&quot;Studio-test: voortgang wordt niet permanent opgeslagen.&quot;) end
+    snapshot(player)
+end
+remote.OnServerEvent:Connect(function(player,action,a,b,c)
+    local s=profiles[player]
+    if not s or closing or type(action)~=&quot;string&quot; or #action&gt;24 then return end
+    local now=os.clock()
+    if now-(rates[player] or -10)&lt;.22 then return end
+    rates[player]=now
+    if action==&quot;Sync&quot; then snapshot(player)
+    elseif action==&quot;Craft&quot; and type(a)==&quot;string&quot; then craft(player,a)
+    elseif action==&quot;Travel&quot; and type(a)==&quot;string&quot; and s.data.discovered[a] then handlers.travel(player,a)
+    elseif action==&quot;Answer&quot; then
+        local puzzle=pending[player]
+        if not puzzle or puzzle.id~=a or now&gt;puzzle.expires or not puzzle.stone.Parent or not nearby(player,puzzle.stone.Position,16) then return end
+        pending[player]=nil
+        local t=byTemple[a].data
+        if type(b)==&quot;number&quot; and b==t.answer+1 and not s.data.seals[a] then
+            s.data.seals[a]=true
+            s.data.xp=math.min(100000,s.data.xp+75)
+            notify(player,t.lore..&quot; Zegel gevonden!&quot;)
+        else notify(player,&quot;De rune reageert niet. Probeer de puzzel opnieuw.&quot;) end
+        snapshot(player)
+    elseif action==&quot;Build&quot; and type(a)==&quot;number&quot; and supported[a] and typeof(b)==&quot;Vector3&quot; and finite(b.X) and finite(b.Z) and finite(c) then
+        local d=Data.Items[a]
+        local record={id=HttpService:GenerateGUID(false),item=a,x=math.floor(b.X/2+.5)*2,z=math.floor(b.Z/2+.5)*2,rot=int(c,0,3),on=false}
+        local pos=buildBounds(record)
+        if not pos or not nearby(player,pos,32) or not clear(record) or #s.data.builds&gt;=72 or s.data.materials&lt;d.cost then notify(player,&quot;Niet vrij, te ver, geen bouwgrond of onvoldoende materialen.&quot;) return end
+        s.data.materials-=d.cost
+        table.insert(s.data.builds,record)
+        s.redo={}
+        render(player,record)
+        snapshot(player)
+    elseif action==&quot;Remove&quot; or action==&quot;Toggle&quot; or action==&quot;Undo&quot; then
+        local record,index=findBuild(s,action==&quot;Undo&quot; and (s.data.builds[#s.data.builds] or {}).id or a)
+        if not record then return end
+        local pos=buildBounds(record)
+        if not pos or not nearby(player,pos,32) then return end
+        if action==&quot;Toggle&quot; then
+            local kind=Data.Items[record.item].kind
+            if kind~=&quot;lamp&quot; and kind~=&quot;fire&quot; and kind~=&quot;fenceGate&quot; then return end
+            record.on=not record.on
+            eraseModel(record.id)
+            render(player,record)
+        else
+            table.remove(s.data.builds,index)
+            s.data.materials=math.min(10000,s.data.materials+Data.Items[record.item].cost)
+            eraseModel(record.id)
+            if action==&quot;Undo&quot; then table.insert(s.redo,record) else s.redo={} end
+        end
+        snapshot(player)
+    elseif action==&quot;Redo&quot; then
+        local record=s.redo[#s.redo]
+        if not record then return end
+        local d=Data.Items[record.item]
+        local pos=buildBounds(record)
+        if not pos or not nearby(player,pos,32) or not clear(record) or #s.data.builds&gt;=72 or s.data.materials&lt;d.cost then notify(player,&quot;Opnieuw plaatsen niet mogelijk.&quot;) return end
+        table.remove(s.redo)
+        s.data.materials-=d.cost
+        table.insert(s.data.builds,record)
+        render(player,record)
+        snapshot(player)
+    end
+end)
+Players.PlayerAdded:Connect(onJoin)
+for _,p in ipairs(Players:GetPlayers()) do task.spawn(onJoin,p) end
+Players.PlayerRemoving:Connect(function(player)
+    local s=profiles[player]
+    if not s then return end
+    while s.saving do task.wait(.1) end
+    save(player,true)
+    for _,b in ipairs(s.data.builds) do eraseModel(b.id) end
+    profiles[player],rates[player],pending[player]=nil,nil,nil
+end)
+task.spawn(function()
+    while not closing do
+        task.wait(55)
+        for p in pairs(profiles) do task.spawn(save,p,false) end
+    end
+end)
+game:BindToClose(function()
+    closing=true
+    local left=0
+    for p,s in pairs(profiles) do
+        if not s.temporary then
+            left+=1
+            task.spawn(function()
+                while s.saving do task.wait(.1) end
+                save(p,true)
+                left-=1
+            end)
+        end
+    end
+    local start=os.clock()
+    while left&gt;0 and os.clock()-start&lt;25 do task.wait(.1) end
+end)
+</ProtectedString><bool name="Disabled">false</bool></Properties></Item></Item></Item><Item class="StarterPlayer" referent="RBX11"><Properties><string name="Name">StarterPlayer</string></Properties><Item class="StarterPlayerScripts" referent="RBX10"><Properties><string name="Name">StarterPlayerScripts</string></Properties><Item class="LocalScript" referent="RBX9"><Properties><string name="Name">AetheriaClient</string><ProtectedString name="Source">local Players=game:GetService(&quot;Players&quot;)
+local ReplicatedStorage=game:GetService(&quot;ReplicatedStorage&quot;)
+local RunService=game:GetService(&quot;RunService&quot;)
+local UserInputService=game:GetService(&quot;UserInputService&quot;)
+local ContextActionService=game:GetService(&quot;ContextActionService&quot;)
+local player=Players.LocalPlayer
+local package=ReplicatedStorage:WaitForChild(&quot;Aetheria&quot;)
+local Data=require(package:WaitForChild(&quot;Data&quot;))
+local remote=package:WaitForChild(&quot;Action&quot;)
+local gui=Instance.new(&quot;ScreenGui&quot;)
+gui.Name=&quot;AetheriaInterface&quot;
+gui.ResetOnSpawn=false
+gui.IgnoreGuiInset=false
+gui.Parent=player:WaitForChild(&quot;PlayerGui&quot;)
+local ink=Color3.fromRGB(228,236,222)
+local muted=Color3.fromRGB(157,185,173)
+local bg=Color3.fromRGB(20,37,42)
+local accent=Color3.fromRGB(199,180,118)
+local function round(o,r)
+    local c=Instance.new(&quot;UICorner&quot;) c.CornerRadius=UDim.new(0,r or 10) c.Parent=o
+end
+local function stroke(o,color)
+    local s=Instance.new(&quot;UIStroke&quot;) s.Color=color or Color3.fromRGB(89,116,110) s.Thickness=1 s.Parent=o
+end
+local function label(parent,text,size,align)
+    local t=Instance.new(&quot;TextLabel&quot;)
+    t.BackgroundTransparency=1
+    t.Text,t.TextSize,t.TextColor3,t.Font=text,size or 16,ink,Enum.Font.Gotham
+    t.TextXAlignment=align or Enum.TextXAlignment.Left
+    t.TextWrapped=true
+    t.Size=UDim2.new(1,0,0,34)
+    t.Parent=parent
+    return t
+end
+local function button(parent,text,callback)
+    local b=Instance.new(&quot;TextButton&quot;)
+    b.Text,b.Font,b.TextSize,b.TextColor3=text,Enum.Font.GothamMedium,15,ink
+    b.BackgroundColor3=Color3.fromRGB(43,69,67)
+    b.AutoButtonColor=true
+    b.Size=UDim2.new(1,0,0,43)
+    round(b,8)
+    b.Parent=parent
+    b.Activated:Connect(callback)
+    return b
+end
+local head=Instance.new(&quot;Frame&quot;)
+head.AnchorPoint=Vector2.new(.5,0)
+head.Position=UDim2.new(.5,0,0,12)
+head.Size=UDim2.new(0,310,0,82)
+head.BackgroundColor3=bg
+head.BackgroundTransparency=.12
+round(head,13) stroke(head,accent)
+head.Parent=gui
+local title=label(head,&quot;A E T H E R I A&quot;,22,Enum.TextXAlignment.Center)
+title.TextColor3=accent
+title.Size=UDim2.new(1,0,0,40)
+local stats=label(head,&quot;Wereld wordt geladen…&quot;,13,Enum.TextXAlignment.Center)
+stats.Position=UDim2.new(0,0,0,38)
+local notice=label(gui,&quot;&quot;,16,Enum.TextXAlignment.Center)
+notice.AnchorPoint=Vector2.new(.5,0)
+notice.Position=UDim2.new(.5,0,0,105)
+notice.Size=UDim2.new(.82,0,0,54)
+notice.BackgroundColor3=bg
+notice.BackgroundTransparency=.13
+notice.Visible=false
+round(notice,12)
+local noticeVersion=0
+local function showNotice(text)
+    noticeVersion+=1
+    local v=noticeVersion
+    notice.Text,notice.Visible=text,true
+    task.delay(5,function() if noticeVersion==v then notice.Visible=false end end)
+end
+local dock=Instance.new(&quot;Frame&quot;)
+dock.AnchorPoint=Vector2.new(.5,1)
+dock.Position=UDim2.new(.5,0,1,-20)
+dock.Size=UDim2.new(.94,0,0,48)
+dock.BackgroundTransparency=1
+dock.Parent=gui
+local dockLimit=Instance.new(&quot;UISizeConstraint&quot;)
+dockLimit.MaxSize=Vector2.new(500,48)
+dockLimit.Parent=dock
+local dockLayout=Instance.new(&quot;UIListLayout&quot;)
+dockLayout.FillDirection=Enum.FillDirection.Horizontal
+dockLayout.HorizontalAlignment=Enum.HorizontalAlignment.Center
+dockLayout.Padding=UDim.new(0,6)
+dockLayout.Parent=dock
+local panel=Instance.new(&quot;Frame&quot;)
+panel.AnchorPoint=Vector2.new(1,.5)
+panel.Position=UDim2.new(1,-12,.5,0)
+panel.Size=UDim2.new(.92,0,.65,0)
+panel.BackgroundColor3=bg
+panel.BackgroundTransparency=.04
+panel.Visible=false
+round(panel,13) stroke(panel,accent)
+panel.Parent=gui
+local panelLimit=Instance.new(&quot;UISizeConstraint&quot;)
+panelLimit.MaxSize=Vector2.new(340,500)
+panelLimit.Parent=panel
+local panelTitle=label(panel,&quot;&quot;,20)
+panelTitle.Position=UDim2.new(0,14,0,8)
+panelTitle.Size=UDim2.new(1,-65,0,44)
+panelTitle.TextColor3=accent
+local close=button(panel,&quot;×&quot;,function() panel.Visible=false end)
+close.Position=UDim2.new(1,-50,0,10)
+close.Size=UDim2.fromOffset(40,38)
+local content=Instance.new(&quot;ScrollingFrame&quot;)
+content.Position=UDim2.new(0,12,0,58)
+content.Size=UDim2.new(1,-24,1,-70)
+content.BackgroundTransparency=1
+content.BorderSizePixel=0
+content.ScrollBarThickness=4
+content.AutomaticCanvasSize=Enum.AutomaticSize.Y
+content.CanvasSize=UDim2.new()
+content.Parent=panel
+local list=Instance.new(&quot;UIListLayout&quot;)
+list.Padding=UDim.new(0,5)
+list.SortOrder=Enum.SortOrder.LayoutOrder
+list.Parent=content
+local received=false
+local state={bag={},tools={},materials=0,seals={},spoken={},discovered={},builds={},xp=0}
+local mode,selection,rotation,puzzle=&quot;Quest&quot;,nil,0,nil
+local allowed={}
+for _,d in ipairs(Data.Items) do
+    if d.name==&quot;Bank&quot; or d.name==&quot;Stenen muur&quot; or d.name==&quot;Houten muur&quot; or d.kind==&quot;fence&quot; or d.kind==&quot;fenceGate&quot; or d.kind==&quot;stoneFence&quot; or d.kind==&quot;lamp&quot; or d.kind==&quot;fire&quot; or d.kind==&quot;wall&quot; then table.insert(allowed,d) end
+end
+local preview=Instance.new(&quot;Part&quot;)
+preview.Name=&quot;PlacementPreview&quot;
+preview.Anchored,preview.CanCollide,preview.CanQuery,preview.CanTouch=true,false,false,false
+preview.Material=Enum.Material.ForceField
+preview.Transparency=.4
+local reticle=label(gui,&quot;+&quot;,27,Enum.TextXAlignment.Center)
+reticle.AnchorPoint=Vector2.new(.5,.5)
+reticle.Position=UDim2.fromScale(.5,.5)
+reticle.Size=UDim2.fromOffset(28,28)
+reticle.Visible=false
+local candidate,targetId
+local function updateAim()
+    candidate,targetId=nil,nil
+    if not (panel.Visible and mode==&quot;Build&quot;) then preview.Parent=nil reticle.Visible=false return end
+    reticle.Visible=true
+    local camera=workspace.CurrentCamera
+    if not camera then return end
+    local ray=camera:ViewportPointToRay(camera.ViewportSize.X/2,camera.ViewportSize.Y/2)
+    local params=RaycastParams.new()
+    params.FilterType=Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances={player.Character,preview}
+    local hit=workspace:Raycast(ray.Origin,ray.Direction*100,params)
+    if not hit then preview.Parent=nil return end
+    local ancestor=hit.Instance
+    while ancestor and ancestor~=workspace do
+        if ancestor:GetAttribute(&quot;BuildId&quot;) then targetId=ancestor:GetAttribute(&quot;BuildId&quot;) break end
+        ancestor=ancestor.Parent
+    end
+    if not selection then preview.Parent=nil return end
+    local x,z=math.floor(hit.Position.X/2+.5)*2,math.floor(hit.Position.Z/2+.5)*2
+    local d=Data.Items[selection]
+    local size=Vector3.new(d.w*4,math.max(.15,d.h*4),d.d*4)
+    local y,valid=hit.Position.Y,false
+    for _,lot in ipairs(Data.Lots) do
+        local w,depth=size.X,size.Z
+        if rotation%2==1 then w,depth=depth,w end
+        if math.abs(x-lot.x*4)+w/2&lt;=lot.w*2-.2 and math.abs(z-lot.z*4)+depth/2&lt;=lot.d*2-.2 then
+            y=math.floor(12+lot.y*2)+1.5
+            valid=true
+            break
+        end
+    end
+    local char=player.Character
+    local hrp=char and char:FindFirstChild(&quot;HumanoidRootPart&quot;)
+    valid=valid and hrp~=nil and (hrp.Position-Vector3.new(x,y+size.Y/2,z)).Magnitude&lt;=32 and state.materials&gt;=d.cost
+    preview.Size=size
+    preview.CFrame=CFrame.new(x,y+size.Y/2,z)*CFrame.Angles(0,rotation*math.pi/2,0)
+    preview.Color=valid and Color3.fromRGB(135,226,149) or Color3.fromRGB(228,94,83)
+    preview.Parent=workspace
+    if valid then candidate=Vector3.new(x,y,z) end
+end
+local function action(kind)
+    if kind==&quot;Build&quot; then
+        if candidate and selection then remote:FireServer(&quot;Build&quot;,selection,candidate,rotation) else showNotice(&quot;Richt op vrije bouwgrond binnen bereik.&quot;) end
+    elseif kind==&quot;Remove&quot; or kind==&quot;Toggle&quot; then
+        if targetId then remote:FireServer(kind,targetId) else showNotice(&quot;Richt op je eigen bouwwerk.&quot;) end
+    else remote:FireServer(kind) end
+end
+local function resetContent()
+    for _,child in ipairs(content:GetChildren()) do if child~=list then child:Destroy() end end
+end
+local function info(text)
+    local t=label(content,text,14)
+    t.AutomaticSize=Enum.AutomaticSize.Y
+    t.Size=UDim2.new(1,-7,0,28)
+    t.TextColor3=muted
+    return t
+end
+local function render()
+    local count=0
+    for _,v in pairs(state.seals) do if v then count+=1 end end
+    stats.Text=string.format(&quot;%d/7 zegels  •  %d materialen  •  %d XP&quot;,count,state.materials,state.xp)
+    resetContent()
+    panelTitle.Text=({Inventory=&quot;Rugzak &amp; atelier&quot;,Build=&quot;Bouwgrond&quot;,Quest=&quot;Kroniek&quot;,Atlas=&quot;Reisatlas&quot;,Puzzle=&quot;Tempelproef&quot;})[mode] or mode
+    if mode==&quot;Inventory&quot; then
+        info(&quot;Vissen: &quot;..(state.fish or 0)..&quot;  ·  Oogsten: &quot;..(state.harvests or 0))
+        local keys={} for k in pairs(Data.ResourceNames) do table.insert(keys,k) end table.sort(keys)
+        for _,k in ipairs(keys) do info(Data.ResourceNames[k]..&quot;  ·  &quot;..(state.bag[k] or 0)) end
+        info(&quot;Recepten&quot;)
+        for _,r in ipairs(Data.Recipes) do
+            local cost={} for k,n in pairs(r.cost) do table.insert(cost,n..&quot; &quot;..Data.ResourceNames[k]) end table.sort(cost)
+            button(content,r.name,function() remote:FireServer(&quot;Craft&quot;,r.id) end)
+            info(table.concat(cost,&quot; · &quot;))
+        end
+    elseif mode==&quot;Build&quot; then
+        info(&quot;Richt het kruis op een bouwkavel. Kies een object en draai of plaats. Groen is een eerste controle; de server beslist.&quot;)
+        button(content,&quot;Plaatsen&quot;,function() action(&quot;Build&quot;) end)
+        button(content,&quot;Draaien 90°&quot;,function() rotation=(rotation+1)%4 end)
+        button(content,&quot;Verwijderen&quot;,function() action(&quot;Remove&quot;) end)
+        button(content,&quot;Openen / bedienen&quot;,function() action(&quot;Toggle&quot;) end)
+        button(content,&quot;Ongedaan maken&quot;,function() action(&quot;Undo&quot;) end)
+        button(content,&quot;Opnieuw&quot;,function() action(&quot;Redo&quot;) end)
+        for _,d in ipairs(allowed) do
+            local b=button(content,d.name..&quot;  ·  &quot;..d.cost,function() selection=d.id rotation=0 render() end)
+            if selection==d.id then b.BackgroundColor3=Color3.fromRGB(86,106,76) end
+        end
+    elseif mode==&quot;Quest&quot; then
+        info(state.finished and &quot;De zeven zegels zijn herenigd.&quot; or not state.spoken.mira and &quot;Praat met Mira in de vallei om je reis te beginnen.&quot; or &quot;Ontdek de zeven tempels en los hun runenproeven op.&quot;)
+        for _,t in ipairs(Data.Temples) do info((state.seals[t.id] and &quot;✓  &quot; or &quot;○  &quot;)..t.name) end
+        info(count==7 and &quot;Keer terug naar Lyra bij het Lichtaltaar.&quot; or &quot;Mira, Oren en Lyra wachten in de vallei.&quot;)
+        if state.temporary then info(&quot;Studio-test — voortgang blijft alleen tijdens deze sessie.&quot;) end
+    elseif mode==&quot;Atlas&quot; then
+        info(&quot;Bezoek een poort of monument om een bestemming vrij te spelen.&quot;)
+        button(content,&quot;Vallei&quot;,function() remote:FireServer(&quot;Travel&quot;,&quot;start&quot;) end)
+        for _,r in ipairs(Data.Realms) do
+            if r.id~=&quot;home&quot; then
+                if state.discovered[r.id] then button(content,r.name,function() remote:FireServer(&quot;Travel&quot;,r.id) end)
+                else info(&quot;○  &quot;..r.name) end
+            end
+        end
+        for _,r in ipairs(Data.Expeditions) do
+            if state.discovered[r.id] then button(content,r.name,function() remote:FireServer(&quot;Travel&quot;,r.id) end)
+            else info(&quot;○  &quot;..r.name) end
+        end
+        if state.discovered.emerald then button(content,&quot;Smaragdeiland&quot;,function() remote:FireServer(&quot;Travel&quot;,&quot;emerald&quot;) end) else info(&quot;○  Smaragdeiland&quot;) end
+    elseif mode==&quot;Puzzle&quot; and puzzle then
+        info(puzzle.name)
+        info(puzzle.clue)
+        for i,choice in ipairs(puzzle.choices) do
+            button(content,choice,function()
+                remote:FireServer(&quot;Answer&quot;,puzzle.id,i)
+                puzzle=nil
+                mode=&quot;Quest&quot;
+                render()
+            end)
+        end
+    end
+end
+local function open(tab)
+    mode=tab
+    panel.Visible=true
+    render()
+end
+for _,pair in ipairs({{&quot;Quest&quot;,&quot;Kroniek&quot;},{&quot;Inventory&quot;,&quot;Atelier&quot;},{&quot;Build&quot;,&quot;Bouwen&quot;},{&quot;Atlas&quot;,&quot;Atlas&quot;}}) do
+    local b=button(dock,pair[2],function() open(pair[1]) end)
+    b.Size=UDim2.new(.25,-5,1,0)
+    b.TextSize=14
+    stroke(b)
+end
+remote.OnClientEvent:Connect(function(kind,payload)
+    if kind==&quot;State&quot; and type(payload)==&quot;table&quot; then received=true state=payload render()
+    elseif kind==&quot;Notice&quot; then showNotice(tostring(payload))
+    elseif kind==&quot;Puzzle&quot; then puzzle=payload open(&quot;Puzzle&quot;) end
+end)
+ContextActionService:BindAction(&quot;AetheriaBuildToggle&quot;,function(_,input)
+    if input==Enum.UserInputState.Begin then open(&quot;Build&quot;) end
+    return Enum.ContextActionResult.Pass
+end,false,Enum.KeyCode.B)
+ContextActionService:BindAction(&quot;AetheriaPlace&quot;,function(_,input)
+    if input==Enum.UserInputState.Begin and panel.Visible and mode==&quot;Build&quot; then action(&quot;Build&quot;) return Enum.ContextActionResult.Sink end
+    return Enum.ContextActionResult.Pass
+end,false,Enum.KeyCode.T,Enum.KeyCode.ButtonX)
+RunService.RenderStepped:Connect(updateAim)
+-- Retry the initial snapshot while the world or profile is loading.
+task.spawn(function()
+    while not received do
+        remote:FireServer(&quot;Sync&quot;)
+        task.wait(3)
+    end
+end)
+render()
+</ProtectedString><bool name="Disabled">false</bool></Properties></Item></Item></Item></roblox>
