@@ -7,7 +7,10 @@ def apply(root):
   assert a in t,a[:100]
   return t.replace(a,b,1)
  (s/'cavern-detail.js').write_text(Path('cavern-detail.js').read_text())
- edit('index.html',lambda t:rep(t,'<script src="artisan-world.js"></script>','<script src="artisan-world.js"></script><script src="cavern-detail.js"></script>'))
+ def html(t):
+  t=rep(t,'<script src="artisan-world.js"></script>','<script src="artisan-world.js"></script><script src="cavern-detail.js"></script>')
+  return rep(t,'</head>','<style>#worldBuildPanel{overflow-x:hidden;box-sizing:border-box}#worldBuildPanel .buildMove:has(#worldBuildLot){display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;align-items:center}#worldBuildPanel .buildMove:has(#worldBuildLot)>select{width:100%;min-width:0}#worldBuildPanel #worldBuildTravel{width:auto;min-width:56px;white-space:nowrap}#worldBuildPanel .buildMove:not(:has(#worldBuildLot)){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#worldBuildPanel .buildMove button{min-width:0;max-width:100%;overflow:hidden}#worldBuildPanel .buildHint{overflow-wrap:anywhere;line-height:1.35}#worldBuildPanel #worldBuildFollow{white-space:normal;line-height:1.35;min-height:40px}</style></head>')
+ edit('index.html',html)
  # Only actual blocking menus pause movement. World construction stays interactive.
  edit('game.js',lambda t:t.replace("document.querySelector('.panel.show')","document.querySelector('.panel.show:not(#worldBuildPanel)')").replace('window.AetheriaWorldBuilder.tick(player);','window.AetheriaWorldBuilder.tick(player,yaw);'))
  edit('app.css',lambda t:t.replace('.panel.show~.touch','.panel.show:not(#worldBuildPanel)~.touch'))
@@ -22,6 +25,7 @@ def apply(root):
   t=rep(t,'if(!D.isLandRealm(r))B(x,y,z+side','if(!D.isLandRealm(r)&&!D.isCave(r))B(x,y,z+side')
   t=rep(t,'window.AetheriaRealmScenery.build(r,{B,P,C,L,E:(...a)=>ellipsoid(decor,...a),S,floor,solid:(dx,dz,w,d)=>addSolid(r,x+dx,z+dz,w,d)});','''window.AetheriaRealmScenery.build(r,{B,P,C,L,E:(...a)=>ellipsoid(decor,...a),S,floor,solid:(dx,dz,w,d)=>addSolid(r,x+dx,z+dz,w,d)});
    if(D.isCave(r)){window.AetheriaCavern.interior(r,D,caveEmit);for(let i=first;i<decor.length;i++)decor[i].cave=r.id;window.AetheriaCavern.exterior(r,D,(v,color,surface)=>decor.push({v,color,surface,caveExterior:r.id}))}''')
+  t=rep(t,'m.material.color.set(c);if(window.AetheriaPBR)', 'm.material.color.set(c);const ghost=c==="#81c99a"||c==="#d87670";if(m.material.transparent!==ghost){m.material.transparent=ghost;m.material.depthWrite=!ghost;m.material.needsUpdate=true}m.material.opacity=ghost?.28:1;m.castShadow=!ghost;if(window.AetheriaPBR)')
   t=rep(t,'// World-tree landmark and gate','currentRealm=null;\n  // World-tree landmark and gate')
   return t
  edit('realms-world.js',realms)
@@ -35,6 +39,10 @@ def apply(root):
   t=rep(t,'co=co.map(v=>v*(.34+.48*Math.exp(-d*d/30)))','const n=f.surfaceNormal,lit=n?Math.abs(n[0]*(torch.x-(f.cx??f.v[0][0]))+n[1]*(torch.y-(f.cy??f.v[0][1]))+n[2]*(torch.z-(f.cz??f.v[0][2])))/Math.max(.15,d):.6;co=co.map(v=>v*(.24+(.18+.52*lit)*Math.exp(-d*d/38)))')
   t=rep(t,'polys.push({vs,depth,co,mat:f.mat||0,path:f.path,light,','polys.push({vs,depth,co,mat:f.mat||0,path:f.path,light,surface:f.surface,')
   t=rep(t,'if(textureUse&&(p.mat===1||p.mat===7)','if(textureUse&&p.surface&&p.depth<20&&quality>.7&&materialBudget<220&&["limestone","calcite","masonry","slate","plaster"].includes(p.surface)&&terrainTexture.path){ctx.save();ctx.globalCompositeOperation="multiply";ctx.globalAlpha=.38*clamp((20-p.depth)/9,0,1);ctx.fillStyle=terrainTexture.path;ctx.fill();ctx.restore();materialBudget++}\nif(textureUse&&(p.mat===1||p.mat===7)')
+  t=rep(t,'const sink=(x,y,z,w,h,d,c)=>box(dynamic,x,y,z,w,h,d,c);sink.face=(v,color,surface)=>dynamic.push({v,color,surface});','const ghost=c=>c==="#81c99a"||c==="#d87670",sink=(x,y,z,w,h,d,c)=>{const a=dynamic.length;box(dynamic,x,y,z,w,h,d,c);if(ghost(c))for(let i=a;i<dynamic.length;i++)dynamic[i].preview=true};sink.face=(v,color,surface)=>dynamic.push({v,color,surface,preview:ghost(color)});')
+  t=rep(t,'mat:f.mat||0,path:f.path,light,surface:f.surface,','mat:f.mat||0,path:f.path,light,surface:f.surface,preview:f.preview,')
+  t=rep(t,'ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=p.mat===2?1.15:.55;ctx.stroke();','if(p.preview)ctx.globalAlpha=.24;ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=p.mat===2?1.15:p.preview?.8:.55;if(p.preview)ctx.globalAlpha=.48;ctx.stroke();ctx.globalAlpha=1;')
+  t=rep(t,'if(textureUse&&p.surface&&p.depth<20','if(textureUse&&!p.preview&&p.surface&&p.depth<20')
   t=rep(t,'waterDepth:f.waterDepth,normals:','waterDepth:f.waterDepth,crystal:f.surface==="glowCrystal",normals:')
   t=rep(t,'co[i]=mix(co[i],[8,27,60][i],nightMix);','co[i]=mix(co[i],[8,27,60][i],p.crystal?nightMix*.08:nightMix);')
   # Cave terrain at the shoreline is kept hidden while outside; the exterior mesh supplies the visible landform.
@@ -52,7 +60,8 @@ def apply(root):
  edit('engine.js',engine)
  def pbr(t):
   t=rep(t,"if(k==='limestone'||k==='calcite'){let folds=Math.sin(tau*(x*9+y*.8+n*.7)),seam=Math.exp(-18*Math.abs(Math.sin(tau*(y*8+x*.42+n*.35))));z=.48+.18*n+.15*m+.09*folds-.13*seam;c=.68+.16*n+.09*folds-.14*seam;r=k==='calcite'?.38+.22*m:.69+.22*f}","if(k==='limestone'||k==='calcite'){let coarse=noise(x,y,4),grain=noise(x,y,64),folds=Math.sin(tau*(x*7+y*1.6+coarse*.85+n*.35)),layers=Math.sin(tau*(y*10+x*.36+coarse*.8)),seam=Math.exp(-29*Math.abs(Math.sin(tau*(y*3.1+x*.53+coarse*.63+n*.22)))),vein=Math.exp(-33*Math.abs(Math.sin(tau*(x*2.7-y*1.3+m*.18))));z=.37+.18*n+.19*m+.09*folds+.05*layers+.10*grain-.14*seam;c=.59+.21*n+.08*folds+.05*layers+.08*vein-.13*seam;r=k==='calcite'?.26+.36*m:.46+.38*grain+.11*coarse}")
-  t=rep(t,'sections={wood:[],stone:[],metal:[],cloth:[],limestone:[],calcite:[],slate:[],masonry:[],plaster:[]}','sections={wood:[],stone:[],metal:[],cloth:[],limestone:[],calcite:[],slate:[],masonry:[],plaster:[],glowCrystal:[]}')
-  t=rep(t,"mats.push(mat);if(k==='metal')","if(k==='glowCrystal'){mat.map=null;mat.normalMap=null;mat.roughnessMap=null;mat.roughness=.22;mat.metalness=.15;mat.emissive.setHex(0x48a9c5);mat.emissiveIntensity=.75;mat.needsUpdate=true}mats.push(mat);if(k==='metal')")
+  t=rep(t,'sections={wood:[],stone:[],metal:[],cloth:[],limestone:[],calcite:[],slate:[],masonry:[],plaster:[]}','sections={wood:[],stone:[],metal:[],cloth:[],limestone:[],calcite:[],slate:[],masonry:[],plaster:[],glowCrystal:[],ghost:[]}')
+  t=rep(t,'sections[sections[f.surface]?f.surface:category(c)].push','sections[f.color==="#81c99a"||f.color==="#d87670"?"ghost":sections[f.surface]?f.surface:category(c)].push')
+  t=rep(t,"mats.push(mat);if(k==='metal')","if(k==='ghost'){mat.map=null;mat.normalMap=null;mat.roughnessMap=null;mat.transparent=true;mat.opacity=.28;mat.depthWrite=false;mat.needsUpdate=true}if(k==='glowCrystal'){mat.map=null;mat.normalMap=null;mat.roughnessMap=null;mat.roughness=.22;mat.metalness=.15;mat.emissive.setHex(0x48a9c5);mat.emissiveIntensity=.75;mat.needsUpdate=true}mats.push(mat);if(k==='metal')")
   return t
  edit('pbr-detail.js',pbr)
