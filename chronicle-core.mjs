@@ -79,18 +79,20 @@ export class Chronicle{
     }else if(['worldBuild','worldMove','worldRemove','worldUndo','worldToggle'].includes(t)){
      const all=this.world.constructions??=([]),scope=peer.instance||'main',list=all.filter(q=>q.scope===scope),mine=list.filter(q=>q.owner===code);
      const old=t==='worldBuild'?null:t==='worldUndo'?mine.at(-1):mine.find(q=>q.id===k),piece={id:old?.id||crypto.randomUUID(),owner:code,scope,item:t==='worldMove'?old?.item:a.item,x:a.x,z:a.z,rot:a.rot,on:old?.on===true,plantedAt:old?.plantedAt||0};
+     const collisionPlayers=[pos,...peers.filter(q=>q.account?.code!==code&&q.position&&!q.account?.restricted&&(q.instance||'main')===scope&&now-q.seen<16000).map(q=>q.position)];
+     const playerInside=q=>{const r=q&&worldRect(q,ITEMS);return !!r&&collisionPlayers.some(v=>hit(r,{x:v.x,z:v.z,w:.65,d:.65}))};
      const def=definition(piece.item,ITEMS),occupied=!!old&&(isHouse(old,ITEMS)&&list.some(q=>q!==old&&withinHouse(q,old,ITEMS))||list.some(q=>kindOf(q,ITEMS)==='roof'&&supports(q,list,ITEMS)&&!supports(q,list.filter(v=>v!==old),ITEMS)));
      if(peer.baseInstance!=='main'||realmAt(pos.x,pos.z))fail('Bouw op het hoofdeiland.');
-     else if(t==='worldToggle'){if(!old||!near(pos,old,5)||!togglable(old,ITEMS))fail('Loop naar je eigen schakelaar.');else{const kind=kindOf(old,ITEMS);if(['farm','orchard'].includes(kind)){if(!old.on){old.on=true;old.plantedAt=now;note='Geplant · oogst na 60 seconden.'}else if(now-(old.plantedAt||now)<60000)fail('De gewassen groeien nog.');else if(now-(p.lastHarvest||0)<8000)fail('Wacht even tussen oogsten.');else{old.on=false;old.plantedAt=0;p.lastHarvest=now;award(12,1);note='Oogst verzameld · +1 materiaal · +12 XP'}}else{old.on=!old.on;note=kind==='manorCastle'?(old.on?'Geheime deur open.':'Geheime deur dicht.'):(old.on?'Geactiveerd.':'Uitgeschakeld.')}}}
+     else if(t==='worldToggle'){if(!old||!near(pos,old,5)||!togglable(old,ITEMS))fail('Loop naar je eigen schakelaar.');else{const kind=kindOf(old,ITEMS);if(['farm','orchard'].includes(kind)){if(!old.on){old.on=true;old.plantedAt=now;note='Geplant · oogst na 60 seconden.'}else if(now-(old.plantedAt||now)<60000)fail('De gewassen groeien nog.');else if(now-(p.lastHarvest||0)<8000)fail('Wacht even tussen oogsten.');else{old.on=false;old.plantedAt=0;p.lastHarvest=now;award(12,1);note='Oogst verzameld · +1 materiaal · +12 XP'}}else if(old.on&&['door','fenceGate'].includes(kind)&&playerInside(old))fail('De doorgang is bezet.');else{old.on=!old.on;note=kind==='manorCastle'?(old.on?'Geheime deur open.':'Geheime deur dicht.'):(old.on?'Geactiveerd.':'Uitgeschakeld.')}}}
      else if(t==='worldBuild'||t==='worldMove'){
       const r=worldRect(piece,ITEMS),others=list.filter(q=>q!==old);
-      if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied))fail('Maak het huis eerst leeg of loop dichterbij.');
-      else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&hit(r,{x:pos.x,z:pos.z,w:.65,d:.65}))||(t==='worldBuild'&&(all.length>=1200||list.length>=180||mine.length>=72)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
+      if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied||(isHouse(old,ITEMS)&&playerInside(old))))fail('Maak het huis eerst leeg of loop dichterbij.');
+      else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&playerInside(piece))||(t==='worldBuild'&&(all.length>=1200||list.length>=180||mine.length>=72)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
       else if(def.ownerOnly&&(peer.account.role!=='owner'||peer.account.restricted))fail('Exclusief voor de owner.');
       else if(t==='worldBuild'&&def.sku&&!peer.marketOwned?.has(def.sku))fail('Koop dit bouwplan eerst in het Woonatelier.');
       else if(t==='worldBuild'&&p.materials<def.cost)fail('Niet genoeg materialen.');
       else{if(old&&t==='worldMove')all[all.indexOf(old)]=piece;else{all.push(piece);p.materials-=def.cost}note=def.name+' geplaatst.'}
-     }else if(!old||!near(pos,old,9)||occupied)fail('Niet beschikbaar: loop dichterbij of maak het huis leeg.');
+     }else if(!old||!near(pos,old,9)||occupied||(isHouse(old,ITEMS)&&playerInside(old)))fail('Niet beschikbaar: loop dichterbij of maak het huis leeg.');
      else{all.splice(all.indexOf(old),1);p.materials=bounded(p.materials+definition(old.item,ITEMS).cost,10000);note='Object verwijderd.'}
     }else if(t==='build'){
      const piece={x:a.x,z:a.z,item:a.item,rot:a.rot,id:ack};const def=ITEMS[piece.item];
