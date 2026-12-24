@@ -1,39 +1,41 @@
 'use strict';
 window.AetheriaWorldBuilder=(()=>{
  const D=window.AetheriaRealmsData,L=window.AetheriaWorldLots,$=id=>document.getElementById(id),items=[...D.ITEMS,L.HOUSE,...L.EXTRAS],owner=()=>window.AetheriaSolo?'local':window.AetheriaAccount?.account?.code,KEY='aetheria-mainland-builds-v1';
- let api,position,q,editing,local,stamp='',lastUI=0,drawCache=[],drawFaces=[],drawKey='',lastDraw=0;
- function load(){if(local)return local;local=[];try{for(const p of JSON.parse(localStorage.getItem(KEY)||'[]').slice(0,40)){if(typeof p.id==='string'&&L.validWorld(p,local,D.ITEMS,'local'))local.push({...p,owner:'local'})}}catch{}return local}
+ let api,position,q,editing,local,follow=true,viewYaw=0,stamp='',lastUI=0,drawCache=[],drawFaces=[],drawKey='',lastDraw=0;
+ function load(){if(local)return local;local=[];try{for(const p of JSON.parse(localStorage.getItem(KEY)||'[]').slice(0,40)){if(typeof p.id==='string'&&[p.x,p.z,p.item,p.rot].every(Number.isInteger)&&p.rot>=0&&p.rot<4&&L.definition(p.item,D.ITEMS)&&L.lotAt(p.x,p.z))local.push({...p,owner:'local'})}}catch{}return local}
  function state(){return window.AetheriaSolo?load():window.AetheriaChronicle?.state()?.worldBuilds||[]}
+ function blockedUI(){return !!document.querySelector('.panel.show:not(#worldBuildPanel)')}
+ function aim(){if(!q||!position||!follow||editing)return;const r=L.worldRect(q,D.ITEMS),dist=Math.min(8.1,Math.max(3.2,Math.hypot(r?.w||1,r?.d||1)*.43+1.3));q.x=Math.round(position.x+Math.sin(viewYaw)*dist);q.z=Math.round(position.z-Math.cos(viewYaw)*dist)}
  function open(){return $('worldBuildPanel')?.classList.contains('show')}
  function close(){ $('worldBuildPanel')?.classList.remove('show');q=null;editing=null;stamp=''}
- function show(){if(!position||D.realmAt(position.x,position.z)||!document.body.classList.contains('playing'))return;if(open())return close();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));$('worldBuildPanel').classList.add('show');q={item:+$('worldBuildItem').value,rot:0,x:Math.round(position.x),z:Math.round(position.z-5)};editing=null;stamp='';window.AetheriaMarket?.refresh().catch(()=>{});render()}
+ function show(){if(!position||D.realmAt(position.x,position.z)||!document.body.classList.contains('playing'))return;if(open())return close();document.querySelectorAll('.panel.show').forEach(p=>p.classList.remove('show'));$('worldBuildPanel').classList.add('show');q={item:+$('worldBuildItem').value,rot:0,x:Math.round(position.x),z:Math.round(position.z-5)};editing=null;follow=true;aim();stamp='';window.AetheriaMarket?.refresh().catch(()=>{});render()}
  function near(p){return D.near(position,p,9)}
  function occupied(p){const all=state();return !!p&&(L.isHouse(p,D.ITEMS)&&all.some(v=>v!==p&&L.withinHouse(v,p,D.ITEMS))||all.some(v=>L.kindOf(v,D.ITEMS)==='roof'&&L.supports(v,all,D.ITEMS)&&!L.supports(v,all.filter(x=>x!==p),D.ITEMS)))}
  function locked(){return !!(q&&!editing&&!window.AetheriaSolo&&items[q.item]?.sku&&!window.AetheriaMarket?.owns(items[q.item].sku))}
- function valid(){if(locked()||!q||!near(q)||D.realmAt(position.x,position.z))return false;let r=L.worldRect(q,D.ITEMS);return r&&L.validWorld(q,state().filter(p=>p.id!==editing),D.ITEMS,owner())&&(L.kindOf(q,D.ITEMS)==='roof'||!L.hit(r,{x:position.x,z:position.z,w:.65,d:.65}))&&!occupied(state().find(p=>p.id===editing))}
+ function valid(){if(locked()||!q||!near(q)||D.realmAt(position.x,position.z))return false;let r=L.worldRect(q,D.ITEMS);return r&&(!window.aetheriaGame||window.AetheriaPlacement.valid(window.aetheriaGame,r.x,r.z,r.w,r.d,true))&&L.validWorld(q,state().filter(p=>p.id!==editing),D.ITEMS,owner())&&(L.kindOf(q,D.ITEMS)==='roof'||!L.hit(r,{x:position.x,z:position.z,w:.65,d:.65}))&&!occupied(state().find(p=>p.id===editing))}
  function save(){try{localStorage.setItem(KEY,JSON.stringify(local))}catch{api.notify('Lokaal opslaan niet mogelijk.')}}
  function action(type){const old=state().find(p=>p.id===editing),last=state().filter(p=>p.owner===owner()).at(-1),target=type==='worldUndo'?last:old;if(['worldRemove','worldUndo'].includes(type)&&(!target||!near(target)||occupied(target)))return;
  if(['worldBuild','worldMove'].includes(type)&&!valid())return;
  if(!window.AetheriaSolo){window.AetheriaChronicle.action(type,{x:q?.x,z:q?.z,item:q?.item,rot:q?.rot,key:editing});}
  else{if(type==='worldBuild'&&local.length<40)local.push({...q,id:crypto.randomUUID(),owner:'local'});else if(type==='worldMove'&&old)local[local.indexOf(old)]={...old,...q};else if(target)local.splice(local.indexOf(target),1);save()}
- editing=null;stamp='';render()
+ editing=null;follow=true;aim();stamp='';render()
  }
- function render(){if(!open()||!position)return;const list=state(),mine=list.filter(p=>p.owner===owner()),lot=L.lotAt(position.x,position.z,9),ok=valid(),materials=window.AetheriaChronicle?.state()?.materials||0, sig=JSON.stringify([list,q,editing,ok,materials,lot?.name,Math.round(position.x),Math.round(position.z)]);if(sig===stamp)return;stamp=sig;
- $('worldBuildStatus').textContent=locked()?'Koop dit bouwplan in het Woonatelier.':!lot?'Reis naar een bouwgebied op het hoofdeiland.':ok?'Vrije plaats · groene preview':'Rood: bezet, te dichtbij, te ver of buiten de bouwgrond.';
+ function render(){if(!open()||!position)return;const list=state(),mine=list.filter(p=>p.owner===owner()),lot=L.lotAt(position.x,position.z,9),ok=valid(),materials=window.AetheriaChronicle?.state()?.materials||0, sig=JSON.stringify([list,q,editing,follow,ok,materials,lot?.name,Math.round(position.x),Math.round(position.z)]);if(sig===stamp)return;stamp=sig;
+ $('worldBuildFollow').textContent=follow?'Preview volgt camera · Vastzetten (G)':'Preview vast · Volgen (G)';$('worldBuildFollow').setAttribute('aria-pressed',String(!follow));$('worldBuildFollow').disabled=!!editing;$('worldBuildStatus').textContent=locked()?'Koop dit bouwplan in het Woonatelier.':!lot?'Reis naar een bouwgebied op het hoofdeiland.':ok?'Vrije plaats · groene preview':'Rood: bezet, te dichtbij, te ver of buiten de bouwgrond.';
  $('worldBuildCount').textContent=(window.AetheriaSolo?'Solo · creatief':materials+' materialen · gedeelde wereld')+' · '+mine.length+'/40';
  $('worldBuildPlace').disabled=!ok||(!editing&&(mine.length>=40||(!window.AetheriaSolo&&materials<items[q.item].cost)));$('worldBuildPlace').textContent=editing?'Verplaats':'Plaats in de wereld';
  $('worldBuildRemove').disabled=!editing||occupied(list.find(p=>p.id===editing));$('worldBuildUndo').disabled=!mine.length||!near(mine.at(-1))||occupied(mine.at(-1));
- $('worldBuildObjects').replaceChildren();for(const p of mine.filter(near)){const b=document.createElement('button');b.textContent=items[p.item].name+' · '+p.x+', '+p.z;b.onclick=()=>{editing=p.id;q={...p};$('worldBuildItem').value=p.item;stamp='';render()};$('worldBuildObjects').append(b)}
+ $('worldBuildObjects').replaceChildren();for(const p of mine.filter(near)){const b=document.createElement('button');b.textContent=items[p.item].name+' · '+p.x+', '+p.z;b.onclick=()=>{editing=p.id;follow=false;q={...p};$('worldBuildItem').value=p.item;stamp='';render()};$('worldBuildObjects').append(b)}
  }
  function init(a){api=a;items.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' · '+v.cost+' mat.'+(v.sku?' · Woonatelier':'');$('worldBuildItem').append(o)});$('worldBuildItem').value=D.ITEMS.length;
  L.ALL_LOTS.forEach((l,i)=>{const o=document.createElement('option');o.value=i;o.textContent=l.name;$('worldBuildLot').append(o)});
  $('worldBuildClose').onclick=close;$('worldBuildTravel').onclick=()=>{const l=L.ALL_LOTS[+$('worldBuildLot').value];close();api.travel(l.x,l.z+l.d/2+2);api.notify('Bouwgebied · H om te bouwen')};
- $('worldBuildItem').onchange=()=>{if(q){q.item=+$('worldBuildItem').value;editing=null;render()}};
- document.querySelectorAll('[data-world-nudge]').forEach(b=>b.onclick=()=>{if(!q)return;let [x,z]=b.dataset.worldNudge.split(',').map(Number);q.x+=x;q.z+=z;render()});
- $('worldBuildRotate').onclick=()=>{if(q){q.rot=(q.rot+1)%4;render()}};$('worldBuildPlace').onclick=()=>action(editing?'worldMove':'worldBuild');$('worldBuildRemove').onclick=()=>action('worldRemove');$('worldBuildUndo').onclick=()=>action('worldUndo');
- addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ $('worldBuildItem').onchange=()=>{if(q){q.item=+$('worldBuildItem').value;editing=null;follow=true;aim();render()}};
+ document.querySelectorAll('[data-world-nudge]').forEach(b=>b.onclick=()=>{if(!q)return;let [x,z]=b.dataset.worldNudge.split(',').map(Number);follow=false;q.x+=x;q.z+=z;render()});
+ $('worldBuildRotate').onclick=()=>{if(q){q.rot=(q.rot+1)%4;aim();render()}};$('worldBuildFollow').onclick=()=>{if(q&&!editing){follow=!follow;aim();stamp='';render()}};$('worldBuildPlace').onclick=()=>action(editing?'worldMove':'worldBuild');$('worldBuildRemove').onclick=()=>action('worldRemove');$('worldBuildUndo').onclick=()=>action('worldUndo');
+ addEventListener('keydown',e=>{if(e.key==='Escape')close();if(!open()||e.repeat||['INPUT','TEXTAREA','SELECT'].includes(e.target?.tagName))return;const k=e.key.toLowerCase();if(k==='g'){e.preventDefault();$('worldBuildFollow').click()}if(k==='v'){e.preventDefault();$('worldBuildRotate').click()}if(k==='enter'&&e.target?.tagName!=='BUTTON'){e.preventDefault();$('worldBuildPlace').click()}});
  }
- function tick(p){position=p;if(open()&&D.realmAt(p.x,p.z))close();else if(performance.now()-lastUI>120){lastUI=performance.now();render()}}
+ function tick(p,yaw=p.angle||0){position=p;viewYaw=yaw;if(open()&&D.realmAt(p.x,p.z))close();else if(open()){aim();if(performance.now()-lastUI>120){lastUI=performance.now();render()}}}
  function boxes(p,B,renderFurniture,preview=false){let l=L.lotAt(p.x,p.z);if(!l)return;const y=l.y+.025,tint=preview?(valid()?'#81c99a':'#d87670'):null;const r=L.worldRect(p,D.ITEMS);
  const kind=L.kindOf(p,D.ITEMS),def=items[p.item];
  if(!L.isHouse(p,D.ITEMS)){
@@ -83,7 +85,7 @@ window.AetheriaWorldBuilder=(()=>{
  if(kind==='shop'||kind==='cafe'){b(0,2.34,2.68,3.0,.35,.12,kind==='shop'?'#6c9b8b':'#b77f68');for(let i=0;i<7;i++)b(-1.5+i*.5,2.07,2.92,.25,.24,.70,i%2?'#f0dfc0':def.color);b(1.6,.13,-1.1,1.8,.9,.65,'#936f52');b(1.6,1.03,-1.1,1.9,.1,.76,'#c6ab83')}
 
  }
- function renderWorld(B,f){if(!position||D.realmAt(position.x,position.z))return;let now=performance.now();if(now-lastDraw>90||!drawKey){lastDraw=now;let list=state().filter(p=>D.near(position,p,75)),key=JSON.stringify([list,Math.round(position.x*2),Math.round(position.z*2),Math.round(position.y*2),open()?q:null,editing]);if(key!==drawKey){drawKey=key;drawCache=[];drawFaces=[];let push=(...v)=>drawCache.push(v);if(B.face)push.face=(...v)=>drawFaces.push(v);for(const p of list){if(p.id!==editing||!open())boxes(p,push,f)}if(open()&&q&&L.lotAt(q.x,q.z))boxes(q,push,f,true)}}for(const v of drawCache)B(...v);if(B.face)for(const v of drawFaces)B.face(...v)}
+ function renderWorld(B,f){if(!position||D.realmAt(position.x,position.z))return;let now=performance.now();if(now-lastDraw>90||!drawKey){lastDraw=now;let list=state().filter(p=>D.near(position,p,75)),key=JSON.stringify([list,Math.round(position.x*2),Math.round(position.z*2),Math.round(position.y*2),open()?q:null,editing,open()?valid():false]);if(key!==drawKey){drawKey=key;drawCache=[];drawFaces=[];let push=(...v)=>drawCache.push(v);if(B.face)push.face=(...v)=>drawFaces.push(v);for(const p of list){if(p.id!==editing||!open())boxes(p,push,f)}if(open()&&q&&L.lotAt(q.x,q.z))boxes(q,push,f,true)}}for(const v of drawCache)B(...v);if(B.face)for(const v of drawFaces)B.face(...v)}
  function blocks(x,z,nx,nz){return state().some(p=>{
  if(L.kindOf(p,D.ITEMS)==='towerHouse'&&position&&position.y>L.lotAt(p.x,p.z).y+2.35){const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot],loc=(a,b)=>{let dx=a-p.x,dz=b-p.z;return [dx*c+dz*s,-dx*s+dz*c]},[u,v]=loc(x,z),[nu,nv]=loc(nx,nz);if(Math.abs(u)<4&&v>-3&&v<3.66&&(Math.abs(nu)>3.78||nv< -2.78||nv>3.42))return true}
 if(L.isHouse(p,D.ITEMS))return L.houseWalls(p,D.ITEMS).some(r=>window.AetheriaPlacement.blocks(r,x,z,nx,nz));const k=L.kindOf(p,D.ITEMS);if(['roof','rug','pergola'].includes(k))return false;if(k==='door'&&p.on){let c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot];return [-1.46,1.46].some(v=>window.AetheriaPlacement.blocks({x:p.x+v*c,z:p.z+v*s,w:p.rot%2?.24:1.08,d:p.rot%2?1.08:.24},x,z,nx,nz))}return window.AetheriaPlacement.blocks(L.worldRect(p,D.ITEMS),x,z,nx,nz)})}

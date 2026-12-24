@@ -45,14 +45,17 @@ export const isHouse=(p,items)=>['house','towerHouse','shop','cafe','manorCastle
 export const togglable=(p,items)=>['door','window','fire','lamp','manorCastle','farm','orchard'].includes(kindOf(p,items));
 export const supports=(p,all,items)=>{let kind=q=>kindOf(q,items);return [[0,-2,0],[0,2,0],[-2,0,1],[2,0,1]].every(([dx,dz,rot])=>all.some(q=>['wall','door','window'].includes(kind(q))&&q.x===p.x+dx&&q.z===p.z+dz&&q.rot%2===rot))};
 export const lotAt=(x,z,p=0)=>ALL_LOTS.find(l=>Math.abs(x-l.x)<=l.w/2+p&&Math.abs(z-l.z)<=l.d/2+p);
-export const worldRect=(p,items)=>{const a=definition(p.item,items);const depth=a?.kind==='towerHouse'?a.d+1.4:a?.d;return a?{x:p.x,z:p.z,w:p.rot%2?depth:a.w,d:p.rot%2?a.w:depth}:null};
+// Conservative visual envelope, including eaves and shop awnings. Shared by server and preview.
+export const worldRect=(p,items)=>{const a=definition(p.item,items);if(!a)return null;const house=isHouse(p,items),width=a.w+(house&&a.kind!=='manorCastle'?.52:0),depth=a.d+(a.kind==='towerHouse'?1.4:['shop','cafe'].includes(a.kind)?1.65:house&&a.kind!=='manorCastle'?.52:0);return {x:p.x,z:p.z,w:p.rot%2?depth:width,d:p.rot%2?width:depth}};
+const wallKind=k=>['wall','door','window'].includes(k);
+const roofWall=(roof,wall,items)=>wallKind(kindOf(wall,items))&&[[0,-2,0],[0,2,0],[-2,0,1],[2,0,1]].some(([dx,dz,rot])=>wall.x===roof.x+dx&&wall.z===roof.z+dz&&wall.rot%2===rot);
 export const hit=(a,b,p=.12)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+p&&Math.abs(a.z-b.z)<(a.d+b.d)/2+p;
-export function withinHouse(p,h,items){const a=worldRect(p,items),b=worldRect(h,items);if(!a||!b||isHouse(p,items)||[4,13,14,15,16].includes(p.item)||['wall','door','window','roof','pergola'].includes(kindOf(p,items)))return false;
+export function withinHouse(p,h,items){const a=worldRect(p,items),b=worldRect(h,items);if(!a||!b||isHouse(p,items)||[4,13,14,15,16].includes(p.item)||['wall','door','window','roof','pergola','farm','orchard','stall','fire','starGarden'].includes(kindOf(p,items)))return false;
  const dx=p.x-h.x,dz=p.z-h.z,c=[1,0,-1,0][h.rot],s=[0,1,0,-1][h.rot],x=dx*c+dz*s,z=-dx*s+dz*c,w=h.rot%2?a.d:a.w,d=h.rot%2?a.w:a.d;
- const def=definition(h.item,items);return Math.abs(x)+w/2<=def.w/2-.35&&Math.abs(z)+d/2<=def.d/2-.35&&!(Math.abs(x)<.85+w/2&&z+d/2>-.2);
+ const def=definition(h.item,items);if(houseWalls(h,items).some(w=>hit(a,w,.16)))return false;return Math.abs(x)+w/2<=def.w/2-.35&&Math.abs(z)+d/2<=def.d/2-.35&&!(Math.abs(x)<.85+w/2&&z+d/2>-.2);
 }
 export function validWorld(p,all,items,owner){if(!p||![p.x,p.z,p.item,p.rot].every(Number.isInteger)||p.rot<0||p.rot>3)return false;const a=worldRect(p,items),l=lotAt(p.x,p.z);if(!a||!l||Math.abs(a.x-l.x)+a.w/2>l.w/2-.2||Math.abs(a.z-l.z)+a.d/2>l.d/2-.2)return false;
  const kind=kindOf(p,items);if(kind==='roof'&&!supports(p,all,items))return false;
- return !all.some(q=>{const b=worldRect(q,items),qk=kindOf(q,items);if(!b||!hit(a,b))return false;if(kind==='roof'&&['wall','door','window'].includes(qk)&&supports(p,all,items))return false;if(qk==='roof'&&['wall','door','window'].includes(kind)&&supports(q,[...all,p],items))return false;if(['wall','door','window'].includes(kind)&&['wall','door','window'].includes(qk)&&p.rot%2!==q.rot%2&&Math.abs(p.x-q.x)===2&&Math.abs(p.z-q.z)===2)return false;return !(isHouse(q,items)&&q.owner===owner&&withinHouse(p,q,items));});
+ return !all.some(q=>{const b=worldRect(q,items),qk=kindOf(q,items);if(!b||!hit(a,b))return false;if(kind==='roof'&&roofWall(p,q,items)&&supports(p,all,items))return false;if(qk==='roof'&&roofWall(q,p,items)&&supports(q,[...all,p],items))return false;if(['wall','door','window'].includes(kind)&&['wall','door','window'].includes(qk)&&p.rot%2!==q.rot%2&&Math.abs(p.x-q.x)===2&&Math.abs(p.z-q.z)===2)return false;return !(isHouse(q,items)&&q.owner===owner&&withinHouse(p,q,items));});
 }
 export function houseWalls(p,items=[]){let def=definition(p.item,items)||HOUSE,w=def.w,d=def.d;const c=[1,0,-1,0][p.rot],s=[0,1,0,-1][p.rot];const walls=[[0,-d/2+.11,w,.22],[-w/2+.11,0,.22,d],[w/2-.11,0,.22,d],[-(w+1.8)/4,d/2-.11,(w-1.8)/2,.22],[(w+1.8)/4,d/2-.11,(w-1.8)/2,.22]];if(def.kind==='manorCastle'){walls.push([-2.7,-1.7,4.6,.24],[2.7,-1.7,4.6,.24]);if(!p.on)walls.push([0,-1.7,1.1,.24])}return walls.map(([x,z,w,d])=>({x:p.x+x*c-z*s,z:p.z+x*s+z*c,w:p.rot%2?d:w,d:p.rot%2?w:d}));}
