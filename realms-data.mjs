@@ -24,7 +24,7 @@ export const ITEMS=[
  {name:'Piano',w:2,d:1,h:1.2,cost:4,color:'#473c38'},
  {name:'Houten muur',w:2,d:1,h:2.6,cost:2,color:'#b49167'},
  {name:'Raamwand',w:2,d:1,h:2.6,cost:3,color:'#a9c5bf'},
- {name:'Hek',w:2,d:1,h:1,cost:1,color:'#8e7855'},
+ {name:'Houten hek',w:2,d:.24,h:1.04,cost:1,color:'#8e7855',kind:'fence'},
  {name:'Fontein',w:2,d:2,h:1.5,cost:4,color:'#729baf'},
  {name:'Plant',w:1,d:1,h:1.2,cost:1,color:'#648b50'}
 ];
@@ -51,7 +51,7 @@ export function validPiece(p,all=[]){
  const inside=within(568,579,-8.5,-2.5)||within(568,579,.5,6.5);
  if(!inside&&!within(584,598,-12,12))return false;
  if(inside&&[15,16].includes(p.item))return false;
- return !all.some(q=>overlap(a,pieceRect(q)));
+ return !all.some(q=>overlap(a,pieceRect(q))&&!(ITEMS[p.item]?.kind==='fence'&&ITEMS[q.item]?.kind==='fence'&&((p.rot%2===q.rot%2&&(p.rot%2?Math.abs(p.z-q.z)===2&&p.x===q.x:Math.abs(p.x-q.x)===2&&p.z===q.z))||(p.rot%2!==q.rot%2&&Math.abs(p.x-q.x)===1&&Math.abs(p.z-q.z)===1))));
 }
 export const safeRealmAccess=(r,p)=>!r||r.id==='home'?(r?!!p?.home:true):r.id==='castle'?!!p?.guild:true;
 export function instanceKey(r,p,code){return r?.id==='home'?'home:'+code:r?.id==='castle'?'castle:'+p.guild:r?.id||'main'}

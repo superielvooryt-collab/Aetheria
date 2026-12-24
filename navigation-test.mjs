@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {REALMS} from './realms-data.mjs';import {SITES} from './expedition-data.mjs';import {DATA} from './chronicle-data.mjs';import {LOTS,ALL_LOTS} from './world-lots.mjs';
 const window={AetheriaChronicleData:DATA,AetheriaChronicle:{state:()=>({})}},context=vm.createContext({window,Math,Date,Number,Object,Map,Set,WeakMap,JSON,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem(){}},console});
 const file=f=>fs.readFileSync('.aetheria-build/src/'+f,'utf8');
-for(const f of ['performance.js','world-lots.js','expedition-data.js','biomes-world.js','landscape.js','expansion.js','celestial.js','artisan-world.js','cavern-detail.js','architecture.js','frontier-world.js','realms-data.js','placement.js','realm-scenery.js','realms-world.js','expedition-world.js','wild-nature.js'])vm.runInContext(file(f),context,{filename:f});
+for(const f of ['performance.js','jump-motion.js','world-lots.js','expedition-data.js','biomes-world.js','landscape.js','expansion.js','celestial.js','artisan-world.js','cavern-detail.js','architecture.js','frontier-world.js','realms-data.js','placement.js','realm-scenery.js','realms-world.js','expedition-world.js','wild-nature.js'])vm.runInContext(file(f),context,{filename:f});
 const src=file('game.js');let a=src.indexOf('const TAU='),b=src.indexOf('function tone(');
 let prefix=src.slice(a,b).replace(/function resize\(\).*?resize\(\);\n/,'').replace(/const grassIndex=.*?;\n/,'').replace(/const scenery=window\.AetheriaScenery\.build.*?;/,'');
 vm.runInContext('function limb(){};'+prefix+'\nwindow.w={height,shape,homes,landscape,canopy,expansion,decor,box,prism,crystal,face,limb,ellipsoid};',context,{filename:'game-layout'});

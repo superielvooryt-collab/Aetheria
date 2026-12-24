@@ -7,5 +7,5 @@ rig.update({player:{x:0,z:0},atmosphere:{},clock:6,quality:1});assert(!window.Ae
 const animals=Array.from({length:24},(_,i)=>L.wildlife(i,1234,G));assert.equal(animals.length,24);assert(animals.every(p=>p.y>=2));
 for(const [e,d] of Object.entries(L.emotes)){assert.equal(L.action({emote:e,emoteAge:d+.1}).emote,'');assert(L.pose({emote:e,emoteAge:1}).env>0)}
 assert.equal(L.action({emote:'bad'}).emote,'');
-const game=fs.readFileSync('.aetheria-build/src/game.js','utf8');assert.match(game,/k==='b'/);assert.match(game,/k==='c'/);assert.match(game,/!player.crouch&&/);assert.match(game,/sendShrine/);
+const game=fs.readFileSync('.aetheria-build/src/game.js','utf8');assert.match(game,/k==='b'/);assert.match(game,/k==='c'/);assert.match(game,/canJump:!player.crouch/);assert.match(game,/sendShrine/);
 console.log('PASS: real Three.js creature/animal mesh creation, all seven synchronized creature arrivals, finite transforms, sanctuary pulse, emote expiry, C and B controls');

@@ -7,7 +7,7 @@ def apply(root):
   assert a in t,a[:100]
   return t.replace(a,b,1)
  data=(Path('market-data.mjs').read_text().split('export const OUTFITS=')[0]+Path('world-lots.mjs').read_text().split('\n',1)[1]).replace('export const ','const ').replace('export function ','function ')
- (s/'world-lots.js').write_text('window.AetheriaWorldLots=(()=>{'+data+'\nreturn {LOTS,WILDS,ALL_LOTS,HOUSE,EXTRAS,definition,kindOf,isHouse,togglable,supports,lotAt,worldRect,hit,withinHouse,validWorld,houseWalls}})();')
+ (s/'world-lots.js').write_text('window.AetheriaWorldLots=(()=>{'+data+'\nreturn {LOTS,WILDS,ALL_LOTS,HOUSE,EXTRAS,definition,kindOf,isHouse,togglable,supports,lotAt,worldRect,hit,withinHouse,validWorld,houseWalls,linearKind,linearJoin,snapLinear}})();')
  (s/'world-builder.js').write_text(Path('world-builder.js').read_text())
  def html(t):
   t=rep(t,'<script src="biomes-world.js"></script>','<script src="world-lots.js"></script><script src="biomes-world.js"></script>')

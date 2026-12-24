@@ -83,7 +83,7 @@ export class Chronicle{
      else if(t==='worldBuild'||t==='worldMove'){
       const r=worldRect(piece,ITEMS),others=list.filter(q=>q!==old);
       if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied))fail('Maak het huis eerst leeg of loop dichterbij.');
-      else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&hit(r,{x:pos.x,z:pos.z,w:.65,d:.65}))||(t==='worldBuild'&&(all.length>=1200||list.length>=120||mine.length>=40)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
+      else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&hit(r,{x:pos.x,z:pos.z,w:.65,d:.65}))||(t==='worldBuild'&&(all.length>=1200||list.length>=180||mine.length>=72)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
       else if(def.ownerOnly&&(peer.account.role!=='owner'||peer.account.restricted))fail('Exclusief voor de owner.');
       else if(t==='worldBuild'&&def.sku&&!peer.marketOwned?.has(def.sku))fail('Koop dit bouwplan eerst in het Woonatelier.');
       else if(t==='worldBuild'&&p.materials<def.cost)fail('Niet genoeg materialen.');
