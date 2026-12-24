@@ -1,0 +1,13 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const game=fs.readFileSync('.aetheria-build/src/game.js','utf8'),engine=fs.readFileSync('.aetheria-build/src/engine.js','utf8');
+const clip=vm.runInNewContext(game.slice(game.indexOf('function nearClip('),game.indexOf('function viewDepth('))+';nearClip');
+const depth=v=>v[2];
+const visible=[[0,0,1],[1,0,1],[0,1,1]];
+assert.deepEqual(JSON.stringify(clip(visible,depth)),JSON.stringify(visible));
+assert.equal(clip([[0,0,-1],[1,0,-1],[0,1,-1]],depth).length,0);
+const p=clip([[-1,-1,-1],[1,-1,1],[1,1,1],[-1,1,-1]],depth);
+assert.equal(p.length,4);assert(p.every(v=>v[2]>=.14-1e-10&&v.every(Number.isFinite)));
+assert.equal(clip([[0,0,0],[1,0,0],[0,1,1]],depth).length,3);
+assert(game.includes('p.cy??landscape.lake.y'));assert(game.includes('gradients<170'));
+assert(engine.includes('uEarth')&&engine.includes('vSurfaceNormal')&&engine.includes('smoothstep(.15,.55,slope'));
+console.log('Near-plane clipping, water elevation, bounded gradients and slope material checks passed');
