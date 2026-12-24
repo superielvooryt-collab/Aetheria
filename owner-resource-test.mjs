@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {Chronicle} from './chronicle-core.mjs';
+import {EXTRAS,LOTS,validWorld} from './world-lots.mjs';
+import {ITEMS} from './realms-data.mjs';
+const m=new Map(),storage={get:async k=>structuredClone(m.get(k)),transaction:async fn=>{const copy=new Map(m);await fn({put:async(k,v)=>{for(const [a,b] of typeof k==='string'?[[k,v]]:Object.entries(k))copy.set(a,structuredClone(b))}});for(const [k,v] of copy)m.set(k,v)}};
+const c=new Chronicle(),peer=(code,role)=>({account:{code,role},baseInstance:'main',instance:'main'}),o=peer('AAAAAAAAAA','owner'),s=peer('BBBBBBBBBB','staff'),p=peer('CCCCCCCCCC','player'),off='DDDDDDDDDD';let now=100000;
+const grant=(actor,action,target,amount,codes=[target],store=storage)=>c.grant(actor,action,target,amount,codes,now,store);
+assert.equal((await grant(p,'grantmaterials',p.account.code,1)).status,403);
+assert.equal((await grant(s,'grantmaterials','ALL',10,[p.account.code])).status,403);
+assert.equal((await grant(s,'grantxp',p.account.code,1)).status,403);
+assert.equal((await grant(s,'grantmaterials',p.account.code,501)).status,400);
+assert.equal((await grant(o,'grantmaterials',p.account.code,-1)).status,400);
+assert.equal((await grant(s,'grantmaterials',p.account.code,500)).total,500);
+assert.equal(c.get(p.account.code).materials,502);
+assert.equal((await grant(s,'grantmaterials',p.account.code,1)).status,429);
+assert.equal((await grant(o,'grantmaterials','ALL',10000,[o.account.code,s.account.code,p.account.code,off])).status,200);
+assert.equal(c.get(p.account.code).materials,10000);
+assert.equal(m.get('chronicle:'+off).materials,10000);
+now+=2000;assert.equal((await grant(o,'grantxp',off,100000)).status,200);
+assert.equal(m.get('chronicle:'+off).xp,100000);
+now+=2000;await assert.rejects(grant(o,'grantxp',off,50,[off],{...storage,transaction:async()=>{throw Error('failure')}}));
+assert.equal(c.get(off).xp,100000);
+const cap=await grant(o,'grantmaterials',off,1);assert.equal(cap.total,0);
+const reload=new Chronicle();await reload.ensure(off,storage);assert.equal(reload.get(off).xp,100000);
+const l=LOTS[0],pos={x:l.x,z:l.z+6},defs=EXTRAS.map((def,index)=>({...def,item:ITEMS.length+1+index})).filter(d=>d.ownerOnly);
+assert.equal(defs.length,4);let i=0;
+for(const def of defs){const piece={item:def.item,x:l.x,z:l.z,rot:0};assert(validWorld(piece,[],ITEMS,o.account.code));const act=(who,type,extra)=>c.update(who,{type,id:'resource_'+(++i),...extra},pos,now);assert.equal(act(p,'worldBuild',piece).worldBuilds.length,0);assert.equal(act(s,'worldBuild',piece).worldBuilds.length,0);const v=act(o,'worldBuild',piece);assert.equal(v.worldBuilds.length,1);assert.equal(def.cost,0);const id=v.worldBuilds[0].id;o.account.role='staff';assert.match(act(o,'worldMove',{key:id,x:l.x+1,z:l.z,rot:0}).note,/owner/);o.account.role='owner';assert.equal(act(o,'worldRemove',{key:id}).worldBuilds.length,0)}
+console.log('PASS: role checks, invalid/oversized grants, cooldown, offline persistence, all-account grants, caps, XP, rollback, four owner-exclusive objects and denied placement/move');

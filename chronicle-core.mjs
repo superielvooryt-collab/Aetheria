@@ -20,6 +20,25 @@ export class Chronicle{
    catch(e){this.profiles.set(code,old);this.hydrateGlobal(glob);throw e}};
   const run=this.queue.then(job);this.queue=run.catch(()=>{});return run
  }
+ // Staff grants share the same durable queue as ordinary gameplay.
+ async grant(peer,action,target,amount,codes,now,storage){
+  const job=async()=>{
+   const role=peer.account.role,actor=peer.account.code,owner=role==='owner',xp=action==='grantxp',field=xp?'xp':'materials',cap=xp?10000000:10000;
+   const bad=(error,status)=>({error,status});
+   if(peer.account.restricted||!['owner','staff'].includes(role)||(!owner&&(xp||target==='ALL')))return bad('Niet genoeg rechten.',403);
+   if(!['grantxp','grantmaterials'].includes(action)||!Number.isSafeInteger(amount)||amount<1||amount>(xp?100000:owner?10000:500)||!Array.isArray(codes)||!codes.length||codes.length>1000||new Set(codes).size!==codes.length||codes.some(c=>!/^[A-F0-9]{10}$/.test(c))||(target!=='ALL'&&(codes.length!==1||codes[0]!==target)))return bad('Ongeldig cadeau.',400);
+   const auditKey='staff-grant:'+actor,previous=await storage.get(auditKey);
+   if(previous&&now-previous.at<(owner?1500:8000))return bad('Even wachten tussen cadeaus.',429);
+   const updates=new Map();let total=0;
+   for(const code of codes){await this.ensure(code,storage);const p=structuredClone(this.get(code)),before=p[field];p[field]=bounded(before+amount,cap);total+=p[field]-before;updates.set(code,p)}
+   // Atomic even for offline players and all-account grants.
+   const audit={at:now,actor,action,target,amount,accounts:codes.length,total};
+   await storage.transaction(async tx=>{let batch={};for(const [code,p] of updates){batch['chronicle:'+code]=p;if(Object.keys(batch).length===100){await tx.put(batch);batch={}}}if(Object.keys(batch).length)await tx.put(batch);await tx.put(auditKey,audit);await tx.put('staff-grant-log:'+now+':'+actor,audit)});
+   for(const [code,p] of updates)this.profiles.set(code,p);
+   return {status:200,notice:amount+' '+(xp?'XP':'materialen')+' cadeau aan '+codes.length+' account(s) · werkelijk toegevoegd: '+total,total,accounts:codes.length};
+  };
+  const run=this.queue.then(job);this.queue=run.catch(()=>{});return run;
+ }
  update(peer,a,pos,now,peers=[]){const code=peer.account.code,p=this.get(code),s=DATA.sites;let note='',ack=null;
   const day=Math.floor(now/DAY);if(this.world.day!==day){this.world.day=day;this.world.contributions={}}
   if(p.daily.day!==day)p.daily={day,types:[],claimed:false};
@@ -65,6 +84,7 @@ export class Chronicle{
       const r=worldRect(piece,ITEMS),others=list.filter(q=>q!==old);
       if(t==='worldMove'&&(!old||!near(pos,old,9)||occupied))fail('Maak het huis eerst leeg of loop dichterbij.');
       else if(!def||!near(pos,piece,9)||!validWorld(piece,others,ITEMS,code)||(kindOf(piece,ITEMS)!=='roof'&&hit(r,{x:pos.x,z:pos.z,w:.65,d:.65}))||(t==='worldBuild'&&(all.length>=1200||list.length>=120||mine.length>=40)))fail('Plaats niet vrij, buiten bouwgrond of bouwlimiet bereikt.');
+      else if(def.ownerOnly&&(peer.account.role!=='owner'||peer.account.restricted))fail('Exclusief voor de owner.');
       else if(t==='worldBuild'&&def.sku&&!peer.marketOwned?.has(def.sku))fail('Koop dit bouwplan eerst in het Woonatelier.');
       else if(t==='worldBuild'&&p.materials<def.cost)fail('Niet genoeg materialen.');
       else{if(old&&t==='worldMove')all[all.indexOf(old)]=piece;else{all.push(piece);p.materials-=def.cost}note=def.name+' geplaatst.'}

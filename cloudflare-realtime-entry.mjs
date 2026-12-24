@@ -259,6 +259,19 @@ export class AetheriaRoom {
     if(!['/api/economy','/api/staff','/api/market'].includes(path)||request.method!=='POST')return new Response('Not found',{status:404});
     const p=[...this.core.peers.values()].find(x=>x.identity===identity&&x.sessionHash===sessionHash);
     const data=await request.json();if(!p||!present(p,Date.now()))return Response.json({error:'Verbind eerst met de lobby.'},{status:409});
+    if(path==='/api/staff'&&['grantmaterials','grantxp'].includes(data.action)){
+      await this.refresh(true);await this.socialReady;
+      if(!this.core.peers.has(p.socket)||!present(p,Date.now()))return json({error:'Sessie verlopen'},401);
+      const role=p.account.role,target=typeof data.target==='string'?data.target.toUpperCase():'';
+      if(p.account.restricted||!['owner','staff'].includes(role)||(role!=='owner'&&(data.action==='grantxp'||target==='ALL')))return json({error:'Niet genoeg rechten.'},403);
+      if(!(target==='ALL'||/^[A-F0-9]{10}$/.test(target)))return json({error:'Kies een geldige spelerscode.'},400);
+      const db=this.env.DB,rows=target==='ALL'?await db.prepare('SELECT code FROM game_accounts LIMIT 1001').all():await db.prepare('SELECT code FROM game_accounts WHERE code=?').bind(target).all();
+      if(!rows.results.length)return json({error:'Speler niet gevonden.'},404);
+      if(rows.results.length>1000)return json({error:'Te veel accounts voor één cadeau.'},400);
+      const now=Date.now(),result=await this.core.chronicle.grant(p,data.action,target,data.amount,rows.results.map(r=>r.code),now,this.ctx.storage);
+      if(result.status===200)try{await db.prepare('INSERT INTO staff_audit(actor,target,action,reason,duration,created) VALUES(?,?,?,?,?,?)').bind(p.account.code,target,data.action,'+'+data.amount+' per account, werkelijk '+result.total,0,now).run()}catch(e){console.error('Staff audit mirror failed',e)}
+      return json(result,result.status);
+    }
     if(path==='/api/market'){
       if(p.id!==data.session?.id||!await verified(data.session))return json({error:'Ongeldige sessie'},401);
       await this.refresh(true);this.core.refreshScopes();

@@ -37,7 +37,11 @@ export const EXTRAS=[
  {name:'Marktkraam',w:3,d:2,h:2.7,cost:3,color:'#bd995d',kind:'stall'},
  {name:'Decoratieve vleugelpiano',w:2,d:2,h:1.2,cost:4,color:'#343038',kind:'grandPiano'},
  {name:'Grote wandklok',w:1,d:1,h:2.2,cost:2,color:'#83664b',kind:'clock'},
- {name:'Kristallen vitrinekast',w:2,d:1,h:2.1,cost:3,color:'#739b9d',kind:'displayCase'}
+ {name:'Kristallen vitrinekast',w:2,d:1,h:2.1,cost:3,color:'#739b9d',kind:'displayCase'},
+ {name:'Owner · Hemeltroon',w:2.4,d:2.2,h:2.8,cost:0,color:'#e2bf79',kind:'ownerThrone',ownerOnly:true},
+ {name:'Owner · Astrale kristalspits',w:3,d:3,h:5.2,cost:0,color:'#9edff0',kind:'ownerSpire',ownerOnly:true},
+ {name:'Owner · Zonsfontein',w:4,d:4,h:3,cost:0,color:'#e6cd9b',kind:'ownerFountain',ownerOnly:true},
+ {name:'Owner · Koninklijk lichtmonument',w:4,d:3,h:4.7,cost:0,color:'#b7d5e0',kind:'ownerMonument',ownerOnly:true}
 ];
 export const definition=(item,items)=>!Number.isInteger(item)||item<0?undefined:item===items.length?HOUSE:item>items.length?EXTRAS[item-items.length-1]:items[item];
 export const kindOf=(p,items)=>p?.item===items.length?'house':definition(p?.item,items)?.kind;
@@ -50,7 +54,7 @@ export const worldRect=(p,items)=>{const a=definition(p.item,items);if(!a)return
 const wallKind=k=>['wall','door','window'].includes(k);
 const roofWall=(roof,wall,items)=>wallKind(kindOf(wall,items))&&[[0,-2,0],[0,2,0],[-2,0,1],[2,0,1]].some(([dx,dz,rot])=>wall.x===roof.x+dx&&wall.z===roof.z+dz&&wall.rot%2===rot);
 export const hit=(a,b,p=.12)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+p&&Math.abs(a.z-b.z)<(a.d+b.d)/2+p;
-export function withinHouse(p,h,items){const a=worldRect(p,items),b=worldRect(h,items);if(!a||!b||isHouse(p,items)||[4,13,14,15,16].includes(p.item)||['wall','door','window','roof','pergola','farm','orchard','stall','fire','starGarden'].includes(kindOf(p,items)))return false;
+export function withinHouse(p,h,items){const a=worldRect(p,items),b=worldRect(h,items);if(!a||!b||isHouse(p,items)||[4,13,14,15,16].includes(p.item)||['wall','door','window','roof','pergola','farm','orchard','stall','fire','starGarden','ownerSpire','ownerFountain','ownerMonument','ownerThrone'].includes(kindOf(p,items)))return false;
  const dx=p.x-h.x,dz=p.z-h.z,c=[1,0,-1,0][h.rot],s=[0,1,0,-1][h.rot],x=dx*c+dz*s,z=-dx*s+dz*c,w=h.rot%2?a.d:a.w,d=h.rot%2?a.w:a.d;
  const def=definition(h.item,items);if(houseWalls(h,items).some(w=>hit(a,w,.16)))return false;return Math.abs(x)+w/2<=def.w/2-.35&&Math.abs(z)+d/2<=def.d/2-.35&&!(Math.abs(x)<.85+w/2&&z+d/2>-.2);
 }
