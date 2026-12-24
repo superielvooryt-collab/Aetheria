@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';import * as T from './.aetheria-build/src/vendor/three.module.js';
+const window={},ctx=vm.createContext({window,Math,Number,Map});vm.runInContext(fs.readFileSync('.aetheria-build/src/vista-quality.js','utf8'),ctx);const v=window.AetheriaVista;
+assert(v.limits(1.5).far>v.limits(.65).far);assert.equal(v.tier(29,1,0),0);assert.equal(v.tier(34,1,0),1);assert.equal(v.tier(27,1,1),1);assert.equal(v.tier(24,1,1),0);assert.equal(v.tier(110,1,1),2);
+let matrices=Array.from({length:400},(_,i)=>new T.Matrix4().makeTranslation(i%40*3,1+i%3,Math.floor(i/40)*9));let b=v.batches(matrices);assert(b.length>4);assert.equal(b.reduce((a,c)=>a+c.list.length,0),400);for(const c of b)for(const x of c.list){assert(Math.abs(x.matrix.elements[12]-c.x)<=12);assert(Math.abs(x.matrix.elements[14]-c.z)<=12)}
+assert.equal(v.fog(0),0);assert(v.fog(70)>v.fog(25));assert(v.fog(70,{mist:1})>v.fog(70));assert(v.fog(1e6,{rain:1})<=.82);assert.equal(v.spriteSlices(80,1.5),1);assert.equal(v.spriteSlices(10,1.5),8);
+const eng=fs.readFileSync('.aetheria-build/src/engine.js','utf8');assert(eng.includes('forestBatch(trunk'));assert(eng.includes('c.mesh.visible=trunk.visible&&c.tier!==2'));assert(eng.includes('uFogDensity.value=fog.density'));assert(eng.includes('color=mix(color,uFogColor'));assert(eng.includes('leaf-depth-wind-v2'));
+const g=fs.readFileSync('.aetheria-build/src/game.js','utf8');assert(g.includes('window.AetheriaVista.fog'));assert(g.includes('canopyIndex.query(camera.x,camera.z'));
+console.log('PASS distance bands, hysteresis, chunk membership, no lost instances, atmospheric fog, quality-based canvas sprites, water fog and shader wiring');

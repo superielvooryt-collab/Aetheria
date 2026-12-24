@@ -55,11 +55,4 @@ if(textureUse''')
   t=rep(t,'float glint=pow(max(0.,dot(reflect(-normalize(uSun),normal),viewDir)),65.);','float glint=pow(max(0.,dot(reflect(-normalize(uSun),normal),viewDir)),42.);')
   return t
  edit('engine.js',engine)
- def horizon(t):
-  t=rep(t,'const n=150,points=[]','const n=200,points=[]')
-  t=rep(t,'ctx.fillStyle=rgb(col);ctx.fill();\n   const bins','''const mist=ctx.createLinearGradient?.(0,base-H*scale,0,base+H*.09);if(mist){mist.addColorStop(0,rgb(col));mist.addColorStop(1,rgb(mix(col,mix([187,204,205],[46,65,87],night),.26*(1-layer/6))))}ctx.fillStyle=mist||rgb(col);ctx.fill();
-   const bins''')
-  t=rep(t,'(snow?.03:.055)','(snow?.009:.019)')
-  t=rep(t,'(snow?.03:.055)','(snow?.009:.019)')
-  return t
- edit('realm-scenery.js',horizon)
+ # Horizon now uses the quality-aware implementation in realm-scenery.js.
