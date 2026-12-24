@@ -1,7 +1,7 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';import {REALMS} from './realms-data.mjs';import {SITES} from './expedition-data.mjs';import {DATA} from './chronicle-data.mjs';import {RESOURCE_NODES} from './craft-data.mjs';import {LOTS,ALL_LOTS} from './world-lots.mjs';
 const window={AetheriaChronicleData:DATA,AetheriaChronicle:{state:()=>({})}},context=vm.createContext({window,Math,Date,Number,Object,Map,Set,WeakMap,JSON,performance:{now:()=>0},localStorage:{getItem:()=>null,setItem(){}},console});
 const file=f=>fs.readFileSync('.aetheria-build/src/'+f,'utf8');
-for(const f of ['performance.js','jump-motion.js','world-lots.js','expedition-data.js','biomes-world.js','landscape.js','expansion.js','celestial.js','artisan-world.js','cavern-detail.js','architecture.js','frontier-world.js','realms-data.js','placement.js','realm-scenery.js','realms-world.js','expedition-world.js','wild-nature.js'])vm.runInContext(file(f),context,{filename:f});
+for(const f of ['performance.js','grounding.js','jump-motion.js','world-lots.js','expedition-data.js','biomes-world.js','landscape.js','expansion.js','celestial.js','artisan-world.js','cavern-detail.js','architecture.js','frontier-world.js','realms-data.js','placement.js','realm-scenery.js','realms-world.js','expedition-world.js','wild-nature.js'])vm.runInContext(file(f),context,{filename:f});
 const src=file('game.js');let a=src.indexOf('const TAU='),b=src.indexOf('function tone(');
 let prefix=src.slice(a,b).replace(/function resize\(\).*?resize\(\);\n/,'').replace(/const grassIndex=.*?;\n/,'').replace(/const scenery=window\.AetheriaScenery\.build.*?;/,'');
 vm.runInContext('function limb(){};'+prefix+'\nwindow.w={height,shape,homes,landscape,canopy,expansion,decor,box,prism,crystal,face,limb,ellipsoid};',context,{filename:'game-layout'});
@@ -13,7 +13,7 @@ for(const realm of REALMS){const s=R.safePoint(realm,realm.x+realm.exit.x,realm.
 const mainAllowed=(x,z,nx,nz)=>F.allowed(nx,nz,W.height(nx,nz),W.landscape,W.shape)&&(F.water(nx,nz,W.height(nx,nz),W.landscape)!==null||W.landscape.onDock(nx,nz)||W.height(nx,nz)>.24)&&!W.canopy.some(t=>Math.hypot(nx-t.x,nz-t.z)<t.s*.14+.22&&Math.hypot(nx-t.x,nz-t.z)<Math.hypot(x-t.x,z-t.z))&&!W.landscape.obstacles.some(r=>Math.hypot(nx-r.x,nz-r.z)<r.r+.24&&Math.hypot(nx-r.x,nz-r.z)<Math.hypot(x-r.x,z-r.z))&&!W.homes.some(h=>(h.solids||[h]).some(o=>P.blocks(o,x,z,nx,nz)));
 const start=P.nearest(W,4,14,.7,.7,7);assert(start);const q=flood(start,mainAllowed,1);
 for(const r of REALMS.filter(r=>r.id!=='ship'))assert(reaches(q,r.gate.x,r.gate.z,3),r.id+' gate unreachable');
-for(const n of RESOURCE_NODES.filter(n=>!n.realm)){assert(reaches(q,n.x,n.z,2.7),n.id+' unreachable');assert.equal(F.water(n.x,n.z,W.height(n.x,n.z),W.landscape),null,n.id+' underwater')}
+for(const n of RESOURCE_NODES.filter(n=>!n.realm)){if(n.natural)assert(W.canopy.some(t=>Math.hypot(n.x-t.x,n.z-t.z)<.001),n.id+' does not match a live tree');assert(reaches(q,n.x,n.z,2.7),n.id+' unreachable');assert.equal(F.water(n.x,n.z,W.height(n.x,n.z),W.landscape),null,n.id+' underwater')}
 for(const s of SITES)assert(reaches(q,s.x,s.z,3),s.id+' unreachable');
 for(const b of window.AetheriaBiomes.biomes)assert(reaches(q,b.x,b.z,4),b.id+' unreachable');
 for(const v of window.AetheriaBiomes.villages)assert(reaches(q,v.x,v.z,3),v.name+' unreachable');
