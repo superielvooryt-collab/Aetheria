@@ -20,6 +20,7 @@ const generated=f=>fs.readFileSync('.aetheria-build/src/'+f,'utf8');
 assert(generated('game.js').includes("function interact(){if(!active"));
 assert(generated('game.js').includes("blocked:(x,z)=>window.AetheriaWorldBuilder.blocks(player.x,player.z,x,z)||homes.some"));
 assert(generated('chronicle-ui.js').includes("==='g'&&$('worldBuildPanel')?.classList.contains('show'))return"));
+assert(generated('index.html').includes('#worldBuildPanel #worldBuildPlace:disabled{background:#374740'));
 const nodes=new Map(),classList={contains:()=>true};function element(){return {textContent:'',disabled:false,append(){},setAttribute(){},classList:{contains:()=>false,add(){},remove(){},toggle(){}}}}
 const document={body:{classList},getElementById(id){if(!nodes.has(id))nodes.set(id,element());return nodes.get(id)},querySelectorAll:()=>[],createElement:element};
 const window={AetheriaSolo:true,AetheriaRealmsData:{realmAt:()=>null}};
